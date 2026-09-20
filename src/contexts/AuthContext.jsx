@@ -2,6 +2,7 @@ import { createContext, useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/config/firebase';
 import {
+  fetchOwnUserDoc,
   fetchUserDoc,
   createUserDoc,
   signInWithEmail,
@@ -26,13 +27,13 @@ export function AuthProvider({ children }) {
           console.warn('Failed to refresh ID token:', e);
         }
         try {
-          const userData = await fetchUserDoc(firebaseUser.uid);
+          const userData = await fetchOwnUserDoc(firebaseUser.uid);
           if (userData) {
-            setUser(userData);
+            setUser({ ...userData, emailVerified: firebaseUser.emailVerified });
           } else {
             const fallback = { id: firebaseUser.uid, name: firebaseUser.displayName || 'Acadkart User', email: firebaseUser.email || '', college: '', avatarUrl: '', verified: false, rating: 0, ratingCount: 0, location: null, joinedAt: Date.now() };
             await createUserDoc(firebaseUser.uid, fallback);
-            setUser(fallback);
+            setUser({ ...fallback, emailVerified: firebaseUser.emailVerified });
           }
         } catch (e) {
           console.warn('Failed to read/write user doc:', e);
@@ -56,13 +57,13 @@ export function AuthProvider({ children }) {
     } catch (e) {
       console.warn('Failed to refresh ID token:', e);
     }
-    const newUser = { id: cred.user.uid, name: fullName, email, college, avatarUrl: '', verified: false, rating: 5.0, ratingCount: 0, location: null, joinedAt: Date.now(), fullName, phone, collegeIdNo: collegeIdNo || '', referralCode: referralCode || '', emailVerified: false };
+    const newUser = { id: cred.user.uid, name: fullName, email, college, avatarUrl: '', verified: false, rating: 5.0, ratingCount: 0, location: null, joinedAt: Date.now(), fullName, phone, collegeIdNo: collegeIdNo || '', referralCode: referralCode || '' };
     try {
       await createUserDoc(cred.user.uid, newUser);
     } catch (e) {
       console.warn('Failed to write user doc:', e);
     }
-    setUser(newUser);
+    setUser({ ...newUser, emailVerified: cred.user.emailVerified });
   };
 
   const signUpWithGoogle = async () => {
@@ -74,20 +75,20 @@ export function AuthProvider({ children }) {
     }
     let snapData = null;
     try {
-      snapData = await fetchUserDoc(cred.user.uid);
+      snapData = await fetchOwnUserDoc(cred.user.uid);
     } catch (e) {
       console.warn('Failed to read user doc:', e);
     }
     if (!snapData) {
-      const newUser = { id: cred.user.uid, name: cred.user.displayName || 'Acadkart User', email: cred.user.email || '', college: '', avatarUrl: cred.user.photoURL || '', verified: false, rating: 5.0, ratingCount: 0, location: null, joinedAt: Date.now(), fullName: cred.user.displayName || 'Acadkart User', phone: cred.user.phoneNumber || '', collegeIdNo: '', referralCode: '', emailVerified: true };
+      const newUser = { id: cred.user.uid, name: cred.user.displayName || 'Acadkart User', email: cred.user.email || '', college: '', avatarUrl: cred.user.photoURL || '', verified: false, rating: 5.0, ratingCount: 0, location: null, joinedAt: Date.now(), fullName: cred.user.displayName || 'Acadkart User', phone: cred.user.phoneNumber || '', collegeIdNo: '', referralCode: '' };
       try {
         await createUserDoc(cred.user.uid, newUser);
       } catch (e) {
         console.warn('Failed to write user doc:', e);
       }
-      setUser(newUser);
+      setUser({ ...newUser, emailVerified: cred.user.emailVerified });
     } else {
-      setUser(snapData);
+      setUser({ ...snapData, emailVerified: cred.user.emailVerified });
     }
   };
 
@@ -103,8 +104,15 @@ export function AuthProvider({ children }) {
     setUser(next);
   };
 
+  const refreshUser = async () => {
+    const fu = auth.currentUser; if (!fu) return;
+    await fu.reload(); await fu.getIdToken(true);
+    const data = await fetchOwnUserDoc(fu.uid);
+    if (data) setUser({ ...data, emailVerified: fu.emailVerified });
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signUp, signUpWithGoogle, signOut, updateProfile }}>
+    <AuthContext.Provider value={{ user, loading, signIn, signUp, signUpWithGoogle, signOut, updateProfile, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

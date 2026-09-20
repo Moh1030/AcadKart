@@ -1,143 +1,104 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BadgeCheck, Clock, UploadCloud, CreditCard, Check, X, ShieldAlert } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { PageHeader } from '@/components/layout/Breadcrumbs';
 import { useToast } from '@/hooks/useToast';
-import { fetchOtpCode, sendOtpCode } from '@/features/auth/services/verification.service';
+import { sendVerificationEmail, checkEmailVerified, submitCollegeId, subscribeToVerificationRequest } from '@/features/auth/services/verification.service';
 
 
 export default function CollegeVerification() {
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, refreshUser } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
   const [status, setStatus] = useState(user?.verified ? 'verified' : 'idle');
   const [collegeId, setCollegeId] = useState('');
 
-  // OTP Verification State
-  const [otp, setOtp] = useState(Array(6).fill(''));
-  const [timeLeft, setTimeLeft] = useState(600); // 10 minutes
-  const [resendDisabledTime, setResendDisabledTime] = useState(0);
-  const [otpError, setOtpError] = useState('');
-  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  // Email verification state
+  const [emailMsg, setEmailMsg] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [checking, setChecking] = useState(false);
 
+  // College ID file upload
+  const [idFile, setIdFile] = useState(null);
+  const fileInputRef = useRef(null);
+
+  // Resend cooldown timer
   useEffect(() => {
-    if (user && !user.emailVerified && timeLeft > 0) {
+    if (resendCooldown > 0) {
       const timer = setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
+        setResendCooldown((prev) => prev - 1);
       }, 1000);
       return () => clearInterval(timer);
     }
-  }, [user, timeLeft]);
+  }, [resendCooldown]);
 
+  // Subscribe to verification request status
   useEffect(() => {
-    if (resendDisabledTime > 0) {
-      const timer = setInterval(() => {
-        setResendDisabledTime((prev) => prev - 1);
-      }, 1000);
-      return () => clearInterval(timer);
-    }
-  }, [resendDisabledTime]);
-
-  const handleOtpChange = (value, index) => {
-    if (isNaN(Number(value))) return;
-    const newOtp = [...otp];
-    newOtp[index] = value;
-    setOtp(newOtp);
-
-    // Auto-advance focus
-    if (value !== '' && index < 5) {
-      document.getElementById(`otp-${index + 1}`)?.focus();
-    }
-
-    // Auto-submit when all 6 digits are filled
-    if (newOtp.every((digit) => digit !== '')) {
-      const fullCode = newOtp.join('');
-      handleVerifyOtp(fullCode);
-    }
-  };
-
-  const handleOtpKeyDown = (e, index) => {
-    if (e.key === 'Backspace' && otp[index] === '' && index > 0) {
-      const newOtp = [...otp];
-      newOtp[index - 1] = '';
-      setOtp(newOtp);
-      document.getElementById(`otp-${index - 1}`)?.focus();
-    }
-  };
-
-  const handleVerifyOtp = async (codeStr) => {
     if (!user) return;
-    const finalCode = codeStr || otp.join('');
-    if (finalCode.length < 6) {
-      setOtpError('Please enter all 6 digits');
-      return;
-    }
+    const unsubscribe = subscribeToVerificationRequest(user.id, (req) => {
+      if (user.verified) {
+        setStatus('verified');
+      } else if (req?.status === 'approved') {
+        refreshUser();
+      } else if (req?.status === 'pending') {
+        setStatus('pending');
+      } else {
+        // Don't override 'uploading' status
+        setStatus((prev) => prev === 'uploading' ? prev : 'idle');
+      }
+    });
+    return () => unsubscribe();
+  }, [user]);
 
-    if (timeLeft <= 0) {
-      setOtpError('The verification code has expired. Please click "Resend Code" to generate a new one.');
-      return;
-    }
-
-    setVerifyingOtp(true);
-    setOtpError('');
-
+  const handleCheckVerified = async () => {
+    setChecking(true);
+    setEmailMsg('');
     try {
-      const data = await fetchOtpCode(user.id);
-
-      if (!data) {
-        setOtpError('No verification code found. Please request a new one.');
-        return;
+      const verified = await checkEmailVerified();
+      if (verified) {
+        await refreshUser();
+        showToast('Email verified successfully!', 'success');
+      } else {
+        setEmailMsg('Not verified yet. Check your inbox and Spam folder.');
       }
-
-      if (data.code !== finalCode) {
-        setOtpError('Invalid verification code');
-        return;
-      }
-
-      if (Date.now() > data.expiresAt) {
-        setOtpError('Verification code has expired. Please request a new one.');
-        return;
-      }
-
-      await updateProfile({ emailVerified: true });
-      showToast('Email verified successfully!', 'success');
     } catch (e) {
       console.error(e);
-      setOtpError('Verification failed. Please try again.');
+      setEmailMsg('Verification check failed. Please try again.');
     } finally {
-      setVerifyingOtp(false);
+      setChecking(false);
     }
   };
 
-  const handleResendOtp = async () => {
-    if (!user) return;
+  const handleResendLink = async () => {
     try {
-      await sendOtpCode(user.email, user.id);
-      setTimeLeft(600);
-      setResendDisabledTime(30);
-      setOtp(Array(6).fill(''));
-      setOtpError('');
-      showToast('New verification code sent!', 'success');
+      await sendVerificationEmail();
+      setResendCooldown(60);
+      setEmailMsg('');
+      showToast('Verification link sent!', 'success');
     } catch (e) {
       console.error(e);
-      showToast('Failed to resend code. Please try again.', 'error');
+      showToast('Failed to resend link. Please try again.', 'error');
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!collegeId.trim()) return;
+    if (!collegeId.trim() || !idFile) {
+      showToast('Please enter your college ID and upload a photo', 'error');
+      return;
+    }
     setStatus('uploading');
-    setTimeout(() => {
+    try {
+      await submitCollegeId(user.id, collegeId, idFile);
+      showToast('College ID submitted for verification!', 'success');
       setStatus('pending');
-    }, 1500);
-  };
-
-  const simulateApproval = () => {
-    setStatus('verified');
-    updateProfile({ verified: true });
+    } catch (err) {
+      console.error(err);
+      showToast(err.message || 'Submission failed. Please try again.', 'error');
+      setStatus('idle');
+    }
   };
 
   if (!user) {
@@ -148,12 +109,8 @@ export default function CollegeVerification() {
     );
   }
 
-  // Render OTP Verification Screen first
+  // Render Email Verification Screen (link-based)
   if (!user.emailVerified) {
-    const minStr = String(Math.floor(timeLeft / 60)).padStart(2, '0');
-    const secStr = String(timeLeft % 60).padStart(2, '0');
-    const isExpired = timeLeft <= 0;
-
     return (
       <div className="max-w-md mx-auto px-4 py-12">
         <div className="text-center mb-8">
@@ -161,70 +118,39 @@ export default function CollegeVerification() {
             <BadgeCheck className="w-8 h-8 text-primary" />
           </div>
           <h1 className="text-headline-lg text-on-surface mb-1">Verify Email Address</h1>
-          <p className="text-body-lg text-on-surface-variant">We sent a 6-digit OTP code to {user.email}</p>
+          <p className="text-body-lg text-on-surface-variant">
+            We sent a verification link to {user.email}. Click it, then press the button below.
+          </p>
         </div>
 
         <div className="card p-6 space-y-6">
-          <div>
-            <label className="text-body-sm font-medium text-on-surface mb-2 block text-center">
-              Enter 6-Digit Code
-            </label>
-            <div className="flex gap-2 justify-center">
-              {otp.map((digit, idx) => (
-                <input
-                  key={idx}
-                  id={`otp-${idx}`}
-                  type="text"
-                  maxLength={1}
-                  value={digit}
-                  disabled={isExpired || verifyingOtp}
-                  onChange={(e) => handleOtpChange(e.target.value, idx)}
-                  onKeyDown={(e) => handleOtpKeyDown(e, idx)}
-                  className="w-12 h-12 text-center text-headline-md font-bold border border-outline-variant rounded-btn focus:border-primary focus:ring-1 focus:ring-primary outline-none disabled:opacity-50"
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="text-center text-body-sm">
-            {isExpired ? (
-              <span className="text-error font-semibold flex items-center justify-center gap-1.5">
-                <ShieldAlert className="w-4 h-4" /> Code Expired
-              </span>
-            ) : (
-              <span className="text-on-surface-variant font-medium">
-                Time remaining: <strong className="text-primary">{minStr}:{secStr}</strong>
-              </span>
-            )}
-          </div>
-
-          {otpError && (
+          {emailMsg && (
             <div className="p-3 rounded-btn bg-error-container/50 border-l-4 border-l-error">
-              <p className="text-body-sm text-error">{otpError}</p>
+              <p className="text-body-sm text-error">{emailMsg}</p>
             </div>
           )}
 
           <button
             type="button"
-            disabled={isExpired || verifyingOtp || otp.some((d) => d === '')}
-            onClick={() => handleVerifyOtp()}
+            disabled={checking}
+            onClick={handleCheckVerified}
             className="btn-primary w-full disabled:opacity-50"
           >
-            {verifyingOtp ? 'Verifying...' : 'Verify Email'}
+            {checking ? 'Checking...' : 'I have verified'}
           </button>
 
           <div className="text-center pt-2 border-t border-outline-variant/30">
-            {resendDisabledTime > 0 ? (
+            {resendCooldown > 0 ? (
               <span className="text-body-sm text-outline">
-                Resend code in {resendDisabledTime}s
+                Resend link in {resendCooldown}s
               </span>
             ) : (
               <button
                 type="button"
-                onClick={handleResendOtp}
+                onClick={handleResendLink}
                 className="text-body-sm text-primary font-semibold hover:underline"
               >
-                Resend Code
+                Resend link
               </button>
             )}
           </div>
@@ -233,7 +159,7 @@ export default function CollegeVerification() {
     );
   }
 
-  // Once email OTP is verified, present College ID Verification
+  // Once email is verified, present College ID Verification
   return (
     <div className="max-w-2xl mx-auto px-4 md:px-12 py-6">
       <PageHeader
@@ -278,9 +204,6 @@ export default function CollegeVerification() {
               <span className="badge bg-secondary-container/10 text-secondary">Pending Review</span>
             </div>
           </div>
-          <button onClick={simulateApproval} className="btn-secondary text-body-sm">
-            Simulate approval (demo)
-          </button>
         </div>
       )}
 
@@ -315,10 +238,24 @@ export default function CollegeVerification() {
               <label className="text-body-lg font-semibold text-on-surface mb-2 block">
                 Upload College ID Photo <span className="text-secondary">*</span>
               </label>
-              <div className="border-2 border-dashed border-outline-variant rounded-card p-8 text-center cursor-pointer hover:border-primary hover:bg-surface-container-low/50 transition-all">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(e) => {
+                  if (e.target.files && e.target.files[0]) {
+                    setIdFile(e.target.files[0]);
+                  }
+                }}
+              />
+              <div
+                className="border-2 border-dashed border-outline-variant rounded-card p-8 text-center cursor-pointer hover:border-primary hover:bg-surface-container-low/50 transition-all"
+                onClick={() => fileInputRef.current?.click()}
+              >
                 <UploadCloud className="w-10 h-10 text-outline mx-auto mb-2" />
                 <p className="text-body-lg text-on-surface font-medium">
-                  {status === 'uploading' ? 'Uploading...' : 'Drag & drop or click to upload'}
+                  {status === 'uploading' ? 'Uploading...' : idFile ? idFile.name : 'Drag & drop or click to upload'}
                 </p>
                 <p className="text-body-sm text-on-surface-variant mt-1">
                   JPG, PNG up to 5MB. Make sure your name and photo are clearly visible.
@@ -334,7 +271,7 @@ export default function CollegeVerification() {
 
             <button
               type="submit"
-              disabled={status === 'uploading' || !collegeId.trim()}
+              disabled={status === 'uploading' || !collegeId.trim() || !idFile}
               className="btn-primary w-full disabled:opacity-50"
             >
               {status === 'uploading' ? 'Submitting...' : 'Submit for Verification'}

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Store, Mail, Lock, User, School, ArrowRight, Phone, CreditCard, Ticket } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
-import { sendOtpCode } from '@/features/auth/services/verification.service';
+import { sendVerificationEmail } from '@/features/auth/services/verification.service';
 import { getStates, getCities, searchColleges } from '@/utils/colleges';
 
 
@@ -110,19 +110,13 @@ export default function SignUp() {
     try {
       await signUp(name, email, password, college, phone, collegeIdNo, referralCode);
 
-      const currentUser = auth.currentUser;
-      if (currentUser) {
-        // Force a fresh ID token before writing otpCodes/mail docs,
-        // so Firestore's rule evaluation sees the newly authenticated user.
-        try {
-          await currentUser.getIdToken(true);
-        } catch (tokenErr) {
-          console.warn('Failed to refresh ID token before OTP send:', tokenErr);
-        }
-        await sendOtpCode(email, currentUser.uid);
+      try {
+        await sendVerificationEmail();
+      } catch (e) {
+        console.warn(e);
       }
 
-      showToast('Account created successfully! Verification code sent to email.', 'success');
+      showToast('Account created successfully! Verification link sent to email.', 'success');
       navigate('/verify');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Sign up failed. Please try again.';

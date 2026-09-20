@@ -1,64 +1,62 @@
-import { setDoc, doc, getDoc } from 'firebase/firestore';
-import emailjs from '@emailjs/browser';
-import { db } from '@/config/firebase';
-
-
-const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || '';
-const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || '';
-const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '';
+import { sendEmailVerification as firebaseSendEmailVerification } from 'firebase/auth';
+import { doc, setDoc, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { auth, db } from '@/config/firebase';
+import { uploadVerificationImage } from '@/config/cloudinary';
 
 /**
- * Sends an OTP verification code to user email and records it in Firestore.
- * @param {string} email - The destination email address
- * @param {string} userId - The user ID associated with this code
+ * Sends Firebase's built-in email verification link to the current user.
  */
-export async function sendOtpCode(email, userId) {
-  const code = Math.floor(100000 + Math.random() * 900000).toString();
-  const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
-
-  try {
-    await setDoc(doc(db, 'otpCodes', userId), {
-      uid: userId,
-      code,
-      expiresAt,
-      verified: false,
-    });
-  } catch (e) {
-    console.warn('Failed to write OTP code to Firestore (permission error?):', e);
-  }
-
-  try {
-    if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
-      console.warn('EmailJS is not configured — set VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID and VITE_EMAILJS_PUBLIC_KEY in .env');
-    } else {
-      const timeStr = new Date(expiresAt).toLocaleTimeString('en-IN', {
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        {
-          to_email: email,
-          code,
-          time: timeStr,
-        },
-        { publicKey: EMAILJS_PUBLIC_KEY }
-      );
-    }
-  } catch (e) {
-    console.warn('Failed to send OTP email via EmailJS:', e);
-  }
-
-  return code;
+export async function sendVerificationEmail() {
+  const user = auth.currentUser;
+  if (!user) throw new Error('No signed-in user');
+  await firebaseSendEmailVerification(user);
 }
 
 /**
- * Fetches the OTP code record for a specific user.
- * @param {string} userId
+ * Checks whether the current user's email is verified by reloading their profile.
+ * Returns true if verified.
  */
-export async function fetchOtpCode(userId) {
-  const otpRef = doc(db, 'otpCodes', userId);
-  const snap = await getDoc(otpRef);
-  return snap.exists() ? snap.data() : null;
+export async function checkEmailVerified() {
+  const user = auth.currentUser;
+  if (!user) return false;
+  await user.reload();
+  return user.emailVerified;
+}
+
+/**
+ * Submits the college ID verification request: uploads the ID photo to Cloudinary
+ * and creates a verificationRequests document.
+ * @param {string} userId
+ * @param {string} collegeId
+ * @param {File} idFile
+ */
+export async function submitCollegeId(userId, collegeId, idFile) {
+  // Upload the ID photo
+  const imageUrl = await uploadVerificationImage(idFile);
+
+  // Write verification request
+  const reqRef = doc(db, 'verificationRequests', userId);
+  await setDoc(reqRef, {
+    userId,
+    collegeId,
+    imageUrl,
+    status: 'pending',
+    submittedAt: serverTimestamp(),
+  });
+}
+
+/**
+ * Subscribes to the verification request document for a user.
+ * @param {string} userId
+ * @param {function} callback - called with the document data or null
+ * @returns {function} unsubscribe
+ */
+export function subscribeToVerificationRequest(userId, callback) {
+  const reqRef = doc(db, 'verificationRequests', userId);
+  return onSnapshot(reqRef, (snap) => {
+    callback(snap.exists() ? snap.data() : null);
+  }, (err) => {
+    console.warn('Verification request listener error:', err);
+    callback(null);
+  });
 }

@@ -9,24 +9,76 @@ import {
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { auth, db } from '@/config/firebase';
 
+// Keys that belong in the private subcollection, not the public user doc
+const PRIVATE_KEYS = ['email', 'phone', 'collegeIdNo', 'referralCode'];
+
 /**
- * Service to retrieve a user document from Firestore.
+ * Service to retrieve a user's PUBLIC document from Firestore.
+ * Used when looking up OTHER users (profile, chat, etc.).
  * @param {string} uid
  */
 export async function fetchUserDoc(uid) {
   const userRef = doc(db, 'users', uid);
   const snap = await getDoc(userRef);
-  return snap.exists() ? snap.data() : null;
+  return snap.exists() ? { ...snap.data(), id: uid } : null;
+}
+
+/**
+ * Service to retrieve the SIGNED-IN user's own data: public + private merged.
+ * @param {string} uid
+ */
+export async function fetchOwnUserDoc(uid) {
+  const userRef = doc(db, 'users', uid);
+  const snap = await getDoc(userRef);
+  if (!snap.exists()) return null;
+
+  const publicData = { ...snap.data(), id: uid };
+
+  // Try to read private sub-doc
+  try {
+    const privRef = doc(db, 'users', uid, 'private', 'info');
+    const privSnap = await getDoc(privRef);
+    if (privSnap.exists()) {
+      return { ...publicData, ...privSnap.data() };
+    }
+  } catch (e) {
+    console.warn('Could not read private user data:', e);
+  }
+
+  return publicData;
 }
 
 /**
  * Service to write/update a user document in Firestore.
+ * Splits data into public doc and private subcollection doc.
  * @param {string} uid
  * @param {object} data
  */
 export async function createUserDoc(uid, data) {
+  const publicData = {};
+  const privateData = {};
+
+  for (const [key, value] of Object.entries(data)) {
+    if (PRIVATE_KEYS.includes(key)) {
+      privateData[key] = value;
+    } else {
+      publicData[key] = value;
+    }
+  }
+
+  // Remove fields the rules forbid on the public doc
+  delete publicData.verified;
+  delete publicData.rating;
+  delete publicData.ratingCount;
+  delete publicData.emailVerified;
+
   const userRef = doc(db, 'users', uid);
-  await setDoc(userRef, data);
+  await setDoc(userRef, publicData);
+
+  if (Object.keys(privateData).length > 0) {
+    const privRef = doc(db, 'users', uid, 'private', 'info');
+    await setDoc(privRef, privateData);
+  }
 }
 
 /**
