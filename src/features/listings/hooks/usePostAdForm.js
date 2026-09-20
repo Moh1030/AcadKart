@@ -11,7 +11,7 @@ export function usePostAdForm() {
   const navigate = useNavigate();
   const { id } = useParams();
   const isEditMode = !!id;
-  const { addListing, updateListing, getListing, loading: listingsLoading } = useListings();
+  const { addListing, updateListing, getListing, ensureListing, loading: listingsLoading } = useListings();
   const { user, loading } = useAuth();
   const { showToast } = useToast();
 
@@ -35,14 +35,14 @@ export function usePostAdForm() {
   useEffect(() => {
     if (isEditMode && !listingsLoading && user) {
       if (!existingListing) {
-        showToast('Listing not found.', 'error');
-        navigate('/');
+        // Try to fetch individually (might be outside the 60 newest)
+        ensureListing(id);
       } else if (existingListing.sellerId !== user.id) {
         showToast('You can only edit your own listings.', 'error');
         navigate(`/listing/${id}`);
       }
     }
-  }, [isEditMode, listingsLoading, existingListing, user, id, navigate, showToast]);
+  }, [isEditMode, listingsLoading, existingListing, user, id, navigate, showToast, ensureListing]);
 
   const [images, setImages] = useState([]);
   const [title, setTitle] = useState('');

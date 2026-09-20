@@ -6,6 +6,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import ProductCard from '@/features/listings/components/ProductCard';
 import { formatPrice, formatDate } from '@/utils/format';
 import { fetchUserDoc } from '@/features/auth/services/auth.service';
+import { fetchListingsBySeller } from '@/features/listings/services/listings.service';
 import { subscribeToTransactions } from '@/features/profile/services/transactions.service';
 import ProfileSkeleton from '@/features/profile/components/ProfileSkeleton';
 
@@ -26,6 +27,7 @@ export default function Profile() {
   const [profileUser, setProfileUser] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [transactions, setTransactions] = useState([]);
+  const [fetchedListings, setFetchedListings] = useState([]);
 
   useEffect(() => {
     if (isOwnProfile) {
@@ -50,6 +52,14 @@ export default function Profile() {
         setLoadingProfile(false);
       });
   }, [id, isOwnProfile, user]);
+
+  // For other users, fetch listings from Firestore directly
+  useEffect(() => {
+    if (isOwnProfile || !profileUser) return;
+    fetchListingsBySeller(profileUser.id)
+      .then((list) => setFetchedListings(list))
+      .catch((err) => console.error('Failed to fetch user listings:', err));
+  }, [isOwnProfile, profileUser]);
 
   useEffect(() => {
     if (!isOwnProfile || !user) {
@@ -84,7 +94,19 @@ export default function Profile() {
     );
   }
 
-  const userListings = listings.filter((l) => l.sellerId === profileUser.id);
+  // Merge fetched listings with context listings (context wins)
+  const userListings = (() => {
+    if (isOwnProfile) {
+      return listings.filter((l) => l.sellerId === profileUser.id);
+    }
+    // For other users: start with fetched listings, override with context versions
+    const contextMap = {};
+    listings.forEach((l) => { if (l.sellerId === profileUser.id) contextMap[l.id] = l; });
+    const merged = {};
+    fetchedListings.forEach((l) => { merged[l.id] = l; });
+    Object.values(contextMap).forEach((l) => { merged[l.id] = l; });
+    return Object.values(merged);
+  })();
   const soldListings = userListings.filter((l) => l.status === 'sold');
   const activeListings = userListings.filter((l) => l.status === 'active');
   const purchases = transactions.filter((t) => t.role === 'buyer');

@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import { useListings } from '@/features/listings/hooks/useListings';
@@ -24,9 +25,17 @@ import useReportListing from '@/features/listings/hooks/useReportListing';
 export default function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { getListing, listings, loading } = useListings();
+  const { getListing, ensureListing, listings, loading } = useListings();
+  const [ensured, setEnsured] = useState(false);
 
   const listing = getListing(id || '');
+
+  // If listing not in context (outside the 60 newest), fetch individually
+  useEffect(() => {
+    if (!listing && !loading && id) {
+      ensureListing(id).then(() => setEnsured(true));
+    }
+  }, [listing, loading, id, ensureListing]);
 
   const {
     activeImage,
@@ -72,7 +81,7 @@ export default function ProductDetail() {
     navigate,
   });
 
-  if (loading && !listing) return <ProductDetailSkeleton />;
+  if ((loading || (!listing && !ensured)) && !listing) return <ProductDetailSkeleton />;
   if (!listing) {
     return (
       <div className="max-w-7xl mx-auto px-6 py-20 text-center">

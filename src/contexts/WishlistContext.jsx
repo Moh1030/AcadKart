@@ -5,7 +5,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 export const WishlistContext = createContext(null);
 
 export function WishlistProvider({ children }) {
-  const { listings } = useListings();
+  const { listings, getListing, ensureListing } = useListings();
   const { user } = useAuth();
   const [wishlist, setWishlist] = useState([]);
 
@@ -23,6 +23,15 @@ export function WishlistProvider({ children }) {
     }
   }, [user]);
 
+  // Ensure wishlisted items outside the 60 newest are fetched
+  useEffect(() => {
+    wishlist.forEach((id) => {
+      if (!listings.find((l) => l.id === id)) {
+        ensureListing(id);
+      }
+    });
+  }, [wishlist, listings, ensureListing]);
+
   const isInWishlist = (listingId) => wishlist.includes(listingId);
 
   const toggleWishlist = (listingId) => {
@@ -36,7 +45,9 @@ export function WishlistProvider({ children }) {
     });
   };
 
-  const wishlistListings = listings.filter((l) => wishlist.includes(l.id));
+  const wishlistListings = wishlist
+    .map((id) => getListing(id))
+    .filter(Boolean);
 
   return (
     <WishlistContext.Provider value={{ wishlist, isInWishlist, toggleWishlist, wishlistListings }}>

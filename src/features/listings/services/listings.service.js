@@ -3,30 +3,53 @@ import {
   onSnapshot,
   addDoc,
   doc,
+  getDoc,
+  getDocs,
   updateDoc,
   deleteDoc,
   increment,
   query,
+  orderBy,
+  limit,
+  where,
 } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 
 
 /**
- * Subscribes to all listings from Firestore.
+ * Subscribes to the newest 60 listings from Firestore.
  * @param {function} callback
  * @param {function} onError
  */
 export function subscribeToListings(callback, onError) {
-  const q = query(collection(db, 'listings'));
+  const q = query(collection(db, 'listings'), orderBy('createdAt', 'desc'), limit(60));
   return onSnapshot(
     q,
     (snapshot) => {
       const data = snapshot.docs.map((d) => ({ ...d.data(), id: d.id }));
-      data.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       callback(data);
     },
     onError
   );
+}
+
+/**
+ * Fetches a single listing by ID.
+ * @param {string} id
+ */
+export async function fetchListingById(id) {
+  const snap = await getDoc(doc(db, 'listings', id));
+  return snap.exists() ? { ...snap.data(), id: snap.id } : null;
+}
+
+/**
+ * Fetches all listings by a specific seller.
+ * @param {string} sellerId
+ */
+export async function fetchListingsBySeller(sellerId) {
+  const q = query(collection(db, 'listings'), where('sellerId', '==', sellerId));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ ...d.data(), id: d.id }));
 }
 
 /**

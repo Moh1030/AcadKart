@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState, useCallback } from 'react';
+import { createContext, useEffect, useState, useCallback, useRef } from 'react';
 import {
   subscribeToListings,
   addListingDoc,
@@ -7,6 +7,7 @@ import {
   deleteListingDoc,
   incrementListingViews,
   updateListingDoc,
+  fetchListingById,
 } from '@/features/listings/services/listings.service';
 
 export const ListingsContext = createContext(null);
@@ -14,6 +15,8 @@ export const ListingsContext = createContext(null);
 export function ListingsProvider({ children }) {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [extra, setExtra] = useState({});
+  const requestedRef = useRef({});
 
   useEffect(() => {
     const unsubscribe = subscribeToListings(
@@ -30,8 +33,28 @@ export function ListingsProvider({ children }) {
   }, []);
 
   const getListing = useCallback(
-    (id) => listings.find((l) => l.id === id),
-    [listings]
+    (id) => {
+      const found = listings.find((l) => l.id === id);
+      if (found) return found;
+      return extra[id] || undefined;
+    },
+    [listings, extra]
+  );
+
+  const ensureListing = useCallback(
+    async (id) => {
+      if (!id || requestedRef.current[id]) return;
+      requestedRef.current[id] = true;
+      try {
+        const result = await fetchListingById(id);
+        if (result) {
+          setExtra((prev) => ({ ...prev, [id]: result }));
+        }
+      } catch (e) {
+        console.warn('Failed to fetch listing', id, e);
+      }
+    },
+    []
   );
 
   const addListing = useCallback(
@@ -61,7 +84,7 @@ export function ListingsProvider({ children }) {
 
   return (
     <ListingsContext.Provider
-      value={{ listings, loading, getListing, addListing, markSold, markActive, deleteListing, incrementViews, updateListing }}
+      value={{ listings, loading, getListing, ensureListing, addListing, markSold, markActive, deleteListing, incrementViews, updateListing }}
     >
       {children}
     </ListingsContext.Provider>
