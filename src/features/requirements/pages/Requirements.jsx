@@ -10,7 +10,6 @@ import {
   subscribeToRequirements,
   sendConnectNotification,
   addRequirement,
-  fetchUserEmail,
 } from '@/features/requirements/services/requirements.service';
 import { formatTimeAgo } from '@/utils/format';
 
@@ -80,7 +79,7 @@ export default function Requirements() {
     }
 
     try {
-      await sendConnectNotification(req.postedBy, req.title, user.name);
+      await sendConnectNotification(req.postedBy, req.title, user.name, req.id, user.id);
 
       const convId = await startConversation(
         `req_${req.id}`,
@@ -95,20 +94,7 @@ export default function Requirements() {
       navigate('/chat');
       showToast('Connecting via chat...', 'success');
     } catch (err) {
-      try {
-        const email = await fetchUserEmail(req.postedBy);
-        if (email) {
-          setRevealedContacts((prev) => ({
-            ...prev,
-            [req.id]: email,
-          }));
-          showToast('Connection failed. Seller email revealed!', 'success');
-        } else {
-          showToast('Could not fetch poster contact details', 'error');
-        }
-      } catch (innerErr) {
-        showToast('Connection failed', 'error');
-      }
+      showToast('Connection failed', 'error');
     }
   };
 

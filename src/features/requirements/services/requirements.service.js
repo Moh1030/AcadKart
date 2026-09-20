@@ -4,7 +4,7 @@ import {
   onSnapshot,
   addDoc,
   doc,
-  getDoc,
+  setDoc,
 } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 
@@ -28,15 +28,21 @@ export function subscribeToRequirements(callback) {
 /**
  * Creates a connection request notification in Firestore.
  */
-export async function sendConnectNotification(postedBy, reqTitle, userName) {
-  await addDoc(collection(db, 'notifications'), {
-    userId: postedBy,
-    title: 'Connection Request',
-    body: `${userName} wants to connect regarding your requirement: ${reqTitle}`,
-    read: false,
-    createdAt: Date.now(),
-    type: 'connect',
-  });
+export async function sendConnectNotification(postedBy, reqTitle, userName, reqId, fromUserId) {
+  try {
+    await setDoc(doc(db, 'notifications', `connect_${reqId}_${fromUserId}`), {
+      userId: postedBy,
+      fromUserId,
+      type: 'connect',
+      title: 'Connection Request',
+      body: `${userName} wants to connect regarding your requirement: ${reqTitle}`.slice(0, 200),
+      read: false,
+      createdAt: Date.now(),
+    });
+  } catch (e) {
+    // Duplicate connect attempt may be rejected by rules
+    console.warn('Connect notification failed (may be duplicate):', e);
+  }
 }
 
 /**
@@ -45,13 +51,4 @@ export async function sendConnectNotification(postedBy, reqTitle, userName) {
  */
 export async function addRequirement(reqData) {
   await addDoc(collection(db, 'requirements'), reqData);
-}
-
-/**
- * Fetches the user email of a requirement poster.
- * @param {string} userId
- */
-export async function fetchUserEmail(userId) {
-  const userSnap = await getDoc(doc(db, 'users', userId));
-  return userSnap.exists() ? userSnap.data().email : null;
 }

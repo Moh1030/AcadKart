@@ -4,6 +4,7 @@ import {
   addDoc,
   updateDoc,
   doc,
+  setDoc,
   arrayUnion,
   arrayRemove,
   query,
@@ -58,15 +59,21 @@ export async function removeAttendeeFromEvent(eventId, userId) {
  * @param {string} eventTitle
  * @param {string} userName
  */
-export async function sendRsvpNotification(createdBy, eventTitle, userName) {
-  await addDoc(collection(db, 'notifications'), {
-    userId: createdBy,
-    title: 'New RSVP',
-    body: `${userName} is attending your event: ${eventTitle}`,
-    read: false,
-    createdAt: Date.now(),
-    type: 'rsvp',
-  });
+export async function sendRsvpNotification(createdBy, eventTitle, userName, eventId, fromUserId) {
+  try {
+    await setDoc(doc(db, 'notifications', `rsvp_${eventId}_${fromUserId}`), {
+      userId: createdBy,
+      fromUserId,
+      type: 'rsvp',
+      title: 'New RSVP',
+      body: `${userName} is attending your event: ${eventTitle}`.slice(0, 200),
+      read: false,
+      createdAt: Date.now(),
+    });
+  } catch (e) {
+    // A second RSVP after cancelling is expected to be rejected by rules
+    console.warn('RSVP notification failed (may be duplicate):', e);
+  }
 }
 
 /**

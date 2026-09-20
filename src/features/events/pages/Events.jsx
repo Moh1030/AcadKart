@@ -80,7 +80,7 @@ export default function Events() {
       } else {
         await addAttendeeToEvent(event.id, user.id);
         if (event.createdBy !== user.id) {
-          await sendRsvpNotification(event.createdBy, event.title, user.name);
+          await sendRsvpNotification(event.createdBy, event.title, user.name, event.id, user.id);
         }
         showToast('You are RSVPed!', 'success');
       }
