@@ -8,6 +8,8 @@ import {
   updateDoc,
   orderBy,
   writeBatch,
+  increment,
+  arrayRemove,
 } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 
@@ -63,23 +65,14 @@ export async function sendMessage(conversationId, senderId, senderName, text, re
     seen: false,
   });
 
-  await addDoc(collection(db, 'notifications'), {
-    userId: recipientId,
-    title: `New message from ${senderName}`,
-    body: text.length > 50 ? text.substring(0, 50) + '...' : text,
-    type: 'message',
-    createdAt: Date.now(),
-    read: false,
-    listingId,
-  });
-
   await updateDoc(doc(db, 'conversations', conversationId), {
     lastMessage: text,
     lastMessageAt: Date.now(),
     lastMessageSenderId: senderId,
+    hiddenFor: arrayRemove(recipientId),
     ...(isBuyer
-      ? { unreadSeller: (currentUnreadCount || 0) + 1 }
-      : { unreadBuyer: (currentUnreadCount || 0) + 1 }),
+      ? { unreadSeller: increment(1) }
+      : { unreadBuyer: increment(1) }),
   });
 }
 
