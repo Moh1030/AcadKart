@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
 import { UploadCloud, X, ImageIcon } from 'lucide-react';
 import { uploadImages, cloudinaryConfigured } from '@/config/cloudinary';
+import { useToast } from '@/hooks/useToast';
 
 
 export default function ImageUpload({ images, onChange, max = 6 }) {
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
+  const { showToast } = useToast();
 
   const handleFiles = async (files) => {
     if (!files || files.length === 0) return;
@@ -19,6 +21,7 @@ export default function ImageUpload({ images, onChange, max = 6 }) {
       onChange([...images, ...urls]);
     } catch (err) {
       console.error('Upload failed:', err);
+      showToast(err.message || 'Upload failed', 'error');
     } finally {
       setUploading(false);
     }

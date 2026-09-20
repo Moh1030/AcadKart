@@ -3,89 +3,222 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
+    // ── Helpers ──────────────────────────────────────────────────────
     function isSignedIn() {
       return request.auth != null;
     }
-
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function emailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+    function userVerified() {
+      return emailVerified()
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.verified == true;
+    }
 
-    // Users Collection
+    // ── Users (public) ──────────────────────────────────────────────
+    // Anyone can GET a single user doc; nobody can LIST the collection.
+    // Owner can create/update only safe public keys.
     match /users/{userId} {
-      allow read: if true;
-      allow write: if isOwner(userId);
-    }
+      allow get: if true;
+      allow list: if false;
 
-    // Listings Collection
-    match /listings/{listingId} {
-      allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.sellerId == request.auth.uid;
-      allow update, delete: if isSignedIn() && resource.data.sellerId == request.auth.uid;
-    }
+      allow create: if isOwner(userId)
+        && !request.resource.data.keys().hasAny(['verified', 'rating', 'ratingCount', 'email', 'phone', 'collegeIdNo', 'referralCode']);
 
-    // Conversations Collection
-    match /conversations/{convId} {
-      allow read, write: if isSignedIn() && (
-        resource == null || 
-        resource.data.buyerId == request.auth.uid || 
-        resource.data.sellerId == request.auth.uid || 
-        request.resource.data.buyerId == request.auth.uid
-      );
-      
-      // Messages Subcollection
-      match /messages/{msgId} {
-        allow read, write: if isSignedIn();
+      allow update: if (isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verified', 'rating', 'ratingCount', 'id', 'email', 'phone', 'collegeIdNo', 'referralCode']))
+        || isAdmin();
+
+      allow delete: if false;
+
+      // ── Users private sub-collection ────────────────────────────
+      match /private/info {
+        allow read:  if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['email', 'phone', 'collegeIdNo', 'referralCode']);
+        allow update: if isOwner(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'phone', 'collegeIdNo', 'referralCode']);
+        allow delete: if false;
       }
     }
 
-    // Notifications Collection
+    // ── Admins ───────────────────────────────────────────────────────
+    match /admins/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // ── Listings ─────────────────────────────────────────────────────
+    match /listings/{listingId} {
+      allow read: if true;
+
+      // Only verified users can create; sellerId must match uid, views must be 0, price numeric
+      allow create: if isSignedIn() && userVerified()
+        && request.resource.data.sellerId == request.auth.uid
+        && request.resource.data.views == 0
+        && request.resource.data.price is number;
+
+      // Owner can update anything EXCEPT views and sellerId
+      // Non-owner can ONLY increment views by exactly 1
+      allow update: if isSignedIn() && (
+        (resource.data.sellerId == request.auth.uid
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['views', 'sellerId']))
+        ||
+        (resource.data.sellerId != request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+          && request.resource.data.views == resource.data.views + 1)
+      );
+
+      allow delete: if isSignedIn() && resource.data.sellerId == request.auth.uid;
+    }
+
+    // ── Conversations ────────────────────────────────────────────────
+    match /conversations/{convId} {
+      function isParticipant() {
+        return resource.data.buyerId == request.auth.uid
+            || resource.data.sellerId == request.auth.uid;
+      }
+
+      allow read: if isSignedIn() && isParticipant();
+
+      // Create: buyer must be uid; sellerId must match the listing's seller
+      // For requirement chats (listingId starts with "req_"), sellerId must match requirement's postedBy
+      allow create: if isSignedIn() && userVerified()
+        && request.resource.data.buyerId == request.auth.uid
+        && request.resource.data.sellerId != request.auth.uid
+        && (
+          // Normal listing chat
+          (
+            !request.resource.data.listingId.matches('^req_.*')
+            && exists(/databases/$(database)/documents/listings/$(request.resource.data.listingId))
+            && get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data.sellerId == request.resource.data.sellerId
+          )
+          ||
+          // Requirement chat: listingId = "req_<reqId>"
+          (
+            request.resource.data.listingId.matches('^req_.*')
+            && exists(/databases/$(database)/documents/requirements/$(request.resource.data.listingId[4:])))
+        );
+
+      // Participants can update conversation metadata
+      allow update: if isSignedIn() && isParticipant();
+
+      allow delete: if false;
+
+      // ── Messages sub-collection ─────────────────────────────────
+      match /messages/{msgId} {
+        allow read: if isSignedIn()
+          && (get(/databases/$(database)/documents/conversations/$(convId)).data.buyerId == request.auth.uid
+           || get(/databases/$(database)/documents/conversations/$(convId)).data.sellerId == request.auth.uid);
+
+        allow create: if isSignedIn()
+          && (get(/databases/$(database)/documents/conversations/$(convId)).data.buyerId == request.auth.uid
+           || get(/databases/$(database)/documents/conversations/$(convId)).data.sellerId == request.auth.uid)
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.seen == false;
+
+        // Only the receiver can flip seen to true
+        allow update: if isSignedIn()
+          && (get(/databases/$(database)/documents/conversations/$(convId)).data.buyerId == request.auth.uid
+           || get(/databases/$(database)/documents/conversations/$(convId)).data.sellerId == request.auth.uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
+          && request.resource.data.seen == true
+          && resource.data.senderId != request.auth.uid;
+
+        allow delete: if false;
+      }
+    }
+
+    // ── Notifications ────────────────────────────────────────────────
+    // Document ID must be "<type>_<targetId>_<senderUid>"
     match /notifications/{notifId} {
       allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['userId', 'fromUserId', 'type', 'title', 'body', 'read', 'createdAt'])
+        && request.resource.data.fromUserId == request.auth.uid
+        && request.resource.data.type in ['rsvp', 'connect']
+        && request.resource.data.read == false
+        && notifId == request.resource.data.type + '_' + notifId.split('_')[1] + '_' + request.auth.uid;
+
+      // Recipient can only flip read
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+
       allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
-    // Campus Events Collection
+    // ── Events ───────────────────────────────────────────────────────
     match /events/{eventId} {
       allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.createdBy == request.auth.uid;
-      // Allow updates for RSVP (anyone authenticated can join/leave attendees list)
-      allow update: if isSignedIn();
+
+      allow create: if isSignedIn() && userVerified()
+        && request.resource.data.createdBy == request.auth.uid;
+
+      // Creator can edit anything; others can only add/remove their own uid from attendees
+      allow update: if isSignedIn() && (
+        resource.data.createdBy == request.auth.uid
+        ||
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['attendees'])
+         && (request.resource.data.attendees.hasAll(resource.data.attendees.removeAll([request.auth.uid]))
+             || resource.data.attendees.hasAll(request.resource.data.attendees.removeAll([request.auth.uid])))
+        )
+      );
+
       allow delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
     }
 
-    // Student Requirements Collection
+    // ── Requirements ─────────────────────────────────────────────────
     match /requirements/{reqId} {
       allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.postedBy == request.auth.uid;
+
+      allow create: if isSignedIn() && userVerified()
+        && request.resource.data.postedBy == request.auth.uid;
+
       allow update, delete: if isSignedIn() && resource.data.postedBy == request.auth.uid;
     }
 
-    // Reports Collection
+    // ── Reports ──────────────────────────────────────────────────────
     match /reports/{reportId} {
       allow read: if isSignedIn() && resource.data.reporterId == request.auth.uid;
       allow create: if isSignedIn() && request.resource.data.reporterId == request.auth.uid;
       allow update, delete: if false;
     }
 
-    // OTP Codes Collection
-    match /otpCodes/{uid} {
-      allow read, write: if isOwner(uid);
+    // ── Verification Requests ────────────────────────────────────────
+    match /verificationRequests/{reqId} {
+      allow read: if isSignedIn() && (isOwner(reqId) || isAdmin());
+
+      allow create: if isSignedIn() && isOwner(reqId)
+        && emailVerified()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.submittedAt == request.time;
+
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
 
-    // Colleges Cache Collection
-    match /colleges/{docId} {
-      allow read: if true;
-      allow write: if isSignedIn();
-    }
-
-    // Trigger Mail Collection
-    match /mail/{mailId} {
+    // ── Transactions ─────────────────────────────────────────────────
+    match /transactions/{txId} {
+      allow read: if isSignedIn()
+        && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid);
       allow create: if isSignedIn();
-      allow read, update, delete: if false;
+      allow update, delete: if false;
+    }
+
+    // ── Catch-all: deny everything not listed ────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
