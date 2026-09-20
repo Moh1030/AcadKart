@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { haversineKm } from '@/utils/geo';
 import { useListings } from '@/features/listings/hooks/useListings';
 import { useWishlist } from '@/features/listings/hooks/useWishlist';
@@ -24,12 +24,14 @@ export default function useProductDetail({ id, listing, navigate }) {
   const [markingSold, setMarkingSold] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const viewedRef = useRef({});
 
   useEffect(() => {
-    if (listing?.id) {
-      incrementViews(listing.id);
+    if (listing?.id && user && user.id !== listing.sellerId && !viewedRef.current[listing.id]) {
+      viewedRef.current[listing.id] = true;
+      incrementViews(listing.id).catch(() => {});
     }
-  }, [listing?.id]);
+  }, [listing?.id, user]);
 
   const handleChat = async () => {
     if (!user) {
