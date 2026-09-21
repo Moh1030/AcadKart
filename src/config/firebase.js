@@ -28,3 +28,13 @@ export {
 };
 
 export default app;
+
+// Connect to emulators when running locally
+if (import.meta.env.VITE_USE_EMULATORS === 'true') {
+  import('firebase/auth').then(({ connectAuthEmulator }) => {
+    connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
+  });
+  import('firebase/firestore').then(({ connectFirestoreEmulator }) => {
+    connectFirestoreEmulator(db, 'localhost', 8080);
+  });
+}
