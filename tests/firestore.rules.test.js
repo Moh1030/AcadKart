@@ -8,14 +8,18 @@
  *   npm run test:rules
  */
 
-const {
+import {
   initializeTestEnvironment,
   assertFails,
   assertSucceeds,
-} = require('@firebase/rules-unit-testing');
-const { readFileSync } = require('fs');
-const { resolve } = require('path');
-const { setDoc, doc, getDoc, getDocs, collection, updateDoc, deleteDoc, serverTimestamp } = require('firebase/firestore');
+} from '@firebase/rules-unit-testing';
+import { readFileSync } from 'fs';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { setDoc, doc, getDoc, getDocs, collection, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 const PROJECT_ID = 'demo-acadkart';
 const RULES_PATH = resolve(__dirname, '..', 'firestore.rules');
