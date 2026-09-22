@@ -1,35 +1,67 @@
 import { useEffect, useState } from 'react';
+import { detectUserLocation } from '@/utils/geo';
 
 export function useGeolocation() {
-  // No hardcoded campus fallback — starts as null until the browser
-  // actually reports a position. Consumers should treat `location === null`
-  // as "not known yet" and handle it (e.g. skip distance sorting, show a
-  // "enable location" prompt) rather than silently centering on some
-  // default campus.
   const [location, setLocation] = useState(null);
   const [isRealLocation, setIsRealLocation] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!('geolocation' in navigator)) {
-      setError('Geolocation not supported by this browser');
-      return;
+    let watchId = null;
+    let mounted = true;
+
+    if ('geolocation' in navigator) {
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          if (mounted) {
+            setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+            setIsRealLocation(true);
+            setError(null);
+          }
+        },
+        async () => {
+          // Fallback to multi-stage detection (IP fallback) if watchPosition fails/times out
+          if (mounted && !location) {
+            try {
+              const res = await detectUserLocation();
+              if (mounted) {
+                setLocation({ lat: res.lat, lng: res.lng });
+                setIsRealLocation(true);
+                setError(null);
+              }
+            } catch (err) {
+              if (mounted) {
+                setError(err instanceof Error ? err.message : 'Location detection failed');
+                setIsRealLocation(false);
+              }
+            }
+          }
+        },
+        { enableHighAccuracy: false, maximumAge: 60000, timeout: 10000 }
+      );
+    } else {
+      detectUserLocation()
+        .then((res) => {
+          if (mounted) {
+            setLocation({ lat: res.lat, lng: res.lng });
+            setIsRealLocation(true);
+            setError(null);
+          }
+        })
+        .catch((err) => {
+          if (mounted) {
+            setError(err.message);
+            setIsRealLocation(false);
+          }
+        });
     }
 
-    const watchId = navigator.geolocation.watchPosition(
-      (pos) => {
-        setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setIsRealLocation(true);
-        setError(null);
-      },
-      (err) => {
-        setError(err.message);
-        setIsRealLocation(false);
-      },
-      { enableHighAccuracy: true, maximumAge: 30000, timeout: 10000 }
-    );
-
-    return () => navigator.geolocation.clearWatch(watchId);
+    return () => {
+      mounted = false;
+      if (watchId !== null && 'geolocation' in navigator) {
+        navigator.geolocation.clearWatch(watchId);
+      }
+    };
   }, []);
 
   return { location, isRealLocation, error };

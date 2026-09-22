@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { MapPin } from 'lucide-react';
 import { useGeolocation } from '@/hooks/useGeolocation';
-import { getStructuredAddress } from '@/utils/geo';
+import { getStructuredAddress, detectUserLocation } from '@/utils/geo';
 import { useToast } from '@/hooks/useToast';
 
 function labelFromAddress(area, city, state) {
@@ -34,37 +34,23 @@ export default function LocationBadge() {
   const locationLabel = headerLoc ? headerLoc.label : 'Set your location';
   const locationShortLabel = headerLoc ? (headerLoc.shortLabel || headerLoc.label) : 'Set location';
 
-  const handleDetectHeaderLocation = () => {
-    if (!navigator.geolocation) {
-      showToast('Geolocation is not supported by your browser', 'error');
-      return;
+  const handleDetectHeaderLocation = async () => {
+    showToast('Detecting your location...', 'info');
+    try {
+      const loc = await detectUserLocation();
+      const label = labelFromAddress(loc.area, loc.city, loc.state);
+      const shortLabel = loc.area || loc.city || 'Location';
+      setHeaderLoc({
+        lat: loc.lat,
+        lng: loc.lng,
+        label,
+        shortLabel,
+      });
+      showToast(`Location updated to ${label}!`, 'success');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to detect location.';
+      showToast(msg, 'error');
     }
-    showToast('Detecting your live location...', 'info');
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        try {
-          const { area, city, state } = await getStructuredAddress(
-            pos.coords.latitude,
-            pos.coords.longitude
-          );
-          const label = labelFromAddress(area, city, state);
-          const shortLabel = area || city || 'Location';
-          setHeaderLoc({
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            label,
-            shortLabel,
-          });
-          showToast(`Location updated to ${label}!`, 'success');
-        } catch (e) {
-          showToast('Failed to resolve location address name.', 'error');
-        }
-      },
-      (err) => {
-        showToast(`Failed to detect location: ${err.message}`, 'error');
-      },
-      { enableHighAccuracy: true, timeout: 8000 }
-    );
   };
 
   return (

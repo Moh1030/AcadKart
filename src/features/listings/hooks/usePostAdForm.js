@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useListings } from '@/features/listings/hooks/useListings';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
-import { getStructuredAddress } from '@/utils/geo';
+import { getStructuredAddress, detectUserLocation } from '@/utils/geo';
 
 const EMPTY_LOCATION = { area: '', city: '', state: '', lat: null, lng: null };
 
@@ -78,43 +78,29 @@ export function usePostAdForm() {
     }
   }, [isEditMode, existingListing, prefilled]);
 
-  const handleDetectLocation = () => {
-    if (!navigator.geolocation) {
-      showToast('Geolocation is not supported by your browser', 'error');
-      return;
-    }
+  const handleDetectLocation = async () => {
     setDetecting(true);
     showToast('Detecting your live location...', 'info');
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const { latitude, longitude } = pos.coords;
-        try {
-          const addr = await getStructuredAddress(latitude, longitude);
-          setLocation({
-            area: addr.area,
-            city: addr.city,
-            state: addr.state,
-            lat: latitude,
-            lng: longitude,
-          });
-          if (addr.area || addr.city) {
-            showToast('Location detected — please check the fields below', 'success');
-          } else {
-            showToast('Location detected, but address could not be auto-filled. Please enter it manually.', 'info');
-          }
-        } catch {
-          setLocation((prev) => ({ ...prev, lat: latitude, lng: longitude }));
-          showToast('Got your coordinates, but address lookup failed. Please enter the area manually.', 'info');
-        } finally {
-          setDetecting(false);
-        }
-      },
-      (err) => {
-        showToast(`Failed to get location: ${err.message}`, 'error');
-        setDetecting(false);
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
+    try {
+      const res = await detectUserLocation();
+      setLocation({
+        area: res.area,
+        city: res.city,
+        state: res.state,
+        lat: res.lat,
+        lng: res.lng,
+      });
+      if (res.area || res.city) {
+        showToast('Location detected — please check the fields below', 'success');
+      } else {
+        showToast('Location coordinates detected, please fill in your area/city.', 'info');
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to detect location.';
+      showToast(msg, 'error');
+    } finally {
+      setDetecting(false);
+    }
   };
 
   const handleSubmit = async (e) => {
