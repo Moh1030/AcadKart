@@ -34,15 +34,17 @@ export async function fetchOwnUserDoc(uid) {
 
   const publicData = { ...snap.data(), id: uid };
 
-  // Try to read private sub-doc
-  try {
-    const privRef = doc(db, 'users', uid, 'private', 'info');
-    const privSnap = await getDoc(privRef);
-    if (privSnap.exists()) {
-      return { ...publicData, ...privSnap.data() };
+  // Try to read private sub-doc only if currently authenticated as this user
+  if (auth.currentUser && auth.currentUser.uid === uid) {
+    try {
+      const privRef = doc(db, 'users', uid, 'private', 'info');
+      const privSnap = await getDoc(privRef);
+      if (privSnap.exists()) {
+        return { ...publicData, ...privSnap.data() };
+      }
+    } catch {
+      // Quietly fall back to public data if private doc doesn't exist or permissions haven't synced
     }
-  } catch (e) {
-    console.warn('Could not read private user data:', e);
   }
 
   return publicData;

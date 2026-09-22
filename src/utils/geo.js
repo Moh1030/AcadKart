@@ -141,34 +141,61 @@ export async function getStructuredAddress(lat, lng) {
 }
 
 /**
- * IP-based location fallback when browser GPS/geolocation fails or permissions are denied.
+ * CORS-safe IP-based location fallback when browser GPS/geolocation fails or permissions are denied.
  */
 export async function getIpLocation() {
+  // 1. Primary: BigDataCloud client API (no params = IP lookup, fully CORS-enabled)
   try {
-    const res = await fetch('https://ipapi.co/json/');
+    const res = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client');
     if (res.ok) {
       const data = await res.json();
       if (typeof data.latitude === 'number' && typeof data.longitude === 'number') {
+        const area = data.locality || data.city || '';
+        const city = data.city || data.principalSubdivision || '';
+        const state = data.principalSubdivision || data.countryName || '';
         return {
           lat: data.latitude,
           lng: data.longitude,
-          city: data.city || '',
-          state: data.region || '',
+          area,
+          city,
+          state,
+        };
+      }
+    }
+  } catch (e) {
+    // failover to secondary IP API
+  }
+
+  // 2. Secondary: GeoJS IP lookup (fully CORS-enabled)
+  try {
+    const res = await fetch('https://get.geojs.io/v1/ip/geo.json');
+    if (res.ok) {
+      const data = await res.json();
+      const lat = parseFloat(data.latitude);
+      const lng = parseFloat(data.longitude);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        return {
+          lat,
+          lng,
           area: data.city || '',
+          city: data.city || '',
+          state: data.country || '',
         };
       }
     }
   } catch (e) {
     // ignore
   }
+
   return null;
 }
 
 /**
  * Universal, multi-step location detector:
- * 1. Tries browser geolocation (low accuracy first for speed/laptops)
- * 2. Tries browser geolocation (high accuracy retry)
- * 3. Falls back to IP-based location lookup
+ * 1. Checks if geolocation permission is explicitly denied (prevents console spam)
+ * 2. Tries browser geolocation (low accuracy first for speed/laptops)
+ * 3. Tries browser geolocation (high accuracy retry)
+ * 4. Falls back seamlessly to CORS-safe IP-based location lookup
  * Always resolves coordinates & reverse-geocoded address.
  */
 export async function detectUserLocation() {
@@ -187,20 +214,39 @@ export async function detectUserLocation() {
   let coords = null;
   let isIpFallback = false;
 
-  // Step 1: Fast low-accuracy browser location (works on desktops & Wi-Fi)
-  try {
-    coords = await getBrowserPos(false, 5000);
-  } catch (err1) {
-    // Step 2: High accuracy retry
+  // Check if browser permission is already denied
+  let isDenied = false;
+  if (typeof navigator !== 'undefined' && navigator.permissions && navigator.permissions.query) {
     try {
-      coords = await getBrowserPos(true, 5000);
-    } catch (err2) {
-      // Step 3: IP location fallback
-      const ipLoc = await getIpLocation();
-      if (ipLoc) {
-        coords = { lat: ipLoc.lat, lng: ipLoc.lng };
-        isIpFallback = true;
+      const perm = await navigator.permissions.query({ name: 'geolocation' });
+      if (perm.state === 'denied') {
+        isDenied = true;
       }
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  if (!isDenied) {
+    // Step 1: Fast low-accuracy browser location (works on desktops & Wi-Fi)
+    try {
+      coords = await getBrowserPos(false, 4000);
+    } catch (err1) {
+      // Step 2: High accuracy retry
+      try {
+        coords = await getBrowserPos(true, 4000);
+      } catch (err2) {
+        // failed browser location
+      }
+    }
+  }
+
+  // Step 3: IP location fallback
+  if (!coords) {
+    const ipLoc = await getIpLocation();
+    if (ipLoc) {
+      coords = { lat: ipLoc.lat, lng: ipLoc.lng };
+      isIpFallback = true;
     }
   }
 

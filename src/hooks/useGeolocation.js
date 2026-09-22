@@ -10,51 +10,65 @@ export function useGeolocation() {
     let watchId = null;
     let mounted = true;
 
-    if ('geolocation' in navigator) {
-      watchId = navigator.geolocation.watchPosition(
-        (pos) => {
-          if (mounted) {
-            setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-            setIsRealLocation(true);
-            setError(null);
+    async function initLocation() {
+      let isDenied = false;
+      if (typeof navigator !== 'undefined' && navigator.permissions && navigator.permissions.query) {
+        try {
+          const perm = await navigator.permissions.query({ name: 'geolocation' });
+          if (perm.state === 'denied') {
+            isDenied = true;
           }
-        },
-        async () => {
-          // Fallback to multi-stage detection (IP fallback) if watchPosition fails/times out
-          if (mounted && !location) {
-            try {
-              const res = await detectUserLocation();
-              if (mounted) {
-                setLocation({ lat: res.lat, lng: res.lng });
-                setIsRealLocation(true);
-                setError(null);
-              }
-            } catch (err) {
-              if (mounted) {
-                setError(err instanceof Error ? err.message : 'Location detection failed');
-                setIsRealLocation(false);
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      if (!isDenied && 'geolocation' in navigator) {
+        watchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            if (mounted) {
+              setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+              setIsRealLocation(true);
+              setError(null);
+            }
+          },
+          async () => {
+            if (mounted) {
+              try {
+                const res = await detectUserLocation();
+                if (mounted) {
+                  setLocation({ lat: res.lat, lng: res.lng });
+                  setIsRealLocation(true);
+                  setError(null);
+                }
+              } catch (err) {
+                if (mounted) {
+                  setError(err instanceof Error ? err.message : 'Location detection failed');
+                  setIsRealLocation(false);
+                }
               }
             }
-          }
-        },
-        { enableHighAccuracy: false, maximumAge: 60000, timeout: 10000 }
-      );
-    } else {
-      detectUserLocation()
-        .then((res) => {
+          },
+          { enableHighAccuracy: false, maximumAge: 60000, timeout: 5000 }
+        );
+      } else {
+        try {
+          const res = await detectUserLocation();
           if (mounted) {
             setLocation({ lat: res.lat, lng: res.lng });
             setIsRealLocation(true);
             setError(null);
           }
-        })
-        .catch((err) => {
+        } catch (err) {
           if (mounted) {
-            setError(err.message);
+            setError(err instanceof Error ? err.message : 'Location detection failed');
             setIsRealLocation(false);
           }
-        });
+        }
+      }
     }
+
+    initLocation();
 
     return () => {
       mounted = false;
