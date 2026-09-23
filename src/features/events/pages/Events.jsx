@@ -149,11 +149,14 @@ export default function Events() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8 text-left">
         <PageHeader title="Acadkart Events" subtitle="Connect with students through activities, workshops, and meets" />
         
-        <div className="bg-gray-100/80 p-1 rounded-2xl flex gap-1 shrink-0 self-start sm:self-center">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8 text-left">
+        <PageHeader title="Acadkart Events" subtitle="Connect with students through activities, workshops, and meets" />
+        
+        <div className="bg-slate-100 p-1 rounded-2xl flex gap-1 shrink-0 self-start sm:self-center">
           <button
             onClick={() => setActiveTab('browse')}
-            className={`px-4 py-2 text-body-sm font-semibold rounded-xl transition-all duration-300 ${
-              activeTab === 'browse' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'
+            className={`px-4 py-2 text-body-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'browse' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
             Browse Events
@@ -161,8 +164,8 @@ export default function Events() {
           {user && (
             <button
               onClick={() => setActiveTab('add')}
-              className={`px-4 py-2 text-body-sm font-semibold rounded-xl transition-all duration-300 ${
-                activeTab === 'add' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'
+              className={`px-4 py-2 text-body-sm font-semibold rounded-xl transition-all ${
+                activeTab === 'add' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               Add Event
@@ -178,10 +181,10 @@ export default function Events() {
             <EventSkeleton />
           </div>
         ) : events.length === 0 ? (
-          <div className="card p-16 text-center bg-white border border-gray-100">
-            <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-body-lg font-bold text-gray-900 mb-1">No events scheduled</h3>
-            <p className="text-body-sm text-gray-500">Check back later or organize your own event!</p>
+          <div className="card p-16 text-center bg-white border border-slate-200/80 rounded-2xl">
+            <Calendar className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+            <h3 className="font-display text-body-lg font-bold text-slate-900 mb-1">No events scheduled</h3>
+            <p className="text-body-sm text-slate-500">Check back later or organize your own event!</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -191,26 +194,26 @@ export default function Events() {
                 <motion.div
                   key={ev.id}
                   whileHover={{ y: -4 }}
-                  className="card bg-white border border-gray-100 flex flex-col h-full hover:shadow-xl hover:shadow-gray-200/45 text-left"
+                  className="card bg-white border border-slate-200/80 rounded-2xl flex flex-col h-full hover:shadow-md transition-all text-left overflow-hidden"
                 >
-                  <div className="aspect-[16/9] bg-gray-50 relative overflow-hidden">
+                  <div className="aspect-[16/9] bg-slate-50 relative overflow-hidden">
                     <LazyImage src={ev.imageUrl} alt={ev.title} className="w-full h-full object-cover" />
-                    <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-md border border-gray-100 px-3 py-1 rounded-full text-[11px] font-bold text-indigo-65">
+                    <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-md border border-slate-200/80 px-3 py-1 rounded-full text-[11px] font-bold text-indigo-600">
                       {ev.organizedBy}
                     </div>
                   </div>
                   
                   <div className="p-6 flex-1 flex flex-col justify-between">
                     <div>
-                      <h3 className="text-xl font-bold text-gray-900 leading-tight mb-2">
+                      <h3 className="font-display text-xl font-bold text-slate-900 leading-tight mb-2">
                         {ev.title}
                       </h3>
-                      <p className="text-body-sm text-gray-500 line-clamp-3 mb-6">
+                      <p className="text-body-sm text-slate-600 line-clamp-3 mb-6">
                         {ev.description}
                       </p>
                     </div>
                     
-                    <div className="space-y-3 mb-6 pt-4 border-t border-gray-50 text-body-sm text-gray-500">
+                    <div className="space-y-3 mb-6 pt-4 border-t border-slate-100 text-body-sm text-slate-600">
                       <div className="flex items-center gap-2.5">
                         <Calendar className="w-4 h-4 text-indigo-600 shrink-0" />
                         <span>{ev.date}</span>
@@ -225,23 +228,23 @@ export default function Events() {
                       </div>
                     </div>
                     
-                    <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                      <div className="flex items-center gap-1.5 text-body-sm text-gray-400 font-semibold">
-                        <Users className="w-4 h-4 text-gray-300" />
+                    <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+                      <div className="flex items-center gap-1.5 text-body-sm text-slate-500 font-medium">
+                        <Users className="w-4 h-4 text-slate-400" />
                         <span>{ev.attendees.length} attending</span>
                       </div>
                       
                       <button
                         onClick={() => handleRsvp(ev)}
-                        className={`flex items-center gap-1.5 px-4 py-2 text-body-sm font-semibold rounded-full transition-all duration-300 ${
+                        className={`flex items-center gap-1.5 px-4 py-2 text-body-sm font-semibold rounded-xl transition-all ${
                           isGoing 
-                            ? 'bg-gray-150 text-gray-900 hover:bg-gray-200' 
-                            : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm shadow-indigo-100'
+                            ? 'bg-slate-100 text-slate-900 hover:bg-slate-200' 
+                            : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs'
                         }`}
                       >
                         {isGoing ? (
                           <>
-                            <CheckCircle className="w-4 h-4 text-green-600" />
+                            <CheckCircle className="w-4 h-4 text-emerald-600" />
                             Going
                           </>
                         ) : (
@@ -256,11 +259,11 @@ export default function Events() {
           </div>
         )
       ) : (
-        <form onSubmit={handleSubmit} className="card p-8 bg-white border border-gray-100 space-y-5 max-w-xl mx-auto text-left shadow-lg">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Organize Acadkart Event</h2>
+        <form onSubmit={handleSubmit} className="card p-8 bg-white border border-slate-200/80 rounded-2xl space-y-5 max-w-xl mx-auto text-left shadow-xs">
+          <h2 className="font-display text-2xl font-bold text-slate-900 mb-2">Organize Acadkart Event</h2>
           
           <div className="space-y-1.5">
-            <label className="text-body-sm font-semibold text-gray-700">Event Title *</label>
+            <label className="text-body-sm font-semibold text-slate-700">Event Title *</label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -271,7 +274,7 @@ export default function Events() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-body-sm font-semibold text-gray-700">Organized By *</label>
+            <label className="text-body-sm font-semibold text-slate-700">Organized By *</label>
             <input
               value={organizedBy}
               onChange={(e) => setOrganizedBy(e.target.value)}
@@ -283,7 +286,7 @@ export default function Events() {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-body-sm font-semibold text-gray-700">Date *</label>
+              <label className="text-body-sm font-semibold text-slate-700">Date *</label>
               <input
                 type="date"
                 value={date}
@@ -293,7 +296,7 @@ export default function Events() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-body-sm font-semibold text-gray-700">Time *</label>
+              <label className="text-body-sm font-semibold text-slate-700">Time *</label>
               <input
                 type="time"
                 value={time}
@@ -305,7 +308,7 @@ export default function Events() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-body-sm font-semibold text-gray-700">Location *</label>
+            <label className="text-body-sm font-semibold text-slate-700">Location *</label>
             <input
               value={location}
               onChange={(e) => setLocation(e.target.value)}
@@ -316,7 +319,7 @@ export default function Events() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-body-sm font-semibold text-gray-700">Description *</label>
+            <label className="text-body-sm font-semibold text-slate-700">Description *</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -328,7 +331,7 @@ export default function Events() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-body-sm font-semibold text-gray-700">Event Poster Image</label>
+            <label className="text-body-sm font-semibold text-slate-700">Event Poster Image</label>
             <div className="relative">
               <input
                 type="file"
@@ -339,15 +342,15 @@ export default function Events() {
               />
               <label
                 htmlFor="event-image-upload"
-                className="border border-dashed border-gray-200 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer hover:border-indigo-65 hover:bg-indigo-50/10 transition-all"
+                className="border-2 border-dashed border-slate-200 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer hover:border-indigo-600 hover:bg-slate-50/60 transition-all"
               >
                 {imagePreview ? (
                   <img src={imagePreview} alt="Preview" className="max-h-40 rounded-xl object-cover" />
                 ) : (
                   <>
-                    <ImageIcon className="w-8 h-8 text-gray-400 mb-2" />
-                    <span className="text-body-sm font-semibold text-gray-700">Upload Image Poster</span>
-                    <span className="text-[10px] text-gray-400 mt-1">JPG, PNG up to 5MB</span>
+                    <ImageIcon className="w-8 h-8 text-slate-400 mb-2" />
+                    <span className="text-body-sm font-semibold text-slate-700">Upload Image Poster</span>
+                    <span className="text-[10px] text-slate-400 mt-1">JPG, PNG up to 5MB</span>
                   </>
                 )}
               </label>
@@ -357,7 +360,7 @@ export default function Events() {
           <button
             type="submit"
             disabled={submitting}
-            className="btn-primary w-full disabled:opacity-50 mt-4 rounded-full"
+            className="btn-primary w-full disabled:opacity-50 mt-4 rounded-xl py-3"
           >
             {submitting ? 'Creating event...' : 'Publish Event'}
           </button>
