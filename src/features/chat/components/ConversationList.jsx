@@ -17,15 +17,15 @@ export default function ConversationList({
   showThread,
 }) {
   return (
-    <div className={`${showThread ? 'hidden md:flex' : 'flex'} w-full md:w-80 lg:w-96 flex-col border-r border-gray-100`}>
-      <div className="p-5 border-b border-gray-100 bg-white">
-        <h1 className="text-xl font-extrabold text-gray-900 tracking-tight">Messages</h1>
+    <div className={`${showThread ? 'hidden md:flex' : 'flex'} w-full md:w-80 lg:w-96 flex-col border-r border-slate-200/80 bg-white`}>
+      <div className="p-5 border-b border-slate-200/60 bg-white">
+        <h1 className="font-display text-xl font-bold text-slate-900 tracking-tight">Messages</h1>
       </div>
       <div className="flex-1 overflow-y-auto no-scrollbar">
         {conversations.length === 0 ? (
           <div className="p-8 text-center space-y-2">
-            <p className="text-body-sm font-semibold text-gray-500">No conversations yet</p>
-            <p className="text-body-xs text-gray-400">Start chatting from a listing page</p>
+            <p className="text-body-sm font-semibold text-slate-600">No conversations yet</p>
+            <p className="text-body-xs text-slate-400">Start chatting from a listing page</p>
           </div>
         ) : (
           conversations.map((conv) => (

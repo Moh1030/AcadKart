@@ -9,18 +9,18 @@ import { Send } from 'lucide-react';
  */
 export default function MessageInput({ onSubmit, value, onChange }) {
   return (
-    <form onSubmit={onSubmit} className="flex items-center gap-3 p-4 border-t border-gray-100 bg-white">
+    <form onSubmit={onSubmit} className="flex items-center gap-3 p-4 border-t border-slate-200/60 bg-white">
       <input
         type="text"
         value={value}
         onChange={onChange}
         placeholder="Type a message..."
-        className="bg-gray-50 border border-gray-100 rounded-full py-2.5 px-5 flex-1 outline-none text-body-sm text-gray-950 focus:bg-white focus:border-indigo-65 transition-all"
+        className="bg-slate-50 border border-slate-200/80 rounded-xl py-2.5 px-4 flex-1 outline-none text-body-sm text-slate-900 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 transition-all"
       />
       <button
         type="submit"
         disabled={!value.trim()}
-        className="btn-primary !p-3 !w-11 !h-11 rounded-full disabled:opacity-40 shadow-sm shrink-0"
+        className="btn-primary !p-3 !w-11 !h-11 rounded-xl disabled:opacity-40 shadow-xs shrink-0 flex items-center justify-center"
       >
         <Send className="w-4 h-4 text-white" />
       </button>

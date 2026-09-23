@@ -10,16 +10,16 @@ export default function MessageBubble({ msg, isMe }) {
   return (
     <div className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
       <div
-        className={`max-w-[70%] px-4 py-3 rounded-3xl shadow-sm ${
+        className={`max-w-[70%] px-4 py-3 rounded-2xl shadow-xs ${
           isMe
-            ? 'bg-indigo-600 text-white rounded-br-sm'
-            : 'bg-white text-gray-900 border border-gray-100 rounded-bl-sm'
+            ? 'bg-indigo-600 text-white rounded-br-xs'
+            : 'bg-white text-slate-900 border border-slate-200/80 rounded-bl-xs'
         }`}
       >
         <p className="text-body-md leading-relaxed break-words">{msg.text}</p>
         <div
           className={`flex items-center gap-1 mt-1 text-[9px] font-bold uppercase tracking-wider ${
-            isMe ? 'text-indigo-200' : 'text-gray-400'
+            isMe ? 'text-indigo-200' : 'text-slate-400'
           }`}
         >
           <span>{formatTime(msg.createdAt)}</span>
