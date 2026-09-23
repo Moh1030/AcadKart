@@ -23,12 +23,12 @@ export default function ProductCard({ listing }) {
 
   return (
     <motion.div
-      whileHover={{ y: -6, scale: 1.015 }}
-      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={{ y: -4, scale: 1.01 }}
+      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
       className="h-full"
     >
-      <Link to={`/listing/${listing.id}`} className="card block group h-full hover:shadow-xl hover:shadow-gray-200/50">
-        <div className="relative aspect-square overflow-hidden bg-gray-50 border-b border-gray-50">
+      <Link to={`/listing/${listing.id}`} className="card card-hover block group h-full border border-slate-200/80 hover:border-slate-300">
+        <div className="relative aspect-square overflow-hidden bg-slate-100/70 border-b border-slate-100">
           <LazyImage
             src={imageUrl}
             alt={listing.title}
@@ -41,59 +41,59 @@ export default function ProductCard({ listing }) {
               e.preventDefault();
               toggleWishlist(listing.id);
             }}
-            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center shadow-sm border border-gray-100 transition-all hover:scale-110 active:scale-95 z-20"
+            className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center shadow-sm border border-slate-200/60 transition-all hover:scale-110 active:scale-95 z-20"
           >
             <Heart
               className={`w-4 h-4 transition-all ${
-                wished ? 'fill-indigo-600 text-indigo-600' : 'text-gray-400 group-hover:text-gray-600'
+                wished ? 'fill-indigo-600 text-indigo-600' : 'text-slate-400 group-hover:text-slate-600'
               }`}
             />
           </button>
 
           {isSold && (
-            <div className="absolute inset-0 bg-white/30 backdrop-blur-[2px] flex items-center justify-center z-10">
-              <span className="bg-gray-900/90 text-white text-body-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-full shadow-sm">
+            <div className="absolute inset-0 bg-slate-900/30 backdrop-blur-[2px] flex items-center justify-center z-10">
+              <span className="bg-slate-900/90 text-white text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-sm">
                 SOLD
               </span>
             </div>
           )}
 
           {listing.featured && !isSold && (
-            <div className="absolute top-3 left-3 bg-indigo-600 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm shadow-indigo-100 z-10">
+            <div className="absolute top-2.5 left-2.5 bg-indigo-600 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm z-10">
               Featured
             </div>
           )}
 
           {listing.originalPrice && listing.originalPrice > listing.price && !isSold && (
-            <div className="absolute bottom-3 left-3 bg-indigo-55 border border-indigo-100 text-indigo-700 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm z-10">
+            <div className="absolute bottom-2.5 left-2.5 bg-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm z-10">
               Price Drop
             </div>
           )}
         </div>
 
-        <div className="p-4 space-y-2 text-left">
+        <div className="p-3.5 sm:p-4 space-y-2 text-left">
           <div className="flex items-baseline gap-2">
-            <span className="text-price-display text-gray-900 font-bold">{formatPrice(listing.price)}</span>
+            <span className="text-price-display text-slate-900 font-bold">{formatPrice(listing.price)}</span>
             {listing.originalPrice && listing.originalPrice > listing.price && (
-              <span className="text-body-sm text-gray-400 line-through">
+              <span className="text-body-sm text-slate-400 line-through">
                 {formatPrice(listing.originalPrice)}
               </span>
             )}
           </div>
-          <h3 className="text-body-sm text-gray-800 font-semibold leading-snug line-clamp-2 min-h-[40px]">
+          <h3 className="text-body-sm text-slate-800 font-semibold leading-snug line-clamp-2 min-h-[40px] group-hover:text-indigo-600 transition-colors">
             {listing.title}
           </h3>
-          <div className="flex items-center gap-2 text-body-xs text-gray-500">
-            <span className="px-2 py-0.5 rounded-full bg-gray-100 font-medium">{listing.condition}</span>
-            <span className="flex items-center gap-0.5">
-              <MapPin className="w-3 h-3 text-gray-400" />
-              {formatDistance(distance)}
+          <div className="flex items-center gap-2 text-body-xs text-slate-500">
+            <span className="px-2 py-0.5 rounded-md bg-slate-100 font-medium text-slate-600">{listing.condition}</span>
+            <span className="flex items-center gap-0.5 truncate">
+              <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+              <span className="truncate">{formatDistance(distance)}</span>
             </span>
           </div>
-          <div className="flex items-center gap-1.5 pt-3 border-t border-gray-100">
+          <div className="flex items-center gap-1.5 pt-2.5 border-t border-slate-100">
             {listing.sellerVerified && <BadgeCheck className="w-4 h-4 text-indigo-600 shrink-0" />}
-            <span className="text-body-xs font-medium text-gray-600 truncate max-w-[100px]">{listing.sellerName}</span>
-            <span className="text-[10px] text-gray-400 ml-auto">{formatTimeAgo(listing.createdAt)}</span>
+            <span className="text-body-xs font-medium text-slate-600 truncate max-w-[100px]">{listing.sellerName}</span>
+            <span className="text-[10px] text-slate-400 ml-auto">{formatTimeAgo(listing.createdAt)}</span>
           </div>
         </div>
       </Link>
