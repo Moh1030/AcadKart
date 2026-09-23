@@ -46,50 +46,50 @@ export default function Login() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
-            <div className="w-12 h-12 rounded-btn bg-primary flex items-center justify-center">
-              <Store className="w-6 h-6 text-on-primary" />
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-700 via-indigo-600 to-indigo-500 flex items-center justify-center shadow-md shadow-indigo-600/20">
+              <Store className="w-6 h-6 text-white" />
             </div>
           </Link>
-          <h1 className="text-headline-lg text-on-surface mb-1">Welcome back</h1>
-          <p className="text-body-lg text-on-surface-variant">Sign in to your Acadkart account</p>
+          <h1 className="font-display text-3xl font-bold text-slate-900 mb-1">Welcome back</h1>
+          <p className="text-body-sm text-slate-500">Sign in to your Acadkart account</p>
         </div>
 
-        <div className="card p-6">
+        <div className="card p-6 sm:p-8 border border-slate-200/80 rounded-2xl shadow-sm bg-white">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-body-sm font-medium text-on-surface mb-1.5 block">Email</label>
+              <label className="text-body-sm font-semibold text-slate-900 mb-1.5 block">Email</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-outline pointer-events-none" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="input-base !pl-10"
+                  className="input-base !pl-11"
                 />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-body-sm font-medium text-on-surface">Password</label>
-                <button type="button" className="text-body-sm text-primary hover:underline">
+                <label className="text-body-sm font-semibold text-slate-900">Password</label>
+                <button type="button" className="text-body-sm text-indigo-600 font-semibold hover:underline">
                   Forgot password?
                 </button>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-outline pointer-events-none" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="input-base !pl-10 !pr-10"
+                  className="input-base !pl-11 !pr-11"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
@@ -97,21 +97,21 @@ export default function Login() {
             </div>
 
             {error && (
-              <div className="p-3 rounded-btn bg-error-container/50 border-l-4 border-l-error">
-                <p className="text-body-sm text-error">{error}</p>
+              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200">
+                <p className="text-body-sm text-red-700 font-semibold">{error}</p>
               </div>
             )}
 
-            <button type="submit" disabled={loading} className="btn-primary w-full disabled:opacity-50">
+            <button type="submit" disabled={loading} className="btn-primary w-full py-3 disabled:opacity-50">
               {loading ? 'Signing in...' : 'Sign In'}
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4.5 h-4.5" />
             </button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-outline-variant/30 text-center">
-            <p className="text-body-sm text-on-surface-variant">
+          <div className="mt-6 pt-4 border-t border-slate-100 text-center">
+            <p className="text-body-sm text-slate-500">
               New to Acadkart?{' '}
-              <Link to="/signup" className="text-primary font-semibold hover:underline">
+              <Link to="/signup" className="text-indigo-600 font-semibold hover:underline">
                 Create an account
               </Link>
             </p>
