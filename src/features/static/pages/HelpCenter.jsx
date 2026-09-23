@@ -81,27 +81,27 @@ export default function HelpCenter() {
   const [openId, setOpenId] = useState(null);
 
   return (
-    <div className="max-w-3xl mx-auto px-4 md:px-12 py-6">
+    <div className="max-w-3xl mx-auto px-4 md:px-12 py-6 text-left">
       <PageHeader title="Help Center" subtitle="Find answers to common questions" />
 
       {/* Contact options */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-        <div className="card p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-btn bg-primary/10 flex items-center justify-center">
-            <Mail className="w-5 h-5 text-primary" />
+        <div className="card p-5 bg-white border border-slate-200/80 rounded-2xl shadow-xs flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+            <Mail className="w-5 h-5 text-indigo-600" />
           </div>
           <div>
-            <h3 className="text-body-lg font-semibold text-on-surface">Email Support</h3>
-            <p className="text-body-sm text-on-surface-variant">support@acadkart.in</p>
+            <h3 className="font-display text-body-sm font-bold text-slate-900">Email Support</h3>
+            <p className="text-body-xs text-slate-500">support@acadkart.in</p>
           </div>
         </div>
-        <div className="card p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-btn bg-primary/10 flex items-center justify-center">
-            <MessageSquare className="w-5 h-5 text-primary" />
+        <div className="card p-5 bg-white border border-slate-200/80 rounded-2xl shadow-xs flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+            <MessageSquare className="w-5 h-5 text-indigo-600" />
           </div>
           <div>
-            <h3 className="text-body-lg font-semibold text-on-surface">Live Chat</h3>
-            <p className="text-body-sm text-on-surface-variant">Available 9am - 9pm</p>
+            <h3 className="font-display text-body-sm font-bold text-slate-900">Live Chat</h3>
+            <p className="text-body-xs text-slate-500">Available 9am - 9pm</p>
           </div>
         </div>
       </div>
@@ -110,28 +110,28 @@ export default function HelpCenter() {
       <div className="space-y-6">
         {faqs.map((section) => (
           <div key={section.category}>
-            <h2 className="text-body-lg font-semibold text-on-surface mb-3 flex items-center gap-2">
-              <HelpCircle className="w-5 h-5 text-primary" />
+            <h2 className="font-display text-body-md font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <HelpCircle className="w-5 h-5 text-indigo-600" />
               {section.category}
             </h2>
-            <div className="card overflow-hidden">
+            <div className="card overflow-hidden bg-white border border-slate-200/80 rounded-2xl shadow-xs">
               {section.items.map((item, i) => {
                 const id = `${section.category}-${i}`;
                 const isOpen = openId === id;
                 return (
-                  <div key={id} className={i < section.items.length - 1 ? 'border-b border-outline-variant/20' : ''}>
+                  <div key={id} className={i < section.items.length - 1 ? 'border-b border-slate-100' : ''}>
                     <button
                       onClick={() => setOpenId(isOpen ? null : id)}
-                      className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-surface-container-low transition-colors"
+                      className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-slate-50 transition-colors"
                     >
-                      <span className="text-body-lg font-medium text-on-surface">{item.q}</span>
+                      <span className="text-body-sm font-semibold text-slate-900">{item.q}</span>
                       <ChevronDown
-                        className={`w-5 h-5 text-outline shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                        className={`w-5 h-5 text-slate-400 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
                       />
                     </button>
                     {isOpen && (
                       <div className="px-4 pb-4">
-                        <p className="text-body-lg text-on-surface-variant">{item.a}</p>
+                        <p className="text-body-xs text-slate-600 leading-relaxed">{item.a}</p>
                       </div>
                     )}
                   </div>
@@ -143,10 +143,10 @@ export default function HelpCenter() {
       </div>
 
       {/* Contact CTA */}
-      <div className="card p-6 text-center mt-8 bg-gradient-to-r from-primary/5 to-surface-container-low">
-        <h2 className="text-body-lg font-semibold text-on-surface mb-1">Still have questions?</h2>
-        <p className="text-body-sm text-on-surface-variant mb-4">Our support team is here to help</p>
-        <button className="btn-primary">Contact Support</button>
+      <div className="card p-8 text-center mt-8 bg-slate-50 border border-slate-200/80 rounded-2xl shadow-xs">
+        <h2 className="font-display text-body-lg font-bold text-slate-900 mb-1">Still have questions?</h2>
+        <p className="text-body-sm text-slate-500 mb-6">Our support team is here to help</p>
+        <button className="btn-primary rounded-xl px-6">Contact Support</button>
       </div>
     </div>
   );
