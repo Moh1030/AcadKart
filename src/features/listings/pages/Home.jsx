@@ -24,7 +24,7 @@ export default function Home() {
     .slice(0, 4);
 
   return (
-    <div className="bg-[#fcfbfe] min-h-screen">
+    <div className="bg-background min-h-screen">
       {/* Hero Section */}
       <HomeHero user={user} activeListingsCount={activeListings.length} />
 
@@ -32,11 +32,11 @@ export default function Home() {
       <CategoryChips />
 
       {/* Recently Listed */}
-      <AnimatedSection id="recent-listings" className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-10">
+      <AnimatedSection id="recent-listings" className="max-w-7xl mx-auto px-4 md:px-6 py-10">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-gray-900">Recently Listed Near You</h2>
-            <p className="text-body-sm text-gray-500 mt-1">Fresh items posted by students in your area</p>
+            <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-slate-900">Recently Listed Near You</h2>
+            <p className="text-body-sm text-slate-500 mt-1">Fresh items posted by students in your area</p>
           </div>
           <button
             onClick={() => navigate('/search')}
@@ -48,11 +48,11 @@ export default function Home() {
         {loading ? (
           <CardSkeletonGrid count={8} />
         ) : recentListings.length === 0 ? (
-          <div className="card p-12 text-center bg-white border-gray-100 rounded-3xl">
-            <h3 className="text-body-lg font-semibold text-gray-600">No active listings yet</h3>
+          <div className="card p-12 text-center bg-white border border-slate-200/80 rounded-2xl">
+            <h3 className="text-body-lg font-semibold text-slate-600">No active listings yet</h3>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             {recentListings.map((listing) => (
               <ProductCard key={listing.id} listing={listing} />
             ))}
@@ -62,20 +62,20 @@ export default function Home() {
 
       {/* Featured Listings */}
       {featuredListings.length > 0 && (
-        <AnimatedSection className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-10">
+        <AnimatedSection className="max-w-7xl mx-auto px-4 md:px-6 py-10">
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-9 h-9 rounded-2xl bg-indigo-100 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center">
               <TrendingUp className="w-5 h-5 text-indigo-600" />
             </div>
             <div>
-              <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-gray-900">Featured Listings</h2>
-              <p className="text-body-sm text-gray-500 mt-0.5">Top-rated items handpicked for campus life</p>
+              <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-slate-900">Featured Listings</h2>
+              <p className="text-body-sm text-slate-500 mt-0.5">Top-rated items handpicked for campus life</p>
             </div>
           </div>
           {loading ? (
             <CardSkeletonGrid count={4} />
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
               {featuredListings.map((listing) => (
                 <ProductCard key={listing.id} listing={listing} />
               ))}
@@ -85,11 +85,11 @@ export default function Home() {
       )}
 
       {/* Trending */}
-      <AnimatedSection className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-10 pb-20">
+      <AnimatedSection className="max-w-7xl mx-auto px-4 md:px-6 py-10 pb-20">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-gray-900">Trending on Acadkart</h2>
-            <p className="text-body-sm text-gray-500 mt-1">Most viewed items on campus this week</p>
+            <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-slate-900">Trending on Acadkart</h2>
+            <p className="text-body-sm text-slate-500 mt-1">Most viewed items on campus this week</p>
           </div>
           <button
             onClick={() => navigate('/search?sort=views')}
@@ -101,7 +101,7 @@ export default function Home() {
         {loading ? (
           <CardSkeletonGrid count={4} />
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             {trendingListings.map((listing) => (
               <ProductCard key={listing.id} listing={listing} />
             ))}
