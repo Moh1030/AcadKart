@@ -3,17 +3,17 @@ import { ChevronRight } from 'lucide-react';
 
 export default function Breadcrumbs({ items }) {
   return (
-    <nav className="flex items-center gap-1 text-body-sm text-on-surface-variant mb-4">
+    <nav className="flex items-center gap-1.5 text-body-xs text-slate-500 mb-4">
       {items.map((item, i) => (
-        <span key={i} className="flex items-center gap-1">
+        <span key={i} className="flex items-center gap-1.5">
           {item.to ? (
-            <Link to={item.to} className="hover:text-primary transition-colors">
+            <Link to={item.to} className="hover:text-indigo-600 transition-colors font-medium">
               {item.label}
             </Link>
           ) : (
-            <span className="text-on-surface font-medium">{item.label}</span>
+            <span className="text-slate-900 font-semibold">{item.label}</span>
           )}
-          {i < items.length - 1 && <ChevronRight className="w-3.5 h-3.5 text-outline" />}
+          {i < items.length - 1 && <ChevronRight className="w-3.5 h-3.5 text-slate-400" />}
         </span>
       ))}
     </nav>
@@ -22,9 +22,9 @@ export default function Breadcrumbs({ items }) {
 
 export function PageHeader({ title, subtitle, children }) {
   return (
-    <div className="mb-6">
-      <h1 className="text-headline-lg md:text-headline-lg text-on-surface mb-1">{title}</h1>
-      {subtitle && <p className="text-body-lg text-on-surface-variant">{subtitle}</p>}
+    <div className="mb-6 text-left">
+      <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-900 tracking-tight mb-1">{title}</h1>
+      {subtitle && <p className="text-body-sm text-slate-500">{subtitle}</p>}
       {children}
     </div>
   );

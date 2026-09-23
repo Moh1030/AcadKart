@@ -156,9 +156,6 @@ export default function Requirements() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8 text-left">
         <PageHeader title="Student Requirements" subtitle="Post what you need and let other campus students find it for you" />
         
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8 text-left">
-        <PageHeader title="Student Requirements" subtitle="Post what you need and let other campus students find it for you" />
-        
         <div className="bg-slate-100 p-1 rounded-2xl flex gap-1 shrink-0 self-start sm:self-center">
           <button
             onClick={() => setActiveTab('browse')}

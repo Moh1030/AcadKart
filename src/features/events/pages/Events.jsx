@@ -149,9 +149,6 @@ export default function Events() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8 text-left">
         <PageHeader title="Acadkart Events" subtitle="Connect with students through activities, workshops, and meets" />
         
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8 text-left">
-        <PageHeader title="Acadkart Events" subtitle="Connect with students through activities, workshops, and meets" />
-        
         <div className="bg-slate-100 p-1 rounded-2xl flex gap-1 shrink-0 self-start sm:self-center">
           <button
             onClick={() => setActiveTab('browse')}
