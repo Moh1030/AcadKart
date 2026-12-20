@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BookOpen,
   Laptop,
@@ -32,10 +32,16 @@ export default function ListingImage({
   alt = '',
   category = '',
   title = '',
+  eager = false,
   className = '',
   imgClassName = '',
 }) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   const validSrc = typeof src === 'string' && /^https?:\/\//.test(src) && !failed;
   const Icon = ICON_FOR_CATEGORY[category] || Package;
 
@@ -45,7 +51,8 @@ export default function ListingImage({
         <img
           src={src}
           alt={alt}
-          loading="lazy"
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
           onError={() => setFailed(true)}
           className={`w-full h-full object-cover block ${imgClassName}`}
         />

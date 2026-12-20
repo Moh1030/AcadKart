@@ -1,0 +1,7 @@
+export const BOOK = {
+  FLIP_MS: 900,
+  DWELL_MS: 2600,
+  REDUCED_DWELL_MS: 5000,
+  MAX_ITEMS: 8,
+  EASE: [0.645, 0.045, 0.355, 1],
+};

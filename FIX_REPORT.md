@@ -1,42 +1,35 @@
-# AcadKart Header & Location Patch Report
-
-## Commits & Steps
-
-- **Step 1 (`9e6be63`):** Removed the full-width "Browse by aisle" section from `Home.jsx` and deleted unused `BrowseAisle.jsx`, `CategoryChips.jsx`, and `FlowingMenu.jsx`. Kept `AisleList.jsx` shared by the header `Buy ▾` mega-dropdown and mobile menu accordion. Landing order is now: **Hero → Buy/Sell/Rent Explainer → Latest Listings (with toolbar) → Trust → Closing Band → Footer**.
-- **Step 2 (this commit):** Moved `LocationBadge` directly underneath the `Acadkart` logo inside the header's left block (`flex-col gap-[2px]`), removed the standalone location chip from the main header row and mobile menu, kept it visible when the expandable search opens, added the popover (desktop `w-72` / mobile bottom sheet) with `Use my current location`, `Choose my college` (reusing `getStates`, `getCities`, `searchColleges`), and `Reset`, and extended `useGeolocation` to prioritize `ak_location` coordinates without changing its public API (`{ location, isRealLocation, error }`).
+# AcadKart Open-Book Hero Report
 
 ## Files Changed
 
-- `src/features/listings/pages/Home.jsx` (removed Browse by aisle section)
-- Deleted: `src/features/listings/components/Home/BrowseAisle.jsx`, `src/features/listings/components/Home/CategoryChips.jsx`, `src/components/reactbits/FlowingMenu/FlowingMenu.jsx`
-- `src/utils/landmark.js` (new — `ak_location` storage + events, Nominatim forward/reverse geocode, Overpass 800m campus lookup, 7-day localStorage cache, 1 req/s throttle, `shortenCollegeLabel`, `dedupeJoin`)
-- `src/hooks/useGeolocation.js` (reads `ak_location` first, skips GPS prompt when coords exist, reacts to `ak-location-change` and `storage` events)
-- `src/components/layout/Header/LocationBadge.jsx` (stacked landmark button + desktop popover / mobile bottom sheet + college picker)
-- `src/components/layout/Header/Header.jsx` (stacked left block `Logo` + `LocationBadge`, removed standalone chip from main row & mobile menu)
-- `src/components/layout/Footer.jsx` (added `Location data © OpenStreetMap contributors`)
+- `src/features/listings/components/Home/listingBook.config.js` (new) — timing and capacity constants.
+- `src/features/listings/hooks/useBookRotation.js` (new) — rotation state, image decode preloading (`1.5s` timeout), next-two background preload, `IntersectionObserver` (`threshold: 0.3`), `visibilitychange`, hover/focus/manual Pause, forward/reverse turning, reduced-motion mode (`5s` crossfade).
+- `src/features/listings/components/Home/ListingBook.jsx` (new) — CSS 3D open book (`3:2` spread `>=640px`, `3:4` single portrait page `<640px`), `container-type: inline-size` with `cqw` typography, plum cover + 3 offset hairline page edges, 6px plum spine w/ 1px mint highlight, 4-layer forward & reverse page turn (`rotateY 0 → -180deg` / `0 → 180deg`), flat plum curl opacity overlay (`0 → 0.1 → 0`), controls (`01 / 08`, prev, next, Pause/Play), invisible outer-edge tap hit areas, touch swipe (`>40px`), `ArrowLeft`/`ArrowRight`, `aria-live="polite"` on manual nav only, `0` / `1` listing edge states, `ClickSpark` wishlist heart, quiet Rent/Sell links below.
+- `src/components/ui/ListingImage.jsx` — added optional `eager` prop (`loading="eager"` + `fetchPriority="high"` for first spread) and reset `failed` state on `src` change.
+- `src/features/listings/components/Home/HomeHero.jsx` — replaced right-side bento with `<ListingBook />`; left column untouched.
+- `src/features/listings/pages/Home.jsx` — removed unused `newestListings` prop from `<HomeHero />`.
+- Deleted unused files: `src/components/reactbits/Stack/Stack.jsx`, `src/components/reactbits/CircularText/CircularText.jsx`.
 
-## Landmark Label Priority Order
+## Timing Constants (`listingBook.config.js`)
 
-1. **Manual college (`ak_location.source === 'college'`):** Selected via State → City → College (`getStates` / `getCities` / `searchColleges`). Shortened via `shortenCollegeLabel` (preserves parenthetical acronyms like `MNIT` / `IEM` and strips verbose `Institute of` / `University of` only when unambiguous). Forward-geocoded once via Nominatim to obtain `lat`/`lng`; preserves existing coords if geocoding fails.
-2. **GPS landmark (`ak_location.source === 'gps'`):** Reverse-geocoded via Nominatim `zoom=18&addressdetails=1&namedetails=1` picking the first match from: `namedetails.name` (when class/type is university/college/school/hospital/building) → `address.university` → `address.college` → `address.school` → `address.amenity` → `address.building` → if only suburb/neighbourhood/road level, runs **one** Overpass query for nearest `amenity=university|college` within `800 m` → fallback `dedupeJoin(localArea, city)` (prevents `"Hazaribagh, Hazaribagh"`).
-3. **Signed-in profile college (`user.college`):** Shortened display name when no `ak_location` is saved.
-4. **Fallback:** `"Set your campus"`.
+```js
+export const BOOK = {
+  FLIP_MS: 900,
+  DWELL_MS: 2600,
+  REDUCED_DWELL_MS: 5000,
+  MAX_ITEMS: 8,
+  EASE: [0.645, 0.045, 0.355, 1],
+};
+```
 
-On GPS or geocoding failure, shows toast `"Couldn't detect a landmark — choose your college instead"` and automatically opens the college picker. Raw coordinates are never displayed.
+## Verification
 
-## API Usage & Rate Limits
+- **`npm run build`:** PASSED (`11.35s`, `2024` modules, `dist/assets/Home-C1ufeuRl.js` `28.56 kB`, `dist/assets/index-DgClIH5W.css` `47.50 kB`).
+- **Forbidden token grep** (`indigo|slate|gray|amber|emerald|rose|red|violet|white|black|#000|#fff|mix-blend|italic`) over new/edited hero files: **0 actual violations** (only a comment in `ListingImage.jsx` and `not-italic` in `HomeHero.jsx`).
+- **No new dependencies added**; pure CSS 3D transforms + existing `framer-motion`.
+- **No new Firestore reads**; reads directly from `useListings()`, `useWishlist()`, and `useGeolocation()`.
 
-- **Nominatim (`nominatim.openstreetmap.org`):** Forward search (`search?format=jsonv2&q=<college>, <city>&limit=1`) and reverse geocode (`reverse?format=jsonv2&zoom=18&addressdetails=1&namedetails=1`). Strictly throttled to **max 1 request per second** (`1050 ms` gate) and cached in `localStorage` (`ak_geocode_cache_v1`) for **7 days** (reverse keys rounded to 3 decimals).
-- **Overpass (`overpass-api.de/api/interpreter`):** Called **only** when Nominatim reverse geocoding returns suburb/neighbourhood/road level, querying `amenity~"^(university|college)$"` within `800 m`. Shares the same 1 req/s throttle and result is stored inside the same 7-day cache entry.
-- Attribution added in `Footer.jsx` and inside the college picker: **`Location data © OpenStreetMap contributors`**.
+## Not Visually Verified
 
-## Verification Results
-
-- **`npm run build`:** PASSED (`8.70s`, `2021` modules, `dist/assets/index-BpRZBM9x.css` `46.43 kB`, `dist/assets/index-q2XLlF6H.js` `71.72 kB`).
-- **Palette / blur / gradient grep over `src/`:** **0 matches** (excluding CSS comments in `src/styles/index.css`).
-- **Verified in code:** No aisle section on `Home.jsx`; `AisleList` remains wired in `Header.jsx` (`Buy ▾` mega-dropdown & mobile accordion); `LocationBadge` sits directly inside the left logo block outside the collapsing nav wrapper; `useGeolocation` preserves `{ location, isRealLocation, error }`.
-
-## Not Verified in This Session
-
-- **Live browser layout & overflow checks (`1920`, `1280`, `768`, `390px`)**, **expanding search interaction**, and **live Nominatim/Overpass network requests** (e.g., selecting `"MNIT Jaipur"` and verifying nearest sorting or GPS campus lookup) were **not executed** because Chrome remote debugging (`DevToolsActivePort`) is unavailable in this environment. The dev server is live at `http://localhost:5174/`.
-- **`npm run lint`** was not re-run (still blocked by the pre-existing `eslint.config.js` missing JSX parser config across the repo).
+- Live browser screenshots and interaction testing (`1920`, `1440`, `1280`, `1024`, `768`, `390px`, leaf pivot alignment, zero-flash handoff, hover/focus/tab-hidden/off-screen pause, swipe, keyboard arrows, `0`/`1`/`2`/`8` listing cases, missing-image & rent listings) were **not executed** in this session because Chrome remote debugging (`DevToolsActivePort`) is unavailable. The dev server is live with HMR at `http://localhost:5174/`.
+- `npm run lint` remains blocked by the pre-existing `eslint.config.js` missing JSX parser config across the repo.

@@ -39,7 +39,6 @@ export default function Home() {
       <HomeHero
         activeListingsCount={activeListings.length}
         rentListingsCount={rentListingsCount}
-        newestListings={activeListings.slice(0, 2)}
       />
 
       {/* 2. Buy, sell or rent explainer */}
