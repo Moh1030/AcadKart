@@ -15,7 +15,7 @@ export default function SearchBar() {
   };
 
   return (
-    <div className="bg-transparent border-[1.5px] border-plum rounded-[10px] px-3 py-1.5 flex items-center gap-2 flex-1 max-w-md transition-colors duration-200 focus-within:bg-mint/30">
+    <div className="hidden lg:flex bg-transparent border-[1.5px] border-plum rounded-[10px] px-3 py-1.5 items-center gap-2 flex-1 max-w-md min-w-[200px] transition-colors duration-200 focus-within:bg-mint/30">
       <LocationBadge />
 
       <div className="w-px h-4 bg-plum/30 shrink-0" />

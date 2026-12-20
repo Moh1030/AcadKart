@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Info, Shield, HelpCircle, BookOpen, Users, Briefcase, Store } from 'lucide-react';
+import { Info, Shield, HelpCircle, BookOpen, Users, Briefcase, Calendar } from 'lucide-react';
 import { BrandTile, BrandWordmark } from '@/components/layout/Header/Logo';
 
 export default function Footer() {
@@ -23,7 +23,7 @@ export default function Footer() {
       title: 'Community',
       links: [
         { label: 'Our Team', to: '/about', icon: Users },
-        { label: 'Events', to: '/events', icon: Store },
+        { label: 'Events', to: '/events', icon: Calendar },
       ],
     },
   ];

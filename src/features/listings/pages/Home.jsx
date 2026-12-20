@@ -5,19 +5,16 @@ import { useListings } from '@/features/listings/hooks/useListings';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { subscribeToCampusListings } from '@/features/listings/services/listings.service';
 import { getRecentlyViewed } from '@/utils/recentlyViewed';
-import { CATEGORIES } from '@/utils/types';
 import ProductCard from '@/features/listings/components/ProductCard';
 import { CardSkeletonGrid } from '@/components/skeletons/CardSkeleton';
 import EmptyIllustration from '@/components/ui/EmptyIllustration';
 import HomeHero from '@/features/listings/components/Home/HomeHero';
 import CategoryChips from '@/features/listings/components/Home/CategoryChips';
+import BrowseAisle from '@/features/listings/components/Home/BrowseAisle';
 import HowItWorks from '@/features/listings/components/Home/HowItWorks';
 import TrustBanner from '@/features/listings/components/Home/TrustBanner';
 import ClosingCTA from '@/features/listings/components/Home/ClosingCTA';
 
-const FlowingMenu = lazy(() =>
-  import('@/components/reactbits/FlowingMenu/FlowingMenu')
-);
 const ScrollReveal = lazy(() =>
   import('@/components/reactbits/ScrollReveal/ScrollReveal')
 );
@@ -76,19 +73,6 @@ export default function Home() {
     [listings]
   );
 
-  const categoryMenuItems = useMemo(
-    () =>
-      CATEGORIES.map((cat) => {
-        const matches = allActiveListings.filter((l) => l.category === cat);
-        const thumbnails = matches
-          .map((l) => (Array.isArray(l.images) ? l.images[0] : ''))
-          .filter(Boolean)
-          .slice(0, 3);
-        return { label: cat, count: matches.length, thumbnails };
-      }),
-    [allActiveListings]
-  );
-
   const sourceListings =
     scope === 'campus' && canFilterCampus && !campusIndexFailed
       ? campusListings
@@ -130,35 +114,11 @@ export default function Home() {
         </section>
       )}
 
-      {/* 3. Categories FlowingMenu (cream canvas) */}
-      <section className="page-container py-16 sm:py-20 text-left">
-        <div className="flex items-end justify-between gap-4 mb-8">
-          <div>
-            <p className="eyebrow mb-2">Browse by aisle</p>
-            <h2 className="font-display text-[clamp(2.25rem,5vw,4rem)] leading-[1] tracking-[-0.025em] text-plum">
-              Pick a <span className="highlighter">category</span>
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate('/search')}
-            className="btn-link shrink-0"
-          >
-            All listings
-            <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
-          </button>
-        </div>
-
-        <Suspense fallback={<div className="min-h-[240px]" />}>
-          <FlowingMenu
-            items={categoryMenuItems}
-            onItemClick={(cat) => navigate(`/search?category=${encodeURIComponent(cat)}`)}
-          />
-        </Suspense>
-      </section>
+      {/* 3. Browse by aisle (ultra-minimal editorial index) */}
+      <BrowseAisle listings={allActiveListings} />
 
       {/* 4. Recently listed near you (cream canvas) */}
-      <section id="recent-listings" className="page-container pb-20">
+      <section id="recent-listings" className="page-container py-16 sm:py-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 border-b-[1.5px] border-dashed border-plum/35 pb-5">
           <div className="text-left">
             <p className="eyebrow mb-2">Fresh pins</p>

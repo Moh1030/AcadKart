@@ -16,7 +16,7 @@ export default function Header({ onOpenCommandPalette }) {
 
   return (
     <header className="sticky top-0 z-50 bg-cream border-b-[1.5px] border-plum">
-      <div className="page-container h-[72px] flex items-center justify-between gap-2 sm:gap-3 w-full">
+      <div className="page-container h-[var(--header-h)] flex items-center justify-between gap-2 sm:gap-3 w-full">
         <Logo />
 
         <NavLinks />
@@ -30,7 +30,7 @@ export default function Header({ onOpenCommandPalette }) {
               onClick={onOpenCommandPalette}
               aria-label="Open quick search (Ctrl+K)"
               title="Quick search (Ctrl+K)"
-              className="md:hidden btn-icon !w-10 !h-10"
+              className="lg:hidden btn-icon !w-10 !h-10"
             >
               <Search className="w-4 h-4" strokeWidth={1.75} />
             </button>

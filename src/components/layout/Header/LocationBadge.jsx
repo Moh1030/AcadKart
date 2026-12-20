@@ -5,7 +5,16 @@ import { getStructuredAddress, detectUserLocation } from '@/utils/geo';
 import { useToast } from '@/hooks/useToast';
 
 function labelFromAddress(area, city, state) {
-  const parts = [area, city || state].filter(Boolean);
+  const seen = new Set();
+  const parts = [area, city || state]
+    .map((p) => (p ? String(p).trim() : ''))
+    .filter((p) => {
+      if (!p) return false;
+      const key = p.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   return parts.length > 0 ? parts.join(', ') : 'Location unavailable';
 }
 
