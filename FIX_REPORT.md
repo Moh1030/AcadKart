@@ -1,50 +1,42 @@
-# AcadKart Minimal Redesign & Fix Report
+# AcadKart Header & Location Patch Report
 
-## Root Causes Diagnosed & Fixed
+## Commits & Steps
 
-1. **Flush viewport edges / missing gutters:** Earlier `.page-container` used `width: min(100% - 2 * var(--gutter), var(--page-max))`, which Tailwind `w-full` classes on the same element overrode. Replaced with padding-based `.page-container` (`box-sizing: border-box; width: 100%; max-width: var(--page-max); margin-inline: auto; padding-inline: var(--gutter);`) with `--gutter: clamp(1rem, 4vw, 4rem)` and `--page-max: 1600px`.
-2. **Hero black square / black "M":** `HomeHero.jsx` applied `mix-blend-multiply` on listing images over mint. Removed all `mix-blend-*` rules and introduced `src/components/ui/ListingImage.jsx` (solid mint backing, `object-cover`, category lucide icon + plum title fallback on missing/failed URLs).
-3. **Oversized colliding hero headline:** Reset hero `h1` to **Geist** `600`, `clamp(2.5rem, 5.4vw, 5.25rem)`, `line-height: 1.04`, `letter-spacing: -0.04em`.
-4. **Old listing ticker label:** Updated `formatTimeAgo` (`src/utils/format.js`) to relative time (`2m`, `3h`, `5d`) up to 30 days and added `isRecentlyListed(ts)` (`< 48h`), plus `formatListingPrice(listing)` for rent items. The hero ticker itself was removed in favor of the calm 2-row bento.
-5. **Unreadable PillNav active state:** Removed `PillNav` from the header and replaced with minimal Geist `500` nav links (`Buy ▾ · Rent · Events · Requests`) with a sliding `2px` plum `layoutId` underline.
-6. **Duplicate location label (`"Hazaribagh, Hazaribagh"`):** `labelFromAddress` in `LocationBadge.jsx` deduplicates parts case-insensitively and renders a compact pill (`max-w-[16ch]`).
-7. **Header search pushing auth off-screen:** Replaced with `ExpandableSearch.jsx` (40px circular icon button collapsing nav links and location chip smoothly while expanded, `/` shortcut, suggestions panel with recent searches, category chips, and up to 5 `AnimatedList` live matches).
+- **Step 1 (`9e6be63`):** Removed the full-width "Browse by aisle" section from `Home.jsx` and deleted unused `BrowseAisle.jsx`, `CategoryChips.jsx`, and `FlowingMenu.jsx`. Kept `AisleList.jsx` shared by the header `Buy ▾` mega-dropdown and mobile menu accordion. Landing order is now: **Hero → Buy/Sell/Rent Explainer → Latest Listings (with toolbar) → Trust → Closing Band → Footer**.
+- **Step 2 (this commit):** Moved `LocationBadge` directly underneath the `Acadkart` logo inside the header's left block (`flex-col gap-[2px]`), removed the standalone location chip from the main header row and mobile menu, kept it visible when the expandable search opens, added the popover (desktop `w-72` / mobile bottom sheet) with `Use my current location`, `Choose my college` (reusing `getStates`, `getCities`, `searchColleges`), and `Reset`, and extended `useGeolocation` to prioritize `ak_location` coordinates without changing its public API (`{ location, isRealLocation, error }`).
 
-## Key Files Changed
+## Files Changed
 
-- **Brand constant:** `src/config/brand.js` (new), `index.html`, `src/hooks/useDocumentTitle.js`, `src/components/layout/Header/Logo.jsx`, `src/components/layout/Footer.jsx`, `src/features/auth/pages/Login.jsx`, `src/features/auth/pages/SignUp.jsx`, `src/features/auth/pages/CollegeVerification.jsx`, `src/features/listings/components/ProductDetail/DeleteConfirmModal.jsx`, `src/features/listings/components/ProductDetail/ProductInfo.jsx`.
-- **Design system & tokens:** `index.html` (**Geist**, **Geist Mono**, **Manrope 800** for wordmark only), `tailwind.config.js`, `src/styles/index.css` (`1px plum/20` hairlines, `mint/25` cards, no hard shadows, no paper grain, no pin dots, no notches, no perforations, no tilts, `44px`/`36px` buttons), `src/components/ui/PremiumButton.jsx`, `src/components/ui/ListingImage.jsx` (new), `src/utils/format.js`.
-- **Header & navigation:** `src/components/layout/Header/Header.jsx` (hide on scroll down > 80px, reveal on scroll up, `Buy ▾` mega-dropdown, mobile full-height sheet), `src/components/layout/Header/LocationBadge.jsx`, `src/features/listings/components/Header/ExpandableSearch.jsx` (new).
-- **Landing sections:** `src/features/listings/pages/Home.jsx`, `src/features/listings/components/Home/HomeHero.jsx` (calm 2-column + 2-row bento), `src/features/listings/components/Home/BuySellRentExplainer.jsx` (new), `src/features/listings/components/Home/AisleList.jsx` (new, shared between `Buy ▾` mega-menu and landing), `src/features/listings/components/Home/TrustBanner.jsx` (3 `SpotlightCard` tiles), `src/features/listings/components/Home/ClosingCTA.jsx`.
-- **Rent support:** `src/features/listings/hooks/usePostAdForm.js`, `src/features/listings/pages/PostAd.jsx` (`Sell | Rent out` control, `rentPeriod`, `deposit`), `src/features/listings/components/ProductCard.jsx` (`For rent` tag, `Rented out` stamp), `src/features/listings/components/ListingStatusBadge.jsx`, `src/features/listings/components/ProductDetail/ImageGallery.jsx`, `src/features/listings/components/ProductDetail/ProductInfo.jsx`, `src/features/listings/components/ProductDetail/BuyerActionsPanel.jsx` (`Chat to rent`), `firestore.rules`, `tests/firestore.rules.test.js`.
-- **Shared sort & filter system:** `src/features/listings/hooks/useListingFilters.js` (new), `src/features/listings/components/Toolbar/ListingToolbar.jsx` (new), `src/features/listings/components/Toolbar/FilterDrawer.jsx` (new), `src/features/listings/components/Toolbar/ActiveFilters.jsx` (new), `src/features/listings/pages/SearchResults.jsx`.
+- `src/features/listings/pages/Home.jsx` (removed Browse by aisle section)
+- Deleted: `src/features/listings/components/Home/BrowseAisle.jsx`, `src/features/listings/components/Home/CategoryChips.jsx`, `src/components/reactbits/FlowingMenu/FlowingMenu.jsx`
+- `src/utils/landmark.js` (new — `ak_location` storage + events, Nominatim forward/reverse geocode, Overpass 800m campus lookup, 7-day localStorage cache, 1 req/s throttle, `shortenCollegeLabel`, `dedupeJoin`)
+- `src/hooks/useGeolocation.js` (reads `ak_location` first, skips GPS prompt when coords exist, reacts to `ak-location-change` and `storage` events)
+- `src/components/layout/Header/LocationBadge.jsx` (stacked landmark button + desktop popover / mobile bottom sheet + college picker)
+- `src/components/layout/Header/Header.jsx` (stacked left block `Logo` + `LocationBadge`, removed standalone chip from main row & mobile menu)
+- `src/components/layout/Footer.jsx` (added `Location data © OpenStreetMap contributors`)
 
-## Firestore Rules Change
+## Landmark Label Priority Order
 
-Updated `listings` `allow create` and owner `allow update` in `firestore.rules` to validate optional rent fields when present:
-- `listingType in ['sale', 'rent']`
-- `rentPeriod in ['day', 'week', 'month']`
-- `deposit is number && deposit >= 0`
+1. **Manual college (`ak_location.source === 'college'`):** Selected via State → City → College (`getStates` / `getCities` / `searchColleges`). Shortened via `shortenCollegeLabel` (preserves parenthetical acronyms like `MNIT` / `IEM` and strips verbose `Institute of` / `University of` only when unambiguous). Forward-geocoded once via Nominatim to obtain `lat`/`lng`; preserves existing coords if geocoding fails.
+2. **GPS landmark (`ak_location.source === 'gps'`):** Reverse-geocoded via Nominatim `zoom=18&addressdetails=1&namedetails=1` picking the first match from: `namedetails.name` (when class/type is university/college/school/hospital/building) → `address.university` → `address.college` → `address.school` → `address.amenity` → `address.building` → if only suburb/neighbourhood/road level, runs **one** Overpass query for nearest `amenity=university|college` within `800 m` → fallback `dedupeJoin(localArea, city)` (prevents `"Hazaribagh, Hazaribagh"`).
+3. **Signed-in profile college (`user.college`):** Shortened display name when no `ak_location` is saved.
+4. **Fallback:** `"Set your campus"`.
 
-Catch-all deny (`match /{document=**} { allow read, write: if false; }`) preserved unchanged. Added Test 13 (4 rent test cases) to `tests/firestore.rules.test.js`.
+On GPS or geocoding failure, shows toast `"Couldn't detect a landmark — choose your college instead"` and automatically opens the college picker. Raw coordinates are never displayed.
 
-Deploy with:
-```bash
-firebase deploy --only firestore:rules
-```
-*(If deploying the earlier Phase 4 composite index too: `firebase deploy --only firestore:rules,firestore:indexes`.)*
+## API Usage & Rate Limits
+
+- **Nominatim (`nominatim.openstreetmap.org`):** Forward search (`search?format=jsonv2&q=<college>, <city>&limit=1`) and reverse geocode (`reverse?format=jsonv2&zoom=18&addressdetails=1&namedetails=1`). Strictly throttled to **max 1 request per second** (`1050 ms` gate) and cached in `localStorage` (`ak_geocode_cache_v1`) for **7 days** (reverse keys rounded to 3 decimals).
+- **Overpass (`overpass-api.de/api/interpreter`):** Called **only** when Nominatim reverse geocoding returns suburb/neighbourhood/road level, querying `amenity~"^(university|college)$"` within `800 m`. Shares the same 1 req/s throttle and result is stored inside the same 7-day cache entry.
+- Attribution added in `Footer.jsx` and inside the college picker: **`Location data © OpenStreetMap contributors`**.
 
 ## Verification Results
 
-- **`npm run build`:** PASSED (20.48s, 2020 modules). Entry JS dropped from `125.56 kB` → **`66.84 kB`** (`Home` `26.93 kB` → **`15.63 kB`**, `ProductCard` `5.27 kB` → **`3.69 kB`**, `index.css` `49.16 kB` → **`47.42 kB`**).
-- **Palette / blur / gradient / mix-blend grep:** **0 matches** across `src/` (excluding CSS comments in `src/styles/index.css`).
-- **`italic` / `font-style: italic` grep:** **0 matches** across `src/` (only `not-italic` / comments remain).
+- **`npm run build`:** PASSED (`8.70s`, `2021` modules, `dist/assets/index-BpRZBM9x.css` `46.43 kB`, `dist/assets/index-q2XLlF6H.js` `71.72 kB`).
+- **Palette / blur / gradient grep over `src/`:** **0 matches** (excluding CSS comments in `src/styles/index.css`).
+- **Verified in code:** No aisle section on `Home.jsx`; `AisleList` remains wired in `Header.jsx` (`Buy ▾` mega-dropdown & mobile accordion); `LocationBadge` sits directly inside the left logo block outside the collapsing nav wrapper; `useGeolocation` preserves `{ location, isRealLocation, error }`.
 
 ## Not Verified in This Session
 
-- **Browser screenshots (`1920`, `1440`, `1280`, `1024`, `768`, `390px`) & live DOM overflow checks** were **not executed** because Chrome remote debugging (`DevToolsActivePort`) is unavailable in this environment. The Vite dev server is running live at `http://localhost:5174/` for direct inspection.
-- **`npm run lint`** still fails due to the pre-existing `eslint.config.js` missing JSX parser config across the repo (not modified).
-- **`tests/firestore.rules.test.js`** (including Test 13 rent cases) was **not executed** in this session.
-- **Note on `index.html`:** `<title>` and `<meta name="description">` were manually edited to match `src/config/brand.js` (runtime titles on all routes read directly from `BRAND.name` and `BRAND.tagline`).
-- **Remaining static strings:** Prose references inside static info pages (`AboutUs`, `Careers`, `CommunityRules`, `HelpCenter`, `SafetyCenter`, `Events`) and `AuthContext` fallback display names still contain literal `Acadkart` strings.
-- **Unused React Bits files left on disk** (not imported on any active route): `PillNav`, `Stack`, `CircularText`, `ScrollVelocity`, `FlowingMenu`, `RotatingText`, `ShinyText`, `BrowseAisle`.
+- **Live browser layout & overflow checks (`1920`, `1280`, `768`, `390px`)**, **expanding search interaction**, and **live Nominatim/Overpass network requests** (e.g., selecting `"MNIT Jaipur"` and verifying nearest sorting or GPS campus lookup) were **not executed** because Chrome remote debugging (`DevToolsActivePort`) is unavailable in this environment. The dev server is live at `http://localhost:5174/`.
+- **`npm run lint`** was not re-run (still blocked by the pre-existing `eslint.config.js` missing JSX parser config across the repo).

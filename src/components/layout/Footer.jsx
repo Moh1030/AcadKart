@@ -76,7 +76,7 @@ export default function Footer() {
           </div>
           <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <p className="font-mono text-xs text-cream/75">
-              © 2026 {BRAND.name}. Designed and conceptualized by Mohit Kumar Agarwal, Kolkata.
+              © 2026 {BRAND.name}. Designed and conceptualized by Mohit Kumar Agarwal, Kolkata. · Location data © OpenStreetMap contributors
             </p>
             <div className="flex items-center gap-6 font-mono text-xs text-cream/85">
               <Link to="/community-rules" className="hover:underline underline-offset-4">Terms</Link>

@@ -134,8 +134,11 @@ export default function Header() {
             </div>
           ) : (
             <>
-              {/* Brand logo */}
-              <Logo />
+              {/* Left stacked brand block: Logo on top, LocationBadge directly beneath */}
+              <div className="flex flex-col gap-[2px] min-w-0 justify-center shrink-0">
+                <Logo />
+                <LocationBadge />
+              </div>
 
               {/* Desktop Primary Nav — collapses smoothly when search expands */}
               <nav
@@ -248,15 +251,6 @@ export default function Header() {
 
               {/* Flexible spacer */}
               <div className={`flex-1 min-w-0 ${searchExpanded ? 'hidden lg:block' : ''}`} />
-
-              {/* Location chip (hidden < 1280px and collapses while search expanded) */}
-              <div
-                className={`hidden xl:flex shrink-0 transition-all duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  searchExpanded ? 'max-w-0 opacity-0 overflow-hidden pointer-events-none' : 'max-w-[14rem] opacity-100'
-                }`}
-              >
-                <LocationBadge />
-              </div>
 
               {/* Desktop expandable search */}
               <div className="hidden lg:flex items-center shrink-0 min-w-0" style={searchExpanded ? { flex: '1 1 auto', maxWidth: '44rem' } : undefined}>
@@ -373,10 +367,6 @@ export default function Header() {
             </div>
 
             <div className="page-container py-6 flex-1 space-y-6 text-left">
-              <div>
-                <LocationBadge />
-              </div>
-
               {/* Buy accordion */}
               <div className="border-y border-plum/15 py-3">
                 <button
