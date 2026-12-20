@@ -1,5 +1,10 @@
+import { lazy, Suspense } from 'react';
 import { Shield, Users, Eye, AlertTriangle, Heart, Scale } from 'lucide-react';
 import { PageHeader } from '@/components/layout/Breadcrumbs';
+
+const ScrollReveal = lazy(() =>
+  import('@/components/reactbits/ScrollReveal/ScrollReveal')
+);
 
 const rules = [
   {
@@ -56,27 +61,30 @@ export default function CommunityRules() {
         </p>
       </div>
 
-      {/* Rules */}
-      <div className="space-y-4 mb-8">
-        {rules.map((rule, i) => (
-          <div key={i} className="card p-5 bg-bg border border-ink/20 rounded-2xl shadow-xs flex items-start gap-4">
-            <div className="shrink-0">
-              <div className="w-10 h-10 rounded-xl bg-mint/30 flex items-center justify-center">
-                <rule.icon className="w-5 h-5 text-ink" />
+      <Suspense fallback={null}>
+        <ScrollReveal>
+          <div className="space-y-4 mb-8">
+            {rules.map((rule, i) => (
+              <div key={i} className="card p-5 flex items-start gap-4">
+                <div className="shrink-0">
+                  <div className="w-10 h-10 rounded-[10px] bg-mint text-plum border-[1.5px] border-plum flex items-center justify-center">
+                    <rule.icon className="w-5 h-5" strokeWidth={1.75} />
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="w-6 h-6 rounded-full bg-plum text-cream font-mono text-[11px] font-medium flex items-center justify-center shrink-0">
+                      {i + 1}
+                    </span>
+                    <h2 className="font-display text-body-lg font-bold text-ink">{rule.title}</h2>
+                  </div>
+                  <p className="text-body-xs text-ink/75 leading-relaxed">{rule.desc}</p>
+                </div>
               </div>
-            </div>
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="w-6 h-6 rounded-full bg-ink/5 text-ink text-body-xs font-bold flex items-center justify-center shrink-0">
-                  {i + 1}
-                </span>
-                <h2 className="font-display text-body-md font-bold text-ink">{rule.title}</h2>
-              </div>
-              <p className="text-body-xs text-ink/70 leading-relaxed">{rule.desc}</p>
-            </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </ScrollReveal>
+      </Suspense>
 
       {/* Consequences */}
       <section className="mb-8">

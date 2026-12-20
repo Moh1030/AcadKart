@@ -1,4 +1,5 @@
 import ConversationListItem from './ConversationListItem';
+import AnimatedList from '@/components/reactbits/AnimatedList/AnimatedList';
 
 /**
  * Renders the sidebar navigation showing all user conversations.
@@ -28,15 +29,17 @@ export default function ConversationList({
             <p className="text-body-xs text-ink/50">Start chatting from a listing page</p>
           </div>
         ) : (
-          conversations.map((conv) => (
-            <ConversationListItem
-              key={conv.id}
-              conv={conv}
-              activeConversationId={activeConversationId}
-              setActiveConversationId={setActiveConversationId}
-              user={user}
-            />
-          ))
+          <AnimatedList
+            items={conversations}
+            renderItem={(conv) => (
+              <ConversationListItem
+                conv={conv}
+                activeConversationId={activeConversationId}
+                setActiveConversationId={setActiveConversationId}
+                user={user}
+              />
+            )}
+          />
         )}
       </div>
     </div>

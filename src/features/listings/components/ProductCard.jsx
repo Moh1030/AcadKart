@@ -5,6 +5,7 @@ import { formatPrice, formatTimeAgo } from '@/utils/format';
 import { haversineKm, formatDistance } from '@/utils/geo';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import LazyImage from '@/components/ui/LazyImage';
+import ClickSpark from '@/components/reactbits/ClickSpark/ClickSpark';
 
 /** Deterministic small tilt (-1deg to +1deg) from listing id for notice-board feel */
 function getCardTilt(id) {
@@ -63,22 +64,26 @@ export default function ProductCard({ listing }) {
           )}
 
           {/* Wishlist button */}
-          <button
-            type="button"
-            aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
-            onClick={(e) => {
-              e.preventDefault();
-              toggleWishlist(listing.id);
-            }}
-            className={`absolute top-2.5 left-2.5 w-8 h-8 rounded-full border-[1.5px] border-plum flex items-center justify-center transition-transform hover:scale-105 active:scale-95 z-20 ${
-              wished ? 'bg-plum text-cream' : 'bg-cream text-plum'
-            }`}
-          >
-            <Heart
-              className={`w-4 h-4 ${wished ? 'fill-cream text-cream' : 'text-plum'}`}
-              strokeWidth={1.75}
-            />
-          </button>
+          <div className="absolute top-2.5 left-2.5 z-20">
+            <ClickSpark sparkColor="rgb(var(--fill))">
+              <button
+                type="button"
+                aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
+                onClick={(e) => {
+                  e.preventDefault();
+                  toggleWishlist(listing.id);
+                }}
+                className={`w-8 h-8 rounded-full border-[1.5px] border-plum flex items-center justify-center transition-transform hover:scale-105 active:scale-95 ${
+                  wished ? 'bg-plum text-cream' : 'bg-cream text-plum'
+                }`}
+              >
+                <Heart
+                  className={`w-4 h-4 ${wished ? 'fill-cream text-cream' : 'text-plum'}`}
+                  strokeWidth={1.75}
+                />
+              </button>
+            </ClickSpark>
+          </div>
 
           {/* SOLD rubber stamp */}
           {isSold && (

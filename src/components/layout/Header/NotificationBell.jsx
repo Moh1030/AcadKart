@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell } from 'lucide-react';
 import { useNotifications } from '@/features/notifications/hooks/useNotifications';
+import AnimatedList from '@/components/reactbits/AnimatedList/AnimatedList';
 
 export default function NotificationBell({ onCloseOthers }) {
   const { notifications, unreadCount, markAsRead } = useNotifications();
@@ -61,29 +62,32 @@ export default function NotificationBell({ onCloseOthers }) {
               {notifications.length === 0 ? (
                 <p className="text-body-sm text-ink/60 text-center py-4">No notifications yet</p>
               ) : (
-                notifications.slice(0, 5).map((n) => (
-                  <div
-                    key={n.id}
-                    onClick={() => {
-                      markAsRead(n.id);
-                      setShowDropdown(false);
-                      if (n.listingId) {
-                        navigate(`/listing/${n.listingId}`);
-                      } else {
-                        navigate('/notifications');
-                      }
-                    }}
-                    className={`p-2.5 rounded-lg cursor-pointer transition-colors text-left border-[1.5px] ${
-                      !n.read ? 'bg-mint/30 border-ink' : 'border-ink/15 hover:bg-ink/5'
-                    }`}
-                  >
-                    <p className="text-body-sm font-semibold text-ink leading-tight">{n.title}</p>
-                    <p className="text-body-xs text-ink/70 line-clamp-2 mt-0.5">{n.body}</p>
-                    <span className="font-mono text-[10px] text-ink/55 mt-1 block">
-                      {new Date(n.createdAt).toLocaleDateString()}
-                    </span>
-                  </div>
-                ))
+                <AnimatedList
+                  items={notifications.slice(0, 5)}
+                  className="space-y-2"
+                  renderItem={(n) => (
+                    <div
+                      onClick={() => {
+                        markAsRead(n.id);
+                        setShowDropdown(false);
+                        if (n.listingId) {
+                          navigate(`/listing/${n.listingId}`);
+                        } else {
+                          navigate('/notifications');
+                        }
+                      }}
+                      className={`p-2.5 rounded-lg cursor-pointer transition-colors text-left border-[1.5px] ${
+                        !n.read ? 'bg-mint/30 border-ink' : 'border-ink/15 hover:bg-ink/5'
+                      }`}
+                    >
+                      <p className="text-body-sm font-semibold text-ink leading-tight">{n.title}</p>
+                      <p className="text-body-xs text-ink/70 line-clamp-2 mt-0.5">{n.body}</p>
+                      <span className="font-mono text-[10px] text-ink/55 mt-1 block">
+                        {new Date(n.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                  )}
+                />
               )}
             </div>
 

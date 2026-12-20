@@ -1,5 +1,10 @@
+import { lazy, Suspense } from 'react';
 import { Shield, MapPin, Users, Eye, AlertTriangle, Phone, MessageSquare } from 'lucide-react';
 import { PageHeader } from '@/components/layout/Breadcrumbs';
+
+const ScrollReveal = lazy(() =>
+  import('@/components/reactbits/ScrollReveal/ScrollReveal')
+);
 
 const safetyTips = [
   {
@@ -53,8 +58,8 @@ export default function SafetyCenter() {
       {/* Hero banner */}
       <div className="card p-6 mb-8 bg-mint/30 border border-ink/40 rounded-2xl shadow-xs">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-xl bg-fill flex items-center justify-center shrink-0 shadow-xs">
-            <Shield className="w-6 h-6 text-cream" />
+          <div className="w-12 h-12 rounded-[10px] bg-fill text-bg border-[1.5px] border-ink flex items-center justify-center shrink-0">
+            <Shield className="w-6 h-6" strokeWidth={1.75} />
           </div>
           <div>
             <h2 className="font-display text-body-lg font-bold text-ink mb-1">Your safety is our priority</h2>
@@ -65,23 +70,26 @@ export default function SafetyCenter() {
         </div>
       </div>
 
-      {/* Safety tips */}
-      <section className="mb-8">
-        <h2 className="font-display text-2xl font-bold text-ink mb-4">Safety Tips for Meetups</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {safetyTips.map((tip) => (
-            <div key={tip.title} className="card p-5 flex items-start gap-3 bg-bg border border-ink/20 rounded-2xl shadow-xs">
-              <div className="w-10 h-10 rounded-xl bg-mint/30 flex items-center justify-center shrink-0">
-                <tip.icon className="w-5 h-5 text-ink" />
-              </div>
-              <div>
-                <h3 className="font-display text-body-sm font-bold text-ink mb-1">{tip.title}</h3>
-                <p className="text-body-xs text-ink/70 leading-relaxed">{tip.desc}</p>
-              </div>
+      <Suspense fallback={null}>
+        <ScrollReveal>
+          <section className="mb-8">
+            <h2 className="font-display text-2xl font-bold text-ink mb-4">Safety Tips for Meetups</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {safetyTips.map((tip) => (
+                <div key={tip.title} className="card p-5 flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-[10px] bg-mint text-plum border-[1.5px] border-plum flex items-center justify-center shrink-0">
+                    <tip.icon className="w-5 h-5" strokeWidth={1.75} />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-body-sm font-bold text-ink mb-1">{tip.title}</h3>
+                    <p className="text-body-xs text-ink/75 leading-relaxed">{tip.desc}</p>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
+        </ScrollReveal>
+      </Suspense>
 
       {/* Reporting flow */}
       <section className="mb-8">

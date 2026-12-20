@@ -7,6 +7,7 @@ import SearchBar from './SearchBar';
 import NotificationBell from './NotificationBell';
 import ProfileMenu from './ProfileMenu';
 import NavLinks from './NavLinks';
+import Magnet from '@/components/reactbits/Magnet/Magnet';
 
 export default function Header() {
   const { user } = useAuth();
@@ -68,13 +69,15 @@ export default function Header() {
                 )}
               </Link>
 
-              <Link
-                to="/sell"
-                className="hidden sm:inline-flex items-center gap-1.5 btn-primary rounded-full px-4 py-1.5 text-body-sm ml-1 whitespace-nowrap"
-              >
-                <Plus className="w-4 h-4" strokeWidth={2.25} />
-                <span>Post Ad</span>
-              </Link>
+              <Magnet className="hidden sm:inline-block ml-1">
+                <Link
+                  to="/sell"
+                  className="inline-flex items-center gap-1.5 btn-primary rounded-full px-4 py-1.5 text-body-sm whitespace-nowrap"
+                >
+                  <Plus className="w-4 h-4" strokeWidth={2.25} />
+                  <span>Post Ad</span>
+                </Link>
+              </Magnet>
 
               <ProfileMenu />
             </>

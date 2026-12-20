@@ -1,13 +1,53 @@
 import { useNavigate } from 'react-router-dom';
 import { Plus, ArrowRight, ShieldCheck } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
+import BlurText from '@/components/reactbits/BlurText/BlurText';
+import CountUp from '@/components/reactbits/CountUp/CountUp';
+import Stack from '@/components/reactbits/Stack/Stack';
+import CircularText from '@/components/reactbits/CircularText/CircularText';
+import Magnet from '@/components/reactbits/Magnet/Magnet';
 
-export default function HomeHero({ activeListingsCount, newestListings = [] }) {
+function ListingStackCard({ listing }) {
+  return (
+    <div className="card ticket-notch w-full h-full flex flex-col bg-bg border-[1.5px] border-ink shadow-hard">
+      <div className="aspect-[4/3] w-full bg-ink/5 overflow-hidden shrink-0">
+        {listing.images?.[0] ? (
+          <img
+            src={listing.images[0]}
+            alt={listing.title}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-mint/25 font-mono text-xs uppercase text-ink/60">
+            Fresh Post
+          </div>
+        )}
+      </div>
+      <div className="perforation" />
+      <div className="p-4 flex flex-col justify-between flex-1 text-left">
+        <div className="flex items-center justify-between gap-2">
+          <span className="price-tag">{formatPrice(listing.price)}</span>
+          <span className="font-mono text-[10px] uppercase tracking-wider text-ink/60 truncate">
+            {listing.category || 'Campus'}
+          </span>
+        </div>
+        <p className="font-display font-bold text-lg text-ink line-clamp-1">
+          {listing.title}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default function HomeHero({ activeListingsCount = 0, newestListings = [] }) {
   const navigate = useNavigate();
-  const preview = newestListings[0];
+  const stackCards = newestListings.slice(0, 4).map((l) => ({
+    id: l.id,
+    content: <ListingStackCard listing={l} />,
+  }));
 
   return (
-    <section className="bg-bg border-b-[1.5px] border-ink py-12 sm:py-16 lg:py-20">
+    <section className="bg-bg border-b-[1.5px] border-ink py-12 sm:py-16 lg:py-20 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center w-full">
         {/* Left Column: Editorial Headline & CTAs */}
         <div className="lg:col-span-7 text-left">
@@ -17,7 +57,7 @@ export default function HomeHero({ activeListingsCount, newestListings = [] }) {
           </p>
 
           <h1 className="font-display text-4xl sm:text-5xl lg:text-[62px] text-ink font-extrabold tracking-[-0.035em] leading-[1.02] mb-5 max-w-xl">
-            Buy &amp; sell across your campus, no noise.
+            <BlurText text="Buy & sell across your campus, no noise." />
           </h1>
 
           <p className="text-body-lg text-ink/75 mb-8 max-w-lg leading-relaxed">
@@ -25,14 +65,16 @@ export default function HomeHero({ activeListingsCount, newestListings = [] }) {
           </p>
 
           <div className="flex flex-wrap gap-3.5 mb-8">
-            <button
-              type="button"
-              onClick={() => navigate('/sell')}
-              className="btn-primary rounded-full px-7 py-3 text-body-sm"
-            >
-              <Plus className="w-4 h-4" strokeWidth={2.25} />
-              Post an Ad
-            </button>
+            <Magnet>
+              <button
+                type="button"
+                onClick={() => navigate('/sell')}
+                className="btn-primary rounded-full px-7 py-3 text-body-sm"
+              >
+                <Plus className="w-4 h-4" strokeWidth={2.25} />
+                Post an Ad
+              </button>
+            </Magnet>
             <button
               type="button"
               onClick={() => {
@@ -48,8 +90,8 @@ export default function HomeHero({ activeListingsCount, newestListings = [] }) {
 
           <div className="flex items-center gap-5 pt-5 border-t-[1.5px] border-dashed border-ink/30">
             <div>
-              <span className="font-mono font-medium text-ink text-2xl block leading-none">
-                {activeListingsCount}
+              <span className="font-mono font-medium text-ink text-2xl block leading-none min-w-[2ch]">
+                <CountUp to={activeListingsCount} />
               </span>
               <span className="font-mono text-[11px] uppercase tracking-wider text-ink/65 mt-1 block">
                 Active listings right now
@@ -63,48 +105,34 @@ export default function HomeHero({ activeListingsCount, newestListings = [] }) {
           </div>
         </div>
 
-        {/* Right Column: Static preview card (upgraded to Stack + CircularText in Phase 3) */}
-        <div className="lg:col-span-5 hidden lg:block relative">
-          {preview ? (
-            <div
-              onClick={() => navigate(`/listing/${preview.id}`)}
-              className="relative max-w-sm ml-auto cursor-pointer group"
-              style={{ transform: 'rotate(1.5deg)' }}
-            >
-              <span
-                aria-hidden="true"
-                className="absolute -top-2 left-1/2 -translate-x-1/2 z-20 w-4 h-4 rounded-full bg-plum border-[1.5px] border-cream shadow-hard-sm"
-              />
-              <div className="card ticket-notch">
-                <div className="aspect-[4/3] bg-ink/5 overflow-hidden">
-                  {preview.images?.[0] ? (
-                    <img
-                      src={preview.images[0]}
-                      alt={preview.title}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-mint/25 font-mono text-xs uppercase text-ink/60">
-                      Fresh Post
-                    </div>
-                  )}
-                </div>
-                <div className="perforation" />
-                <div className="p-4 text-left">
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="price-tag">{formatPrice(preview.price)}</span>
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-ink/60">
-                      Latest pin
-                    </span>
-                  </div>
-                  <p className="font-display font-bold text-lg text-ink line-clamp-1">
-                    {preview.title}
-                  </p>
-                </div>
+        {/* Right Column: Swipeable Stack of 4 newest listings + CircularText badge */}
+        <div className="lg:col-span-5 hidden md:flex justify-center lg:justify-end relative pt-4">
+          {stackCards.length >= 2 ? (
+            <div className="relative pr-6 pb-4">
+              <div className="absolute -top-8 -left-10 z-30 pointer-events-none">
+                <CircularText
+                  text="VERIFIED STUDENTS • CAMPUS ONLY • "
+                  size={104}
+                  spinDuration={24}
+                />
               </div>
+              <Stack
+                cards={stackCards}
+                onCardClick={(card) => navigate(`/listing/${card.id}`)}
+              />
+              <p className="font-mono text-[10px] uppercase tracking-widest text-ink/60 text-center mt-5">
+                Drag top card to flip stack
+              </p>
+            </div>
+          ) : stackCards.length === 1 ? (
+            <div
+              onClick={() => navigate(`/listing/${stackCards[0].id}`)}
+              className="relative w-full max-w-[330px] h-[340px] cursor-pointer"
+            >
+              {stackCards[0].content}
             </div>
           ) : (
-            <div className="card max-w-sm ml-auto p-8 text-left ticket-notch">
+            <div className="card max-w-sm w-full p-8 text-left ticket-notch">
               <p className="font-mono text-xs uppercase tracking-widest text-ink/60 mb-2">
                 Board empty
               </p>

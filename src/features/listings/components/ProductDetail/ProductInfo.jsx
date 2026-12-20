@@ -2,6 +2,7 @@ import { Heart, Share2, MapPin, Eye, Clock } from 'lucide-react';
 import ConditionBadge from '@/features/listings/components/ConditionBadge';
 import { formatPrice, formatTimeAgo } from '@/utils/format';
 import { formatDistance } from '@/utils/geo';
+import ClickSpark from '@/components/reactbits/ClickSpark/ClickSpark';
 
 
 /**
@@ -26,12 +27,16 @@ export default function ProductInfo({ listing, wished, toggleWishlist, distance 
           </h1>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={() => toggleWishlist(listing.id)}
-            className="p-3 rounded-2xl bg-bg border border-ink/20 shadow-sm text-ink/70 hover:text-ink transition-colors"
-          >
-            <Heart className={`w-5 h-5 ${wished ? 'fill-plum text-ink' : ''}`} />
-          </button>
+          <ClickSpark sparkColor="rgb(var(--fill))">
+            <button
+              type="button"
+              aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
+              onClick={() => toggleWishlist(listing.id)}
+              className="p-3 rounded-[10px] bg-bg border-[1.5px] border-ink shadow-hard-sm text-ink hover:bg-mint/35 transition-colors"
+            >
+              <Heart className={`w-5 h-5 ${wished ? 'fill-plum text-plum' : ''}`} strokeWidth={1.75} />
+            </button>
+          </ClickSpark>
           <button className="p-3 rounded-2xl bg-bg border border-ink/20 shadow-sm text-ink/70 hover:text-ink transition-colors">
             <Share2 className="w-5 h-5" />
           </button>
