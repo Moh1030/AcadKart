@@ -21,8 +21,8 @@ export default function BuyerActionsPanel({
 }) {
   if (isSold) {
     return (
-      <div className="card p-6 bg-gray-50 text-center border-gray-100">
-        <p className="text-body-md text-gray-500">This item has been sold</p>
+      <div className="card p-6 bg-ink/5 text-center border-ink/20">
+        <p className="text-body-md text-ink/70">This item has been sold</p>
         <Link to={`/search?category=${listing.category}`} className="btn-secondary mt-3">
           Browse similar items
         </Link>
@@ -40,7 +40,7 @@ export default function BuyerActionsPanel({
         onClick={onWishlistClick}
         className="btn-secondary"
       >
-        <Heart className={`w-5 h-5 ${wished ? 'fill-indigo-600 text-indigo-600' : ''}`} />
+        <Heart className={`w-5 h-5 ${wished ? 'fill-plum text-ink' : ''}`} />
         {wished ? 'In Wishlist' : 'Add to Wishlist'}
       </button>
     </div>

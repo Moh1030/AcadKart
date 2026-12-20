@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Heart, MessageCircle } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -12,105 +11,75 @@ import NavLinks from './NavLinks';
 export default function Header() {
   const { user } = useAuth();
   const { totalUnread } = useChat();
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 15);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   return (
-    <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white/80 backdrop-blur-xl border-b border-gray-100/60 shadow-glass py-2'
-          : 'bg-white/60 backdrop-blur-lg border-b border-transparent py-2.5'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 flex flex-col gap-2.5 w-full">
-        {/* ROW 1: Logo (Left) + Location & Search Bar (Center) + Icons Cluster & CTAs (Right) */}
-        <div className="flex items-center justify-between gap-3 sm:gap-4 w-full">
-          {/* Left: Brand Logo */}
-          <Logo />
+    <header className="sticky top-0 z-50 bg-bg border-b-[1.5px] border-ink">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3 w-full">
+        {/* Left: Brand Logo */}
+        <Logo />
 
-          {/* Center: Location & Search Combined Bar */}
-          <SearchBar />
-
-          {/* Right: Actions Cluster [Notifications] [Wishlist] [Chat] [Post Ad] [Profile Avatar] */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            {!user ? (
-              <div className="flex items-center gap-2 sm:gap-3">
-                <Link
-                  to="/login"
-                  className="text-body-sm font-semibold text-gray-700 hover:text-indigo-600 transition-colors px-2.5 py-1.5"
-                >
-                  Log in
-                </Link>
-                <Link
-                  to="/signup"
-                  className="bg-indigo-600 text-white font-semibold text-body-sm px-4 py-2 rounded-full hover:bg-indigo-700 active:scale-95 transition-all shadow-md shadow-indigo-500/20"
-                >
-                  Sign up
-                </Link>
-              </div>
-            ) : (
-              <>
-                {/* Notification Bell Dropdown */}
-                <NotificationBell />
-
-                {/* Wishlist Heart Icon */}
-                <Link
-                  to="/wishlist"
-                  className="p-2 rounded-full hover:bg-gray-100/80 text-gray-700 hover:text-indigo-600 transition-colors flex items-center justify-center"
-                  title="Wishlist"
-                >
-                  <Heart className="w-4.5 h-4.5" />
-                </Link>
-
-                {/* Chat Icon Button */}
-                <Link
-                  to="/chat"
-                  className="relative p-2 rounded-full hover:bg-gray-100/80 text-gray-700 hover:text-indigo-600 transition-colors flex items-center justify-center"
-                  title="Messages"
-                >
-                  <MessageCircle className="w-4.5 h-4.5" />
-                  {totalUnread > 0 && (
-                    <span className="absolute top-0.5 right-0.5 min-w-[16px] h-[16px] rounded-full bg-indigo-600 text-white text-[9px] font-bold flex items-center justify-center px-1 shadow-sm">
-                      {totalUnread > 9 ? '9+' : totalUnread}
-                    </span>
-                  )}
-                </Link>
-
-                {/* Standalone Post Ad Button */}
-                <Link
-                  to="/sell"
-                  className="hidden sm:inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-body-sm px-4 py-1.5 rounded-full shadow-md shadow-indigo-500/20 active:scale-95 transition-all ml-1"
-                >
-                  <Plus className="w-4 h-4 text-white" />
-                  <span>Post Ad</span>
-                </Link>
-
-                {/* Mobile Quick Post Button */}
-                <Link
-                  to="/sell"
-                  className="sm:hidden w-8.5 h-8.5 rounded-full bg-indigo-600 text-white flex items-center justify-center hover:bg-indigo-700 transition-all shadow-md shadow-indigo-500/20 shrink-0"
-                  title="Post Ad"
-                >
-                  <Plus className="w-4 h-4 text-white" />
-                </Link>
-
-                {/* Profile Avatar & 3-option Dropdown */}
-                <ProfileMenu />
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* ROW 2: Nav Pills (Home, Events, Requests) */}
+        {/* Desktop Primary Nav (single clean row — upgraded to PillNav in Phase 3) */}
         <NavLinks />
+
+        {/* Center: Location & Search Combined Bar */}
+        <SearchBar />
+
+        {/* Right: Actions Cluster */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {!user ? (
+            <div className="flex items-center gap-2">
+              <Link
+                to="/login"
+                className="text-body-sm font-semibold text-ink hover:underline underline-offset-4 transition-colors px-2 py-1.5 whitespace-nowrap"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/signup"
+                className="btn-primary rounded-full px-4 py-1.5 text-body-sm whitespace-nowrap"
+              >
+                Sign up
+              </Link>
+            </div>
+          ) : (
+            <>
+              <NotificationBell />
+
+              <Link
+                to="/wishlist"
+                className="hidden sm:flex p-2 rounded-full border border-transparent hover:border-ink hover:bg-mint/35 text-ink transition-colors items-center justify-center"
+                title="Wishlist"
+                aria-label="Wishlist"
+              >
+                <Heart className="w-4.5 h-4.5" strokeWidth={1.75} />
+              </Link>
+
+              <Link
+                to="/chat"
+                className="relative hidden sm:flex p-2 rounded-full border border-transparent hover:border-ink hover:bg-mint/35 text-ink transition-colors items-center justify-center"
+                title="Messages"
+                aria-label="Messages"
+              >
+                <MessageCircle className="w-4.5 h-4.5" strokeWidth={1.75} />
+                {totalUnread > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] rounded-full bg-plum text-cream border border-cream font-mono text-[9px] font-medium flex items-center justify-center px-1">
+                    {totalUnread > 9 ? '9+' : totalUnread}
+                  </span>
+                )}
+              </Link>
+
+              <Link
+                to="/sell"
+                className="hidden sm:inline-flex items-center gap-1.5 btn-primary rounded-full px-4 py-1.5 text-body-sm ml-1 whitespace-nowrap"
+              >
+                <Plus className="w-4 h-4" strokeWidth={2.25} />
+                <span>Post Ad</span>
+              </Link>
+
+              <ProfileMenu />
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

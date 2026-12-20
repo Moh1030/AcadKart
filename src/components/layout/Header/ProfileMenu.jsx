@@ -45,14 +45,14 @@ export default function ProfileMenu({ onCloseOthers }) {
     <div className="relative shrink-0" ref={avatarRef}>
       <button
         onClick={toggleDropdown}
-        className="w-9 h-9 shrink-0 rounded-full hover:ring-2 hover:ring-indigo-300 transition-all flex items-center justify-center p-0 overflow-hidden"
+        className="w-9 h-9 shrink-0 rounded-full border-[1.5px] border-ink hover:shadow-hard-sm transition-all flex items-center justify-center p-0 overflow-hidden"
         aria-label="User menu"
       >
         {user?.avatarUrl ? (
           <img src={user.avatarUrl} alt={user.name} className="w-9 h-9 rounded-full object-cover shrink-0" />
         ) : (
-          <div className="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-[13px] shrink-0 shadow-sm">
-            {user?.name ? user.name.substring(0, 2).toUpperCase() : <UserIcon className="w-4 h-4 text-white" />}
+          <div className="w-9 h-9 rounded-full bg-fill text-bg flex items-center justify-center font-mono font-medium text-[12px] shrink-0">
+            {user?.name ? user.name.substring(0, 2).toUpperCase() : <UserIcon className="w-4 h-4" strokeWidth={1.75} />}
           </div>
         )}
       </button>
@@ -60,34 +60,34 @@ export default function ProfileMenu({ onCloseOthers }) {
       <AnimatePresence>
         {showDropdown && (
           <motion.div
-            initial={{ opacity: 0, y: 8, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-2.5 w-48 bg-white/95 backdrop-blur-xl border border-gray-100 rounded-2xl shadow-xl shadow-gray-200/50 p-1.5 z-50 text-left"
+            className="absolute right-0 mt-2.5 w-52 bg-bg border-[1.5px] border-ink rounded-[14px] shadow-hard p-1.5 z-50 text-left"
           >
             <Link
               to="/profile"
               onClick={() => setShowDropdown(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-body-sm text-gray-700 hover:text-indigo-600 hover:bg-indigo-50/50 rounded-xl transition-colors font-medium"
+              className="flex items-center gap-2.5 px-3 py-2 text-body-sm text-ink hover:bg-mint/35 rounded-lg transition-colors font-medium"
             >
-              <UserIcon className="w-4 h-4 text-gray-500" />
+              <UserIcon className="w-4 h-4 text-ink/70" strokeWidth={1.75} />
               My Profile
             </Link>
             <Link
               to="/transactions"
               onClick={() => setShowDropdown(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-body-sm text-gray-700 hover:text-indigo-600 hover:bg-indigo-50/50 rounded-xl transition-colors font-medium"
+              className="flex items-center gap-2.5 px-3 py-2 text-body-sm text-ink hover:bg-mint/35 rounded-lg transition-colors font-medium"
             >
-              <History className="w-4 h-4 text-gray-500" />
+              <History className="w-4 h-4 text-ink/70" strokeWidth={1.75} />
               Transaction History
             </Link>
-            <div className="border-t border-gray-100 my-1" />
+            <div className="border-t-[1.5px] border-dashed border-ink/25 my-1" />
             <button
               onClick={handleLogout}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-body-sm text-red-600 hover:bg-red-50 rounded-xl transition-colors font-medium text-left"
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-body-sm text-cream bg-plum hover:bg-plum/90 rounded-lg transition-colors font-semibold text-left border border-ink"
             >
-              <LogOut className="w-4 h-4 text-red-500" />
+              <LogOut className="w-4 h-4 text-cream" strokeWidth={1.75} />
               Logout
             </button>
           </motion.div>

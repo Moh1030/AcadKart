@@ -27,7 +27,7 @@ export default function ReportUserModal({
       onClose={onClose}
       title={otherParty ? `Report ${otherParty.name}` : 'Report user'}
     >
-      <p className="text-body-sm text-gray-505 mb-3 text-left">
+      <p className="text-body-sm text-ink/70 mb-3 text-left">
         Tell us what happened. Our team will review this conversation and take action if needed.
       </p>
       <textarea
@@ -35,7 +35,7 @@ export default function ReportUserModal({
         onChange={(e) => setReportReason(e.target.value)}
         rows={4}
         placeholder="Describe the issue..."
-        className="w-full bg-gray-50 border border-gray-100 rounded-2xl p-4 text-body-sm text-gray-900 outline-none focus:bg-white focus:border-indigo-65 transition-all resize-none"
+        className="w-full bg-ink/5 border border-ink/20 rounded-2xl p-4 text-body-sm text-ink outline-none focus:bg-bg focus:border-ink transition-all resize-none"
       />
       <div className="flex gap-3 mt-5">
         <button
@@ -49,7 +49,7 @@ export default function ReportUserModal({
         <button
           onClick={onSubmit}
           disabled={reportSubmitting || !reportReason.trim()}
-          className="flex-1 rounded-btn bg-red-600 text-white font-semibold px-4 py-2.5 hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+          className="flex-1 rounded-btn bg-plum text-cream font-semibold px-4 py-2.5 hover:bg-plum/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
         >
           <Flag className="w-4 h-4" />
           {reportSubmitting ? 'Submitting...' : 'Submit Report'}

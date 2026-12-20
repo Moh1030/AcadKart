@@ -1,21 +1,14 @@
 /**
- * Displays status badges (such as 'SOLD') as an overlay on top of listing images.
- * @param {object} props
- * @param {string} props.status - The status of the listing (e.g. 'sold')
- * @param {string} [props.size='sm'] - The size of the badge ('sm' | 'md')
+ * Displays status badges (such as 'SOLD') as a rotated rubber stamp on listing images.
  */
 export default function ListingStatusBadge({ status, size = 'sm' }) {
   if (status !== 'sold') return null;
 
-  const sizeClasses = size === 'sm'
-    ? 'text-body-xs px-3 py-1.5 shadow-sm'
-    : 'text-body-sm px-4 py-2 shadow-md';
+  const sizeClasses = size === 'sm' ? 'text-xs px-3 py-1' : 'text-sm px-5 py-1.5';
 
   return (
-    <div className="absolute inset-0 bg-white/30 backdrop-blur-[2px] flex items-center justify-center z-10">
-      <span className={`bg-gray-900/90 text-white font-bold uppercase tracking-widest rounded-full ${sizeClasses}`}>
-        SOLD
-      </span>
+    <div className="absolute inset-0 bg-cream/65 flex items-center justify-center z-10">
+      <span className={`stamp-sold ${sizeClasses}`}>SOLD</span>
     </div>
   );
 }

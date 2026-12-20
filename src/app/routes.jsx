@@ -27,11 +27,11 @@ const Requirements = lazy(() => import('@/features/requirements/pages/Requiremen
 
 function BrandedLoader() {
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-6">
-      <div className="w-12 h-12 rounded-2xl bg-gray-900 flex items-center justify-center animate-bounce shadow-md">
-        <Store className="w-5 h-5 text-white" />
+    <div className="min-h-screen bg-bg flex flex-col items-center justify-center p-6">
+      <div className="w-12 h-12 rounded-[10px] bg-fill border-[1.5px] border-ink shadow-hard flex items-center justify-center animate-bounce">
+        <Store className="w-5 h-5 text-bg" strokeWidth={1.75} />
       </div>
-      <p className="text-body-sm text-gray-500 font-semibold mt-4 tracking-wide animate-pulse">Loading Acadkart...</p>
+      <p className="font-mono text-xs uppercase tracking-widest text-ink/70 mt-4">Loading Acadkart...</p>
     </div>
   );
 }

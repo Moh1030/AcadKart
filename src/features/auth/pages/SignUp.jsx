@@ -150,19 +150,19 @@ export default function SignUp() {
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path
-                fill="#EA4335"
+                fill="currentColor"
                 d="M12 5.04c1.66 0 3.2.57 4.38 1.69l3.27-3.27C17.67 1.53 14.98 1 12 1 7.35 1 3.37 3.68 1.37 7.56l3.87 3c.96-2.88 3.66-5.52 6.76-5.52z"
               />
               <path
-                fill="#4285F4"
+                fill="currentColor"
                 d="M23.49 12.27c0-.81-.07-1.59-.2-2.36H12v4.51h6.43c-.28 1.47-1.11 2.72-2.36 3.56l3.66 2.84c2.14-1.97 3.37-4.88 3.37-8.55z"
               />
               <path
-                fill="#FBBC05"
+                fill="currentColor"
                 d="M5.24 14.56c-.25-.76-.39-1.57-.39-2.4 0-.83.14-1.64.39-2.4L1.37 6.76C.49 8.5 0 10.45 0 12.5s.49 4 1.37 5.74l3.87-3.18z"
               />
               <path
-                fill="#34A853"
+                fill="currentColor"
                 d="M12 23c3.24 0 5.97-1.07 7.96-2.91l-3.66-2.84c-1.1.74-2.52 1.18-4.3 1.18-3.1 0-5.8-2.64-6.76-5.52l-3.87 3C3.37 20.32 7.35 23 12 23z"
               />
             </svg>
@@ -253,7 +253,7 @@ export default function SignUp() {
                 />
               </div>
               {showDropdown && collegesList.length > 0 && (
-                <div className="absolute z-50 left-0 right-0 mt-1 max-h-60 overflow-y-auto bg-surface border border-outline-variant/30 rounded-card shadow-elev-2 text-left">
+                <div className="absolute z-50 left-0 right-0 mt-1 max-h-60 overflow-y-auto bg-surface border border-outline-variant/30 rounded-card shadow-hard-sm text-left">
                   {collegesList.map((col) => (
                     <button
                       key={col}

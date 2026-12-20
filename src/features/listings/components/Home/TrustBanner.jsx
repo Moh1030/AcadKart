@@ -1,26 +1,39 @@
+import { GraduationCap, MapPin, MessageCircle } from 'lucide-react';
 import AnimatedSection from '@/components/ui/AnimatedSection';
 
 export default function TrustBanner() {
   const trustItems = [
-    { icon: '🎓', title: 'Verified Students Only', desc: 'Every user is verified with their college email and student ID.' },
-    { icon: '📍', title: 'Acadkart-Local', desc: 'Meet local. See distance to every listing. No shipping needed.' },
-    { icon: '💬', title: 'Chat In-App', desc: 'Message sellers securely without sharing your phone number.' },
+    {
+      icon: GraduationCap,
+      title: 'Verified Students Only',
+      desc: 'Every member verifies with a college email and student ID before posting or messaging.',
+    },
+    {
+      icon: MapPin,
+      title: 'Campus-Local Meetups',
+      desc: 'See distance to every listing and meet in public spots on campus. No shipping hassle.',
+    },
+    {
+      icon: MessageCircle,
+      title: 'Chat In-App',
+      desc: 'Message sellers and negotiate offers directly inside Acadkart without exposing your phone number.',
+    },
   ];
 
   return (
-    <AnimatedSection className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 pb-24">
-      <div className="card p-8 md:p-12 bg-white border border-gray-100 shadow-xl shadow-gray-200/40 rounded-3xl">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {trustItems.map((item) => (
-            <div key={item.title} className="flex items-start gap-4 text-left">
-              <div className="text-3xl shrink-0 p-2.5 rounded-2xl bg-indigo-50/60 border border-indigo-100/50">{item.icon}</div>
-              <div>
-                <h3 className="font-display text-body-lg font-bold text-gray-900 mb-1">{item.title}</h3>
-                <p className="text-body-sm text-gray-500 leading-relaxed">{item.desc}</p>
-              </div>
+    <AnimatedSection className="max-w-7xl mx-auto px-4 md:px-6 pb-20">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {trustItems.map(({ icon: Icon, title, desc }) => (
+          <div key={title} className="card p-6 text-left flex items-start gap-4">
+            <div className="w-11 h-11 rounded-[10px] bg-mint text-plum border-[1.5px] border-plum flex items-center justify-center shrink-0">
+              <Icon className="w-5 h-5" strokeWidth={1.75} />
             </div>
-          ))}
-        </div>
+            <div>
+              <h3 className="font-display text-body-lg font-bold text-ink mb-1">{title}</h3>
+              <p className="text-body-sm text-ink/75 leading-relaxed">{desc}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </AnimatedSection>
   );

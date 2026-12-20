@@ -24,35 +24,42 @@ export default function Home() {
     .slice(0, 4);
 
   return (
-    <div className="bg-background min-h-screen">
+    <div className="bg-bg min-h-screen">
       {/* Hero Section */}
-      <HomeHero user={user} activeListingsCount={activeListings.length} />
+      <HomeHero
+        user={user}
+        activeListingsCount={activeListings.length}
+        newestListings={recentListings.slice(0, 4)}
+      />
 
       {/* Category Chips Carousel */}
       <CategoryChips />
 
       {/* Recently Listed */}
       <AnimatedSection id="recent-listings" className="max-w-7xl mx-auto px-4 md:px-6 py-10">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-slate-900">Recently Listed Near You</h2>
-            <p className="text-body-sm text-slate-500 mt-1">Fresh items posted by students in your area</p>
+        <div className="flex items-end justify-between gap-4 mb-8 border-b-[1.5px] border-dashed border-ink/30 pb-4">
+          <div className="text-left">
+            <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-ink">
+              Fresh on the Board
+            </h2>
+            <p className="text-body-sm text-ink/70 mt-1">Recently pinned items from students</p>
           </div>
           <button
+            type="button"
             onClick={() => navigate('/search')}
-            className="text-body-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors flex items-center gap-1.5 group"
+            className="font-mono text-xs uppercase tracking-wider font-medium text-ink hover:underline underline-offset-4 transition-colors flex items-center gap-1.5 shrink-0"
           >
-            View All <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            View All <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
           </button>
         </div>
         {loading ? (
           <CardSkeletonGrid count={8} />
         ) : recentListings.length === 0 ? (
-          <div className="card p-12 text-center bg-white border border-slate-200/80 rounded-2xl">
-            <h3 className="text-body-lg font-semibold text-slate-600">No active listings yet</h3>
+          <div className="card p-12 text-center">
+            <h3 className="font-display text-body-lg font-bold text-ink">No active listings yet</h3>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
             {recentListings.map((listing) => (
               <ProductCard key={listing.id} listing={listing} />
             ))}
@@ -63,19 +70,21 @@ export default function Home() {
       {/* Featured Listings */}
       {featuredListings.length > 0 && (
         <AnimatedSection className="max-w-7xl mx-auto px-4 md:px-6 py-10">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-indigo-600" />
+          <div className="flex items-center gap-3 mb-8 border-b-[1.5px] border-dashed border-ink/30 pb-4">
+            <div className="w-9 h-9 rounded-[10px] bg-mint text-plum border-[1.5px] border-plum flex items-center justify-center shrink-0">
+              <TrendingUp className="w-5 h-5" strokeWidth={1.75} />
             </div>
-            <div>
-              <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-slate-900">Featured Listings</h2>
-              <p className="text-body-sm text-slate-500 mt-0.5">Top-rated items handpicked for campus life</p>
+            <div className="text-left">
+              <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-ink">
+                Featured Listings
+              </h2>
+              <p className="text-body-sm text-ink/70 mt-0.5">Handpicked items for campus life</p>
             </div>
           </div>
           {loading ? (
             <CardSkeletonGrid count={4} />
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
               {featuredListings.map((listing) => (
                 <ProductCard key={listing.id} listing={listing} />
               ))}
@@ -85,23 +94,26 @@ export default function Home() {
       )}
 
       {/* Trending */}
-      <AnimatedSection className="max-w-7xl mx-auto px-4 md:px-6 py-10 pb-20">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-slate-900">Trending on Acadkart</h2>
-            <p className="text-body-sm text-slate-500 mt-1">Most viewed items on campus this week</p>
+      <AnimatedSection className="max-w-7xl mx-auto px-4 md:px-6 py-10 pb-16">
+        <div className="flex items-end justify-between gap-4 mb-8 border-b-[1.5px] border-dashed border-ink/30 pb-4">
+          <div className="text-left">
+            <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-ink">
+              Most Viewed
+            </h2>
+            <p className="text-body-sm text-ink/70 mt-1">Listings getting attention right now</p>
           </div>
           <button
+            type="button"
             onClick={() => navigate('/search?sort=views')}
-            className="text-body-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors flex items-center gap-1.5 group"
+            className="font-mono text-xs uppercase tracking-wider font-medium text-ink hover:underline underline-offset-4 transition-colors flex items-center gap-1.5 shrink-0"
           >
-            View All <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            View All <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
           </button>
         </div>
         {loading ? (
           <CardSkeletonGrid count={4} />
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
             {trendingListings.map((listing) => (
               <ProductCard key={listing.id} listing={listing} />
             ))}

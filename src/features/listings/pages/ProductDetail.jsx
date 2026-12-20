@@ -85,7 +85,7 @@ export default function ProductDetail() {
   if (!listing) {
     return (
       <div className="max-w-7xl mx-auto px-6 py-20 text-center">
-        <h1 className="text-3xl font-bold text-gray-900 mb-4">Listing not found</h1>
+        <h1 className="text-3xl font-bold text-ink mb-4">Listing not found</h1>
         <button onClick={() => navigate('/')} className="btn-secondary">Back to Home</button>
       </div>
     );
@@ -134,7 +134,7 @@ export default function ProductDetail() {
             <button
               onClick={handleOpenReportModal}
               disabled={checkingReportStatus || alreadyReported}
-              className="flex items-center gap-1.5 text-body-xs text-gray-400 hover:text-red-600 transition-colors pt-4 disabled:opacity-50 disabled:hover:text-gray-400 cursor-pointer"
+              className="flex items-center gap-1.5 text-body-xs text-ink/50 hover:text-ink transition-colors pt-4 disabled:opacity-50 disabled:hover:text-ink cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4 rotate-180" />
               {alreadyReported ? 'Reported — under review' : checkingReportStatus ? 'Checking...' : 'Report this listing'}

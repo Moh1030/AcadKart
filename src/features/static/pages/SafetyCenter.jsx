@@ -51,14 +51,14 @@ export default function SafetyCenter() {
       />
 
       {/* Hero banner */}
-      <div className="card p-6 mb-8 bg-indigo-50/50 border border-indigo-100 rounded-2xl shadow-xs">
+      <div className="card p-6 mb-8 bg-mint/30 border border-ink/40 rounded-2xl shadow-xs">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-xl bg-indigo-600 flex items-center justify-center shrink-0 shadow-xs">
-            <Shield className="w-6 h-6 text-white" />
+          <div className="w-12 h-12 rounded-xl bg-fill flex items-center justify-center shrink-0 shadow-xs">
+            <Shield className="w-6 h-6 text-cream" />
           </div>
           <div>
-            <h2 className="font-display text-body-lg font-bold text-slate-900 mb-1">Your safety is our priority</h2>
-            <p className="text-body-sm text-slate-600 leading-relaxed">
+            <h2 className="font-display text-body-lg font-bold text-ink mb-1">Your safety is our priority</h2>
+            <p className="text-body-sm text-ink/70 leading-relaxed">
               Acadkart is designed for verified college students only. Follow these guidelines to ensure safe and pleasant transactions.
             </p>
           </div>
@@ -67,16 +67,16 @@ export default function SafetyCenter() {
 
       {/* Safety tips */}
       <section className="mb-8">
-        <h2 className="font-display text-2xl font-bold text-slate-900 mb-4">Safety Tips for Meetups</h2>
+        <h2 className="font-display text-2xl font-bold text-ink mb-4">Safety Tips for Meetups</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {safetyTips.map((tip) => (
-            <div key={tip.title} className="card p-5 flex items-start gap-3 bg-white border border-slate-200/80 rounded-2xl shadow-xs">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
-                <tip.icon className="w-5 h-5 text-indigo-600" />
+            <div key={tip.title} className="card p-5 flex items-start gap-3 bg-bg border border-ink/20 rounded-2xl shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-mint/30 flex items-center justify-center shrink-0">
+                <tip.icon className="w-5 h-5 text-ink" />
               </div>
               <div>
-                <h3 className="font-display text-body-sm font-bold text-slate-900 mb-1">{tip.title}</h3>
-                <p className="text-body-xs text-slate-500 leading-relaxed">{tip.desc}</p>
+                <h3 className="font-display text-body-sm font-bold text-ink mb-1">{tip.title}</h3>
+                <p className="text-body-xs text-ink/70 leading-relaxed">{tip.desc}</p>
               </div>
             </div>
           ))}
@@ -85,17 +85,17 @@ export default function SafetyCenter() {
 
       {/* Reporting flow */}
       <section className="mb-8">
-        <h2 className="font-display text-2xl font-bold text-slate-900 mb-4">How to Report a Problem</h2>
-        <div className="card p-6 bg-white border border-slate-200/80 rounded-2xl shadow-xs">
+        <h2 className="font-display text-2xl font-bold text-ink mb-4">How to Report a Problem</h2>
+        <div className="card p-6 bg-bg border border-ink/20 rounded-2xl shadow-xs">
           <div className="space-y-4">
             {reportingSteps.map((rs) => (
               <div key={rs.step} className="flex items-start gap-4">
-                <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-body-xs font-bold shrink-0">
+                <div className="w-8 h-8 rounded-full bg-fill text-bg flex items-center justify-center text-body-xs font-bold shrink-0">
                   {rs.step}
                 </div>
                 <div>
-                  <h3 className="font-display text-body-sm font-bold text-slate-900">{rs.title}</h3>
-                  <p className="text-body-xs text-slate-500 leading-relaxed">{rs.desc}</p>
+                  <h3 className="font-display text-body-sm font-bold text-ink">{rs.title}</h3>
+                  <p className="text-body-xs text-ink/70 leading-relaxed">{rs.desc}</p>
                 </div>
               </div>
             ))}
@@ -105,8 +105,8 @@ export default function SafetyCenter() {
 
       {/* Red flags */}
       <section className="mb-8">
-        <h2 className="font-display text-2xl font-bold text-slate-900 mb-4">Watch Out For These Red Flags</h2>
-        <div className="card p-5 bg-rose-50/60 border border-rose-100 rounded-2xl shadow-xs">
+        <h2 className="font-display text-2xl font-bold text-ink mb-4">Watch Out For These Red Flags</h2>
+        <div className="card p-5 bg-plum/12 border border-ink rounded-2xl shadow-xs">
           <ul className="space-y-2.5">
             {[
               'Requests to pay via wire transfer, gift cards, or crypto',
@@ -117,8 +117,8 @@ export default function SafetyCenter() {
               'Requests for personal financial information',
             ].map((flag) => (
               <li key={flag} className="flex items-start gap-2.5">
-                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                <span className="text-body-xs font-medium text-slate-800">{flag}</span>
+                <AlertTriangle className="w-4 h-4 text-ink shrink-0 mt-0.5" />
+                <span className="text-body-xs font-medium text-ink">{flag}</span>
               </li>
             ))}
           </ul>
@@ -127,10 +127,10 @@ export default function SafetyCenter() {
 
       {/* Contact */}
       <section>
-        <div className="card p-8 text-center bg-white border border-slate-200/80 rounded-2xl shadow-xs">
-          <MessageSquare className="w-10 h-10 text-indigo-600 mx-auto mb-3" />
-          <h2 className="font-display text-body-lg font-bold text-slate-900 mb-1">Need to report something urgent?</h2>
-          <p className="text-body-sm text-slate-500 mb-6">
+        <div className="card p-8 text-center bg-bg border border-ink/20 rounded-2xl shadow-xs">
+          <MessageSquare className="w-10 h-10 text-ink mx-auto mb-3" />
+          <h2 className="font-display text-body-lg font-bold text-ink mb-1">Need to report something urgent?</h2>
+          <p className="text-body-sm text-ink/70 mb-6">
             Our safety team is available 24/7 to help with any concerns
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">

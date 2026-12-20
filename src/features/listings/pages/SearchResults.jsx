@@ -123,12 +123,12 @@ export default function SearchResults() {
     <div className="space-y-6 text-left">
       {/* Category */}
       <div>
-        <h3 className="text-label-bold text-slate-900 uppercase tracking-wide mb-2.5">Category</h3>
+        <h3 className="text-label-bold text-ink uppercase tracking-wide mb-2.5">Category</h3>
         <div className="space-y-1">
           <button
             onClick={() => setCategory('')}
             className={`w-full text-left px-3 py-1.5 rounded-lg text-body-sm font-medium transition-colors ${
-              !category ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-50'
+              !category ? 'bg-mint/30 text-ink font-semibold' : 'text-ink/70 hover:bg-ink/10'
             }`}
           >
             All Categories
@@ -138,7 +138,7 @@ export default function SearchResults() {
               key={cat}
               onClick={() => setCategory(cat)}
               className={`w-full text-left px-3 py-1.5 rounded-lg text-body-sm font-medium transition-colors ${
-                category === cat ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-50'
+                category === cat ? 'bg-mint/30 text-ink font-semibold' : 'text-ink/70 hover:bg-ink/10'
               }`}
             >
               {cat}
@@ -149,7 +149,7 @@ export default function SearchResults() {
 
       {/* Price Range */}
       <div>
-        <h3 className="text-label-bold text-slate-900 uppercase tracking-wide mb-2.5">Max Price</h3>
+        <h3 className="text-label-bold text-ink uppercase tracking-wide mb-2.5">Max Price</h3>
         <input
           type="range"
           min={100}
@@ -157,17 +157,17 @@ export default function SearchResults() {
           step={100}
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
-          className="w-full accent-indigo-600 cursor-pointer"
+          className="w-full accent-ink cursor-pointer"
         />
-        <div className="flex justify-between text-body-sm text-slate-500 mt-1">
+        <div className="flex justify-between text-body-sm text-ink/70 mt-1">
           <span>₹100</span>
-          <span className="font-semibold text-slate-900">₹{maxPrice.toLocaleString('en-IN')}</span>
+          <span className="font-semibold text-ink">₹{maxPrice.toLocaleString('en-IN')}</span>
         </div>
       </div>
 
       {/* Distance */}
       <div>
-        <h3 className="text-label-bold text-slate-900 uppercase tracking-wide mb-2.5">Distance</h3>
+        <h3 className="text-label-bold text-ink uppercase tracking-wide mb-2.5">Distance</h3>
         <input
           type="range"
           min={1}
@@ -175,25 +175,25 @@ export default function SearchResults() {
           step={1}
           value={maxDistance}
           onChange={(e) => setMaxDistance(Number(e.target.value))}
-          className="w-full accent-indigo-600 cursor-pointer"
+          className="w-full accent-ink cursor-pointer"
         />
-        <div className="flex justify-between text-body-sm text-slate-500 mt-1">
+        <div className="flex justify-between text-body-sm text-ink/70 mt-1">
           <span>1 km</span>
-          <span className="font-semibold text-slate-900">{maxDistance} km</span>
+          <span className="font-semibold text-ink">{maxDistance} km</span>
         </div>
       </div>
 
       {/* Condition */}
       <div>
-        <h3 className="text-label-bold text-slate-900 uppercase tracking-wide mb-2.5">Condition</h3>
+        <h3 className="text-label-bold text-ink uppercase tracking-wide mb-2.5">Condition</h3>
         <div className="space-y-2">
           {CONDITIONS.map((c) => (
-            <label key={c} className="flex items-center gap-2.5 cursor-pointer text-slate-700 hover:text-slate-900">
+            <label key={c} className="flex items-center gap-2.5 cursor-pointer text-ink hover:text-ink">
               <input
                 type="checkbox"
                 checked={conditions.includes(c)}
                 onChange={() => toggleCondition(c)}
-                className="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
+                className="w-4 h-4 rounded accent-ink cursor-pointer"
               />
               <span className="text-body-sm font-medium">{c}</span>
             </label>
@@ -210,13 +210,13 @@ export default function SearchResults() {
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 sm:py-8">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink">
           {filtered.length} {filtered.length === 1 ? 'result' : 'results'}
         </h1>
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowFiltersMobile(true)}
-            className="md:hidden btn-ghost !py-2 text-body-sm border border-slate-200"
+            className="md:hidden btn-ghost !py-2 text-body-sm border border-ink/20"
           >
             <SlidersHorizontal className="w-4 h-4" /> Filters
           </button>
@@ -224,7 +224,7 @@ export default function SearchResults() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="appearance-none input-base !py-2 pr-9 text-body-sm cursor-pointer border-slate-200 bg-white"
+              className="appearance-none input-base !py-2 pr-9 text-body-sm cursor-pointer border-ink/20 bg-bg"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -232,7 +232,7 @@ export default function SearchResults() {
                 </option>
               ))}
             </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink/50 pointer-events-none" />
           </div>
         </div>
       </div>
@@ -250,7 +250,7 @@ export default function SearchResults() {
               <X className="w-3 h-3" />
             </button>
           ))}
-          <button onClick={clearFilters} className="text-body-sm text-indigo-600 font-semibold hover:underline ml-1">
+          <button onClick={clearFilters} className="text-body-sm text-ink font-semibold hover:underline ml-1">
             Clear all
           </button>
         </div>
@@ -259,7 +259,7 @@ export default function SearchResults() {
       <div className="flex gap-8">
         {/* Desktop sidebar */}
         <aside className="hidden md:block w-64 shrink-0">
-          <div className="card p-5 sticky top-24 border border-slate-200/80 shadow-sm">
+          <div className="card p-5 sticky top-24 border border-ink/20 shadow-sm">
             <FilterPanel />
           </div>
         </aside>
@@ -267,9 +267,9 @@ export default function SearchResults() {
         {/* Results grid */}
         <div className="flex-1">
           {filtered.length === 0 ? (
-            <div className="card p-12 text-center border border-slate-200/80">
-              <p className="text-body-lg text-slate-700 font-semibold mb-1">No results found</p>
-              <p className="text-body-sm text-slate-500 mb-6">Try adjusting your filters or search terms</p>
+            <div className="card p-12 text-center border border-ink/20">
+              <p className="text-body-lg text-ink font-semibold mb-1">No results found</p>
+              <p className="text-body-sm text-ink/70 mb-6">Try adjusting your filters or search terms</p>
               <button onClick={clearFilters} className="btn-secondary">
                 Clear Filters
               </button>
@@ -287,11 +287,11 @@ export default function SearchResults() {
       {/* Mobile filter drawer */}
       {showFiltersMobile && (
         <div className="fixed inset-0 z-50 md:hidden">
-          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowFiltersMobile(false)} />
-          <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl max-h-[85vh] overflow-y-auto p-5 z-10 shadow-2xl">
-            <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-              <h2 className="text-title-md font-bold text-slate-900">Filters</h2>
-              <button onClick={() => setShowFiltersMobile(false)} className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">
+          <div className="absolute inset-0 bg-plum" onClick={() => setShowFiltersMobile(false)} />
+          <div className="absolute bottom-0 left-0 right-0 bg-bg rounded-t-2xl max-h-[85vh] overflow-y-auto p-5 z-10 shadow-hard-sm">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-ink/20">
+              <h2 className="text-title-md font-bold text-ink">Filters</h2>
+              <button onClick={() => setShowFiltersMobile(false)} className="p-1.5 rounded-xl text-ink/50 hover:bg-ink/10">
                 <X className="w-5 h-5" />
               </button>
             </div>

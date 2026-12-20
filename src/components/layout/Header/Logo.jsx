@@ -3,11 +3,11 @@ import { Store } from 'lucide-react';
 
 export default function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-      <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-indigo-700 via-indigo-600 to-indigo-500 flex items-center justify-center shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-300">
-        <Store className="w-5 h-5 text-white" />
+    <Link to="/" className="flex items-center gap-2 shrink-0 group">
+      <div className="w-9 h-9 rounded-[10px] bg-fill text-bg border-[1.5px] border-ink shadow-hard-sm flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5 group-hover:translate-y-0.5">
+        <Store className="w-5 h-5" strokeWidth={1.75} />
       </div>
-      <span className="font-display text-xl font-bold text-gray-900 tracking-tight group-hover:text-indigo-600 transition-colors">
+      <span className="font-display text-xl font-extrabold text-ink tracking-tight">
         Acadkart
       </span>
     </Link>

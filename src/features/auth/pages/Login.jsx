@@ -46,20 +46,20 @@ export default function Login() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-700 via-indigo-600 to-indigo-500 flex items-center justify-center shadow-md shadow-indigo-600/20">
-              <Store className="w-6 h-6 text-white" />
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-hard-sm">
+              <Store className="w-6 h-6 text-cream" />
             </div>
           </Link>
-          <h1 className="font-display text-3xl font-bold text-slate-900 mb-1">Welcome back</h1>
-          <p className="text-body-sm text-slate-500">Sign in to your Acadkart account</p>
+          <h1 className="font-display text-3xl font-bold text-ink mb-1">Welcome back</h1>
+          <p className="text-body-sm text-ink/70">Sign in to your Acadkart account</p>
         </div>
 
-        <div className="card p-6 sm:p-8 border border-slate-200/80 rounded-2xl shadow-sm bg-white">
+        <div className="card p-6 sm:p-8 border border-ink/20 rounded-2xl shadow-sm bg-bg">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-body-sm font-semibold text-slate-900 mb-1.5 block">Email</label>
+              <label className="text-body-sm font-semibold text-ink mb-1.5 block">Email</label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-ink/50 pointer-events-none" />
                 <input
                   type="email"
                   value={email}
@@ -72,13 +72,13 @@ export default function Login() {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-body-sm font-semibold text-slate-900">Password</label>
-                <button type="button" className="text-body-sm text-indigo-600 font-semibold hover:underline">
+                <label className="text-body-sm font-semibold text-ink">Password</label>
+                <button type="button" className="text-body-sm text-ink font-semibold hover:underline">
                   Forgot password?
                 </button>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-ink/50 pointer-events-none" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
@@ -89,7 +89,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink/50 hover:text-ink"
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
@@ -97,8 +97,8 @@ export default function Login() {
             </div>
 
             {error && (
-              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200">
-                <p className="text-body-sm text-red-700 font-semibold">{error}</p>
+              <div className="p-3.5 rounded-xl bg-plum/12 border border-ink">
+                <p className="text-body-sm text-ink font-semibold">{error}</p>
               </div>
             )}
 
@@ -108,10 +108,10 @@ export default function Login() {
             </button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-slate-100 text-center">
-            <p className="text-body-sm text-slate-500">
+          <div className="mt-6 pt-4 border-t border-ink/20 text-center">
+            <p className="text-body-sm text-ink/70">
               New to Acadkart?{' '}
-              <Link to="/signup" className="text-indigo-600 font-semibold hover:underline">
+              <Link to="/signup" className="text-ink font-semibold hover:underline">
                 Create an account
               </Link>
             </p>

@@ -88,7 +88,7 @@ export default function Profile() {
     }
     return (
       <div className="max-w-7xl mx-auto px-6 py-20 text-center">
-        <h1 className="text-3xl font-bold text-gray-900 mb-4">User not found</h1>
+        <h1 className="text-3xl font-bold text-ink mb-4">User not found</h1>
         <Link to="/" className="btn-secondary">Back to Home</Link>
       </div>
     );
@@ -126,19 +126,19 @@ export default function Profile() {
       className="max-w-4xl mx-auto px-6 py-8"
     >
       {/* Profile header */}
-      <div className="card p-6 md:p-8 bg-white border border-slate-200/80 shadow-xs rounded-2xl mb-8 text-left">
+      <div className="card p-6 md:p-8 bg-bg border border-ink/20 shadow-xs rounded-2xl mb-8 text-left">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
           <img
             src={profileUser.avatarUrl || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120'}
             alt={profileUser.name}
-            className="w-20 h-20 rounded-full object-cover border-2 border-white shadow-xs"
+            className="w-20 h-20 rounded-full object-cover border-2 border-cream shadow-xs"
           />
           <div className="flex-1 space-y-2 text-center sm:text-left">
             {editing && isOwnProfile ? (
               <div className="flex flex-col gap-3 items-center sm:items-start">
                 <div className="w-full max-w-sm space-y-2.5">
                   <div>
-                    <label className="text-body-xs font-semibold text-slate-600 mb-1 block">Full Name</label>
+                    <label className="text-body-xs font-semibold text-ink/70 mb-1 block">Full Name</label>
                     <input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -147,7 +147,7 @@ export default function Profile() {
                     />
                   </div>
                   <div>
-                    <label className="text-body-xs font-semibold text-slate-600 mb-1 block">College / University</label>
+                    <label className="text-body-xs font-semibold text-ink/70 mb-1 block">College / University</label>
                     <input
                       value={college}
                       onChange={(e) => setCollege(e.target.value)}
@@ -156,7 +156,7 @@ export default function Profile() {
                     />
                   </div>
                   <div>
-                    <label className="text-body-xs font-semibold text-slate-600 mb-1 block">Phone Number</label>
+                    <label className="text-body-xs font-semibold text-ink/70 mb-1 block">Phone Number</label>
                     <input
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
@@ -165,7 +165,7 @@ export default function Profile() {
                     />
                   </div>
                   <div>
-                    <label className="text-body-xs font-semibold text-slate-600 mb-1 block">Email</label>
+                    <label className="text-body-xs font-semibold text-ink/70 mb-1 block">Email</label>
                     <input
                       value={profileUser.email}
                       disabled
@@ -198,8 +198,8 @@ export default function Profile() {
               </div>
             ) : (
               <div className="flex items-center justify-center sm:justify-start gap-2">
-                <h1 className="font-display text-2xl font-bold text-slate-900 tracking-tight">{profileUser.name}</h1>
-                {profileUser.verified && <BadgeCheck className="w-5 h-5 text-indigo-600" />}
+                <h1 className="font-display text-2xl font-bold text-ink tracking-tight">{profileUser.name}</h1>
+                {profileUser.verified && <BadgeCheck className="w-5 h-5 text-ink" />}
                 {isOwnProfile && (
                   <button
                     onClick={() => {
@@ -208,33 +208,33 @@ export default function Profile() {
                       setPhone(profileUser.phone || '');
                       setEditing(true);
                     }}
-                    className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500 transition-colors"
+                    className="p-1.5 rounded-xl hover:bg-ink/10 text-ink/70 transition-colors"
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
                 )}
               </div>
             )}
-            <p className="text-body-sm text-slate-500">{profileUser.email}</p>
+            <p className="text-body-sm text-ink/70">{profileUser.email}</p>
             {!editing && profileUser.college && (
-              <p className="flex items-center justify-center sm:justify-start gap-1.5 text-body-sm text-slate-600">
-                <School className="w-3.5 h-3.5 text-slate-400" />
+              <p className="flex items-center justify-center sm:justify-start gap-1.5 text-body-sm text-ink/70">
+                <School className="w-3.5 h-3.5 text-ink/50" />
                 {profileUser.college}
               </p>
             )}
             {!editing && profileUser.phone && (
-              <p className="flex items-center justify-center sm:justify-start gap-1.5 text-body-sm text-slate-600">
-                <PhoneIcon className="w-3.5 h-3.5 text-slate-400" />
+              <p className="flex items-center justify-center sm:justify-start gap-1.5 text-body-sm text-ink/70">
+                <PhoneIcon className="w-3.5 h-3.5 text-ink/50" />
                 {profileUser.phone}
               </p>
             )}
-            <div className="flex flex-wrap justify-center sm:justify-start items-center gap-4 text-body-xs text-slate-500 pt-1">
+            <div className="flex flex-wrap justify-center sm:justify-start items-center gap-4 text-body-xs text-ink/70 pt-1">
               <span className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                <MapPin className="w-3.5 h-3.5 text-ink/50" />
                 {profileUser.location?.label || 'Location not set'}
               </span>
               <span className="flex items-center gap-1">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                <Star className="w-3.5 h-3.5 fill-plum text-ink" />
                 {profileUser.rating ?? 5.0} ({profileUser.ratingCount ?? 0} reviews)
               </span>
               <span>Joined {formatDate(profileUser.joinedAt)}</span>
@@ -250,20 +250,20 @@ export default function Profile() {
 
       {/* Tabs */}
       {isOwnProfile && (
-        <div className="bg-slate-100 p-1 rounded-2xl flex gap-1 overflow-x-auto no-scrollbar mb-8 max-w-xl">
+        <div className="bg-ink/5 p-1 rounded-2xl flex gap-1 overflow-x-auto no-scrollbar mb-8 max-w-xl">
           {tabs.map(({ key, label, icon: Icon, count }) => (
             <button
               key={key}
               onClick={() => setTab(key)}
               className={`flex items-center gap-2 px-4 py-2 text-body-sm font-semibold rounded-xl transition-all whitespace-nowrap ${tab === key
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900'
+                  ? 'bg-bg text-ink shadow-xs'
+                  : 'text-ink/70 hover:text-ink'
                 }`}
             >
               <Icon className="w-4 h-4" />
               {label}
               {count > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">{count}</span>
+                <span className="px-2 py-0.5 rounded-full bg-ink/12 text-ink text-[10px] font-bold">{count}</span>
               )}
             </button>
           ))}
@@ -273,7 +273,7 @@ export default function Profile() {
       {/* Tab content */}
       {!isOwnProfile ? (
         <div className="text-left">
-          <h2 className="font-display text-2xl font-bold text-slate-900 mb-6">Listings by {profileUser.name}</h2>
+          <h2 className="font-display text-2xl font-bold text-ink mb-6">Listings by {profileUser.name}</h2>
           {activeListings.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
               {activeListings.map((l) => (
@@ -281,13 +281,13 @@ export default function Profile() {
               ))}
             </div>
           ) : (
-            <p className="text-body-sm text-slate-500">No active listings</p>
+            <p className="text-body-sm text-ink/70">No active listings</p>
           )}
         </div>
       ) : tab === 'listings' ? (
         <div className="text-left space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl font-bold text-slate-900">Active Listings</h2>
+            <h2 className="font-display text-2xl font-bold text-ink">Active Listings</h2>
             <Link to="/sell" className="btn-primary !py-2 !px-4 text-body-sm rounded-xl">
               <Plus className="w-4 h-4" /> Post New Ad
             </Link>
@@ -299,14 +299,14 @@ export default function Profile() {
               ))}
             </div>
           ) : (
-            <div className="card p-12 text-center bg-white border border-slate-200/80 rounded-2xl">
-              <p className="text-body-md text-slate-500 mb-4">No active listings yet</p>
+            <div className="card p-12 text-center bg-bg border border-ink/20 rounded-2xl">
+              <p className="text-body-md text-ink/70 mb-4">No active listings yet</p>
               <Link to="/sell" className="btn-primary rounded-xl">Post your first ad</Link>
             </div>
           )}
           {soldListings.length > 0 && (
-            <div className="pt-12 border-t border-slate-200/60">
-              <h3 className="font-display text-2xl font-bold text-slate-900 mb-6">Sold Items</h3>
+            <div className="pt-12 border-t border-ink/20">
+              <h3 className="font-display text-2xl font-bold text-ink mb-6">Sold Items</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
                 {soldListings.map((l) => (
                   <ProductCard key={l.id} listing={l} />
@@ -319,7 +319,7 @@ export default function Profile() {
         <TransactionList items={purchases} />
       ) : tab === 'sold' ? (
         <div className="text-left space-y-6">
-          <h2 className="font-display text-2xl font-bold text-slate-900">Sold Items</h2>
+          <h2 className="font-display text-2xl font-bold text-ink">Sold Items</h2>
           {soldListings.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
               {soldListings.map((l) => (
@@ -327,13 +327,13 @@ export default function Profile() {
               ))}
             </div>
           ) : (
-            <div className="card p-16 text-center bg-white border border-slate-200/80 rounded-2xl">
-              <p className="text-body-md text-slate-500">No items sold yet</p>
+            <div className="card p-16 text-center bg-bg border border-ink/20 rounded-2xl">
+              <p className="text-body-md text-ink/70">No items sold yet</p>
             </div>
           )}
           {sales.length > 0 && (
-            <div className="pt-8 border-t border-slate-200/60">
-              <h3 className="text-body-lg font-bold text-slate-900 mb-4">Sale History</h3>
+            <div className="pt-8 border-t border-ink/20">
+              <h3 className="text-body-lg font-bold text-ink mb-4">Sale History</h3>
               <TransactionList items={sales} />
             </div>
           )}
@@ -348,30 +348,30 @@ export default function Profile() {
 function TransactionList({ items }) {
   if (items.length === 0) {
     return (
-      <div className="card p-16 text-center bg-white border border-slate-200/80 rounded-2xl">
-        <p className="text-body-md text-slate-500">No transactions yet</p>
+      <div className="card p-16 text-center bg-bg border border-ink/20 rounded-2xl">
+        <p className="text-body-md text-ink/70">No transactions yet</p>
       </div>
     );
   }
   return (
-    <div className="card overflow-hidden bg-white border border-slate-200/80 rounded-2xl shadow-xs text-left">
+    <div className="card overflow-hidden bg-bg border border-ink/20 rounded-2xl shadow-xs text-left">
       {items.map((t, i) => (
         <div
           key={t.id}
-          className={`flex items-center gap-4 p-5 ${i < items.length - 1 ? 'border-b border-slate-100' : ''}`}
+          className={`flex items-center gap-4 p-5 ${i < items.length - 1 ? 'border-b border-ink/20' : ''}`}
         >
           <img src={t.listingImage} alt={t.listingTitle} className="w-14 h-14 rounded-xl object-cover shrink-0" />
           <div className="flex-1 min-w-0">
-            <p className="text-body-md font-bold text-slate-900 truncate">{t.listingTitle}</p>
-            <p className="text-body-xs text-slate-400 mt-0.5">
+            <p className="text-body-md font-bold text-ink truncate">{t.listingTitle}</p>
+            <p className="text-body-xs text-ink/50 mt-0.5">
               {t.role === 'buyer' ? 'Bought from' : 'Sold to'} {t.otherPartyName} • {formatDate(t.date)}
             </p>
           </div>
           <div className="text-right shrink-0">
-            <p className="text-body-lg font-bold text-slate-900">{formatPrice(t.amount)}</p>
+            <p className="text-body-lg font-bold text-ink">{formatPrice(t.amount)}</p>
             <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mt-1 ${t.status === 'completed'
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
-                : 'bg-indigo-50 text-indigo-700 border border-indigo-100'
+                ? 'bg-mint text-plum border border-plum'
+                : 'bg-mint/30 text-ink border border-ink/40'
               }`}>
               {t.status}
             </span>
@@ -384,33 +384,33 @@ function TransactionList({ items }) {
 
 function SettingsPanel({ user }) {
   return (
-    <div className="card p-8 bg-white border border-slate-200/80 rounded-2xl space-y-8 text-left shadow-xs">
+    <div className="card p-8 bg-bg border border-ink/20 rounded-2xl space-y-8 text-left shadow-xs">
       <div>
-        <h3 className="font-display text-xl font-bold text-slate-900 mb-4">Account Settings</h3>
+        <h3 className="font-display text-xl font-bold text-ink mb-4">Account Settings</h3>
         <div className="space-y-3">
           {[
             'Email notifications',
             'Show my profile publicly',
             'Auto-mark messages as seen',
           ].map((label) => (
-            <div key={label} className="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200/60">
-              <span className="text-body-sm font-semibold text-slate-900">{label}</span>
-              <input type="checkbox" defaultChecked className="w-5 h-5 accent-indigo-600 cursor-pointer" />
+            <div key={label} className="flex items-center justify-between p-4 rounded-xl bg-ink/5 border border-ink/20">
+              <span className="text-body-sm font-semibold text-ink">{label}</span>
+              <input type="checkbox" defaultChecked className="w-5 h-5 accent-ink cursor-pointer" />
             </div>
           ))}
         </div>
       </div>
-      <div className="pt-6 border-t border-slate-200/60">
-        <h3 className="font-display text-xl font-bold text-slate-900 mb-4">College Verification</h3>
+      <div className="pt-6 border-t border-ink/20">
+        <h3 className="font-display text-xl font-bold text-ink mb-4">College Verification</h3>
         {user.verified ? (
-          <div className="flex items-center gap-3 p-4 rounded-xl bg-emerald-50/60 border border-emerald-100 text-emerald-800">
-            <BadgeCheck className="w-5 h-5 text-emerald-600" />
+          <div className="flex items-center gap-3 p-4 rounded-xl bg-mint border border-plum text-plum">
+            <BadgeCheck className="w-5 h-5 text-plum" />
             <span className="text-body-sm font-bold">
               Verified College Account{user.college ? ` — ${user.college}` : ''}
             </span>
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-amber-50/60 border border-amber-100 text-amber-800">
+          <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-mint/40 border border-ink/40 text-ink">
             <span className="text-body-sm font-bold">Your college account isn't verified yet</span>
             <Link to="/verify" className="btn-primary !py-2 !px-4 text-body-sm rounded-xl shrink-0">
               Verify now

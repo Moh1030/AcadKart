@@ -14,7 +14,7 @@ export default function SellerInfoCard({ seller, distance }) {
   return (
     <Link
       to={`/profile/${seller.id}`}
-      className="card p-4 flex items-center gap-4 bg-white border border-slate-200/80 hover:border-slate-300 hover:shadow-md transition-all text-left rounded-2xl"
+      className="card p-4 flex items-center gap-4 bg-bg border border-ink/20 hover:border-ink hover:shadow-hard-sm transition-all text-left rounded-2xl"
     >
       <img
         src={seller.avatarUrl || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'}
@@ -23,19 +23,19 @@ export default function SellerInfoCard({ seller, distance }) {
       />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
-          <h3 className="text-body-md font-bold text-slate-900 truncate">{seller.name}</h3>
-          {seller.verified && <BadgeCheck className="w-4.5 h-4.5 text-indigo-600 shrink-0" />}
+          <h3 className="text-body-md font-bold text-ink truncate">{seller.name}</h3>
+          {seller.verified && <BadgeCheck className="w-4.5 h-4.5 text-ink shrink-0" />}
         </div>
-        <div className="flex items-center gap-2 text-body-sm text-slate-500">
+        <div className="flex items-center gap-2 text-body-sm text-ink/70">
           <span className="flex items-center gap-0.5">
-            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+            <Star className="w-3.5 h-3.5 fill-plum text-ink" />
             {seller.rating} ({seller.ratingCount})
           </span>
           <span>•</span>
           <span>{formatDistance(distance)}</span>
         </div>
       </div>
-      <ArrowRight className="w-5 h-5 text-slate-400" />
+      <ArrowRight className="w-5 h-5 text-ink/50" />
     </Link>
   );
 }

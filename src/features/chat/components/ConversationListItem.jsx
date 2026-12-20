@@ -23,31 +23,31 @@ export default function ConversationListItem({
   return (
     <button
       onClick={() => setActiveConversationId(conv.id)}
-      className={`w-full flex items-start gap-3 p-4 border-b border-slate-100 transition-colors ${
-        activeConversationId === conv.id ? 'bg-indigo-50/60 border-l-4 border-l-indigo-600' : 'hover:bg-slate-50/80'
+      className={`w-full flex items-start gap-3 p-4 border-b border-ink/20 transition-colors ${
+        activeConversationId === conv.id ? 'bg-mint/35 border-l-4 border-l-ink' : 'hover:bg-ink/10'
       }`}
     >
       <img
         src={other.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'}
         alt={other.name}
-        className="w-11 h-11 rounded-full object-cover shrink-0 border border-slate-200/80 shadow-xs"
+        className="w-11 h-11 rounded-full object-cover shrink-0 border border-ink/20 shadow-xs"
       />
       <div className="flex-1 min-w-0 text-left">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1 min-w-0">
-            <span className="text-body-sm font-bold text-slate-900 truncate">{other.name}</span>
+            <span className="text-body-sm font-bold text-ink truncate">{other.name}</span>
           </div>
-          <span className="text-[10px] text-slate-400 font-medium shrink-0">
+          <span className="text-[10px] text-ink/50 font-medium shrink-0">
             {formatTimeAgo(conv.lastMessageAt)}
           </span>
         </div>
-        <p className="text-body-xs text-slate-600 truncate mt-0.5 font-medium">
+        <p className="text-body-xs text-ink/70 truncate mt-0.5 font-medium">
           {conv.lastMessage || 'Start a conversation'}
         </p>
-        <p className="text-[10px] text-slate-400 truncate mt-0.5">{conv.listingTitle}</p>
+        <p className="text-[10px] text-ink/50 truncate mt-0.5">{conv.listingTitle}</p>
       </div>
       {conv.unread > 0 && (
-        <span className="min-w-[18px] h-[18px] rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center px-1 shrink-0 shadow-xs">
+        <span className="min-w-[18px] h-[18px] rounded-full bg-fill text-bg text-[10px] font-bold flex items-center justify-center px-1 shrink-0 shadow-xs">
           {conv.unread}
         </span>
       )}

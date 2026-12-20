@@ -39,17 +39,17 @@ export default function PostAd() {
 
       <form onSubmit={handleSubmit} className="space-y-6 text-left">
         {/* Photos */}
-        <div className="card p-5 sm:p-6 border border-slate-200/80 rounded-2xl shadow-sm">
-          <label className="text-body-sm font-semibold text-slate-900 mb-3 block">
-            Photos <span className="text-rose-500">*</span>
+        <div className="card p-5 sm:p-6 border border-ink/20 rounded-2xl shadow-sm">
+          <label className="text-body-sm font-semibold text-ink mb-3 block">
+            Photos <span className="text-ink">*</span>
           </label>
           <ImageUpload images={images} onChange={setImages} max={6} />
         </div>
 
         {/* Title */}
-        <div className="card p-5 sm:p-6 border border-slate-200/80 rounded-2xl shadow-sm">
-          <label htmlFor="ad-title" className="text-body-sm font-semibold text-slate-900 mb-2 block">
-            Ad Title <span className="text-rose-500">*</span>
+        <div className="card p-5 sm:p-6 border border-ink/20 rounded-2xl shadow-sm">
+          <label htmlFor="ad-title" className="text-body-sm font-semibold text-ink mb-2 block">
+            Ad Title <span className="text-ink">*</span>
           </label>
           <input
             id="ad-title"
@@ -60,16 +60,16 @@ export default function PostAd() {
             maxLength={100}
             className="input-base"
           />
-          <span className="text-body-xs text-slate-400 block text-right mt-1.5 font-medium">
+          <span className="text-body-xs text-ink/50 block text-right mt-1.5 font-medium">
             {title.length}/100
           </span>
         </div>
 
         {/* Category & Condition */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="card p-5 sm:p-6 border border-slate-200/80 rounded-2xl shadow-sm">
-            <label htmlFor="ad-category" className="text-body-sm font-semibold text-slate-900 mb-2 block">
-              Category <span className="text-rose-500">*</span>
+          <div className="card p-5 sm:p-6 border border-ink/20 rounded-2xl shadow-sm">
+            <label htmlFor="ad-category" className="text-body-sm font-semibold text-ink mb-2 block">
+              Category <span className="text-ink">*</span>
             </label>
             <div className="relative">
               <select
@@ -85,13 +85,13 @@ export default function PostAd() {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-5 h-5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-5 h-5 text-ink/50 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
 
-          <div className="card p-5 sm:p-6 border border-slate-200/80 rounded-2xl shadow-sm">
-            <label htmlFor="ad-condition" className="text-body-sm font-semibold text-slate-900 mb-2 block">
-              Condition <span className="text-rose-500">*</span>
+          <div className="card p-5 sm:p-6 border border-ink/20 rounded-2xl shadow-sm">
+            <label htmlFor="ad-condition" className="text-body-sm font-semibold text-ink mb-2 block">
+              Condition <span className="text-ink">*</span>
             </label>
             <div className="relative">
               <select
@@ -106,18 +106,18 @@ export default function PostAd() {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-5 h-5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-5 h-5 text-ink/50 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
         </div>
 
         {/* Price */}
-        <div className="card p-5 sm:p-6 border border-slate-200/80 rounded-2xl shadow-sm">
-          <label htmlFor="ad-price" className="text-body-sm font-semibold text-slate-900 mb-2 block">
-            Price (₹) <span className="text-rose-500">*</span>
+        <div className="card p-5 sm:p-6 border border-ink/20 rounded-2xl shadow-sm">
+          <label htmlFor="ad-price" className="text-body-sm font-semibold text-ink mb-2 block">
+            Price (₹) <span className="text-ink">*</span>
           </label>
           <div className="relative">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-body-sm font-bold text-slate-400">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-body-sm font-bold text-ink/50">
               ₹
             </span>
             <input
@@ -134,9 +134,9 @@ export default function PostAd() {
         </div>
 
         {/* Description */}
-        <div className="card p-5 sm:p-6 border border-slate-200/80 rounded-2xl shadow-sm">
-          <label htmlFor="ad-description" className="text-body-sm font-semibold text-slate-900 mb-2 block">
-            Description <span className="text-rose-500">*</span>
+        <div className="card p-5 sm:p-6 border border-ink/20 rounded-2xl shadow-sm">
+          <label htmlFor="ad-description" className="text-body-sm font-semibold text-ink mb-2 block">
+            Description <span className="text-ink">*</span>
           </label>
           <textarea
             id="ad-description"
@@ -147,37 +147,37 @@ export default function PostAd() {
             maxLength={1000}
             className="input-base resize-none"
           />
-          <span className="text-body-xs text-slate-400 block text-right mt-1.5 font-medium">
+          <span className="text-body-xs text-ink/50 block text-right mt-1.5 font-medium">
             {description.length}/1000
           </span>
         </div>
 
         {/* Pickup Location */}
-        <div className="card p-5 sm:p-6 border border-slate-200/80 rounded-2xl shadow-sm space-y-4">
+        <div className="card p-5 sm:p-6 border border-ink/20 rounded-2xl shadow-sm space-y-4">
           <div className="flex items-center justify-between">
-            <label className="text-body-sm font-semibold text-slate-900 flex items-center gap-2">
-              <MapPin className="w-4.5 h-4.5 text-indigo-600" />
-              Pickup Location <span className="text-rose-500">*</span>
+            <label className="text-body-sm font-semibold text-ink flex items-center gap-2">
+              <MapPin className="w-4.5 h-4.5 text-ink" />
+              Pickup Location <span className="text-ink">*</span>
             </label>
             <button
               type="button"
               onClick={handleDetectLocation}
               disabled={detecting}
-              className="text-body-xs text-indigo-600 font-semibold hover:underline flex items-center gap-1.5 disabled:opacity-50"
+              className="text-body-xs text-ink font-semibold hover:underline flex items-center gap-1.5 disabled:opacity-50"
             >
               <LocateFixed className="w-3.5 h-3.5" />
               {detecting ? 'Detecting...' : 'Use my current location'}
             </button>
           </div>
 
-          <p className="text-body-xs text-slate-500">
+          <p className="text-body-xs text-ink/70">
             Specify the campus or neighborhood area so nearby buyers can estimate distance.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label htmlFor="loc-area" className="text-label-bold text-slate-700 mb-1 block">
-                Area / Campus Hostel <span className="text-rose-500">*</span>
+              <label htmlFor="loc-area" className="text-label-bold text-ink mb-1 block">
+                Area / Campus Hostel <span className="text-ink">*</span>
               </label>
               <input
                 id="loc-area"
@@ -189,8 +189,8 @@ export default function PostAd() {
               />
             </div>
             <div>
-              <label htmlFor="loc-city" className="text-label-bold text-slate-700 mb-1 block">
-                City <span className="text-rose-500">*</span>
+              <label htmlFor="loc-city" className="text-label-bold text-ink mb-1 block">
+                City <span className="text-ink">*</span>
               </label>
               <input
                 id="loc-city"
@@ -202,8 +202,8 @@ export default function PostAd() {
               />
             </div>
             <div>
-              <label htmlFor="loc-state" className="text-label-bold text-slate-700 mb-1 block">
-                State <span className="text-rose-500">*</span>
+              <label htmlFor="loc-state" className="text-label-bold text-ink mb-1 block">
+                State <span className="text-ink">*</span>
               </label>
               <input
                 id="loc-state"
@@ -218,7 +218,7 @@ export default function PostAd() {
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-body-sm font-semibold">
+          <div className="p-3.5 rounded-xl bg-plum/12 border border-ink text-ink text-body-sm font-semibold">
             {error}
           </div>
         )}

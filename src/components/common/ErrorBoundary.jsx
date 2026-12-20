@@ -22,19 +22,19 @@ export default class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-6 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 mb-6">
-            <Store className="w-7 h-7 text-white" />
+        <div className="min-h-screen bg-bg flex flex-col items-center justify-center p-6 text-center">
+          <div className="w-14 h-14 rounded-[12px] bg-plum border-[1.5px] border-ink shadow-hard flex items-center justify-center mb-6">
+            <Store className="w-7 h-7 text-cream" strokeWidth={1.75} />
           </div>
-          <h1 className="font-display text-2xl font-bold text-gray-900 mb-2">Something went wrong</h1>
-          <p className="text-body-sm text-gray-500 max-w-md mb-8">
+          <h1 className="font-display text-3xl font-extrabold text-ink mb-2">Something went wrong</h1>
+          <p className="text-body-sm text-ink/70 max-w-md mb-8">
             An unexpected error occurred. Don't worry, your data is safe. Try refreshing the page to continue.
           </p>
           <button
             onClick={this.handleReload}
-            className="inline-flex items-center gap-2 bg-indigo-600 text-white font-semibold rounded-full px-6 py-3 text-body-sm hover:bg-indigo-700 transition-all shadow-md shadow-indigo-500/20 active:scale-95"
+            className="btn-primary rounded-full px-6 py-3"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw className="w-4 h-4" strokeWidth={1.75} />
             Reload Page
           </button>
         </div>

@@ -12,14 +12,14 @@ export default function MessageBubble({ msg, isMe }) {
       <div
         className={`max-w-[70%] px-4 py-3 rounded-2xl shadow-xs ${
           isMe
-            ? 'bg-indigo-600 text-white rounded-br-xs'
-            : 'bg-white text-slate-900 border border-slate-200/80 rounded-bl-xs'
+            ? 'bg-fill text-bg rounded-br-xs'
+            : 'bg-bg text-ink border border-ink/20 rounded-bl-xs'
         }`}
       >
         <p className="text-body-md leading-relaxed break-words">{msg.text}</p>
         <div
           className={`flex items-center gap-1 mt-1 text-[9px] font-bold uppercase tracking-wider ${
-            isMe ? 'text-indigo-200' : 'text-slate-400'
+            isMe ? 'text-cream' : 'text-ink/50'
           }`}
         >
           <span>{formatTime(msg.createdAt)}</span>

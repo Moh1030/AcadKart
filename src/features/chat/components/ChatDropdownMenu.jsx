@@ -23,40 +23,40 @@ export default function ChatDropdownMenu({
 
   return (
     <div
-      className="absolute right-0 top-full mt-1 w-56 bg-white rounded-2xl border border-gray-100 shadow-xl shadow-gray-200/40 py-1.5 z-20 text-left"
+      className="absolute right-0 top-full mt-1 w-56 bg-bg rounded-2xl border border-ink/20 shadow-hard-sm py-1.5 z-20 text-left"
     >
       <Link
         to={`/profile/${otherParty.id}`}
-        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-body-sm font-medium text-gray-700 hover:bg-gray-55"
+        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-body-sm font-medium text-ink hover:bg-mint/30"
       >
-        <UserRound className="w-4 h-4 text-gray-400" />
+        <UserRound className="w-4 h-4 text-ink/50" />
         View Profile
       </Link>
       <Link
         to={`/listing/${activeConv.listingId}`}
-        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-body-sm font-medium text-gray-700 hover:bg-gray-55"
+        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-body-sm font-medium text-ink hover:bg-mint/30"
       >
-        <Package className="w-4 h-4 text-gray-400" />
+        <Package className="w-4 h-4 text-ink/50" />
         View Listing
       </Link>
       <button
         onClick={onMarkUnread}
-        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-body-sm font-medium text-gray-700 hover:bg-gray-55"
+        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-body-sm font-medium text-ink hover:bg-mint/30"
       >
-        <EyeOff className="w-4 h-4 text-gray-400" />
+        <EyeOff className="w-4 h-4 text-ink/50" />
         Mark as Unread
       </button>
       <button
         onClick={onDeleteChat}
-        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-body-sm font-medium text-gray-700 hover:bg-gray-55"
+        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-body-sm font-medium text-ink hover:bg-mint/30"
       >
-        <Trash2 className="w-4 h-4 text-gray-400" />
+        <Trash2 className="w-4 h-4 text-ink/50" />
         Delete Chat
       </button>
-      <div className="my-1 border-t border-gray-100" />
+      <div className="my-1 border-t border-ink/20" />
       <button
         onClick={onReportClick}
-        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-body-sm font-medium text-red-600 hover:bg-red-50"
+        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-body-sm font-medium text-ink hover:bg-plum/15"
       >
         <Flag className="w-4 h-4" />
         Report {otherParty.name}

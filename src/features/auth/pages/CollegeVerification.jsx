@@ -114,19 +114,19 @@ export default function CollegeVerification() {
     return (
       <div className="max-w-md mx-auto px-4 py-12">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center mx-auto mb-4 animate-pulse">
-            <BadgeCheck className="w-8 h-8 text-indigo-600" />
+          <div className="w-16 h-16 rounded-full bg-mint/30 border border-ink/40 flex items-center justify-center mx-auto mb-4 animate-pulse">
+            <BadgeCheck className="w-8 h-8 text-ink" />
           </div>
-          <h1 className="font-display text-3xl font-bold text-slate-900 mb-1">Verify Email Address</h1>
-          <p className="text-body-sm text-slate-500">
+          <h1 className="font-display text-3xl font-bold text-ink mb-1">Verify Email Address</h1>
+          <p className="text-body-sm text-ink/70">
             We sent a verification link to {user.email}. Click it, then press the button below.
           </p>
         </div>
 
-        <div className="card p-6 sm:p-8 border border-slate-200/80 rounded-2xl shadow-sm bg-white space-y-6">
+        <div className="card p-6 sm:p-8 border border-ink/20 rounded-2xl shadow-sm bg-bg space-y-6">
           {emailMsg && (
-            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200">
-              <p className="text-body-sm text-red-700 font-semibold">{emailMsg}</p>
+            <div className="p-3.5 rounded-xl bg-plum/12 border border-ink">
+              <p className="text-body-sm text-ink font-semibold">{emailMsg}</p>
             </div>
           )}
 
@@ -139,16 +139,16 @@ export default function CollegeVerification() {
             {checking ? 'Checking...' : 'I have verified'}
           </button>
 
-          <div className="text-center pt-2 border-t border-slate-100">
+          <div className="text-center pt-2 border-t border-ink/20">
             {resendCooldown > 0 ? (
-              <span className="text-body-sm text-slate-400">
+              <span className="text-body-sm text-ink/50">
                 Resend link in {resendCooldown}s
               </span>
             ) : (
               <button
                 type="button"
                 onClick={handleResendLink}
-                className="text-body-sm text-indigo-600 font-semibold hover:underline"
+                className="text-body-sm text-ink font-semibold hover:underline"
               >
                 Resend link
               </button>
@@ -168,12 +168,12 @@ export default function CollegeVerification() {
       />
 
       {status === 'verified' && (
-        <div className="card p-8 text-center border border-slate-200/80 rounded-2xl shadow-sm bg-white">
-          <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center mx-auto mb-4">
-            <BadgeCheck className="w-8 h-8 text-emerald-600" />
+        <div className="card p-8 text-center border border-ink/20 rounded-2xl shadow-sm bg-bg">
+          <div className="w-16 h-16 rounded-full bg-mint border border-plum flex items-center justify-center mx-auto mb-4">
+            <BadgeCheck className="w-8 h-8 text-plum" />
           </div>
-          <h2 className="font-display text-3xl font-bold text-slate-900 mb-2">You're verified!</h2>
-          <p className="text-body-sm text-slate-600 mb-6">
+          <h2 className="font-display text-3xl font-bold text-ink mb-2">You're verified!</h2>
+          <p className="text-body-sm text-ink/70 mb-6">
             Your college ID has been verified. You can now post ads and chat with other students.
           </p>
           <div className="flex gap-3 justify-center">
@@ -184,24 +184,24 @@ export default function CollegeVerification() {
       )}
 
       {status === 'pending' && (
-        <div className="card p-8 text-center border border-slate-200/80 rounded-2xl shadow-sm bg-white">
-          <div className="w-16 h-16 rounded-full bg-amber-50 border border-amber-100 flex items-center justify-center mx-auto mb-4">
-            <Clock className="w-8 h-8 text-amber-600" />
+        <div className="card p-8 text-center border border-ink/20 rounded-2xl shadow-sm bg-bg">
+          <div className="w-16 h-16 rounded-full bg-mint/40 border border-ink/40 flex items-center justify-center mx-auto mb-4">
+            <Clock className="w-8 h-8 text-ink" />
           </div>
-          <h2 className="font-display text-3xl font-bold text-slate-900 mb-2">Verification in progress</h2>
-          <p className="text-body-sm text-slate-600 mb-2">
+          <h2 className="font-display text-3xl font-bold text-ink mb-2">Verification in progress</h2>
+          <p className="text-body-sm text-ink/70 mb-2">
             Your college ID is being reviewed. This usually takes 1-2 business days.
           </p>
-          <p className="text-body-xs text-slate-400 mb-6">
+          <p className="text-body-xs text-ink/50 mb-6">
             We'll notify you once your account is verified.
           </p>
-          <div className="card p-4 bg-slate-50 border border-slate-200/60 rounded-xl text-left mb-4">
+          <div className="card p-4 bg-ink/5 border border-ink/20 rounded-xl text-left mb-4">
             <div className="flex items-center gap-2 mb-2">
-              <CreditCard className="w-5 h-5 text-slate-600" />
-              <span className="text-body-sm font-bold text-slate-900">Submitted ID: {collegeId}</span>
+              <CreditCard className="w-5 h-5 text-ink/70" />
+              <span className="text-body-sm font-bold text-ink">Submitted ID: {collegeId}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="badge bg-amber-100 text-amber-800">Pending Review</span>
+              <span className="badge bg-mint/40 text-ink">Pending Review</span>
             </div>
           </div>
         </div>
@@ -209,22 +209,22 @@ export default function CollegeVerification() {
 
       {(status === 'idle' || status === 'uploading') && (
         <>
-          <div className="card p-4 mb-5 bg-indigo-50/60 border border-indigo-100 rounded-2xl">
+          <div className="card p-4 mb-5 bg-mint/30 border border-ink/40 rounded-2xl">
             <div className="flex items-start gap-3">
-              <BadgeCheck className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+              <BadgeCheck className="w-5 h-5 text-ink shrink-0 mt-0.5" />
               <div className="text-left">
-                <p className="text-body-sm font-bold text-slate-900">Why verify?</p>
-                <p className="text-body-xs text-slate-600 mt-0.5 leading-relaxed">
+                <p className="text-body-sm font-bold text-ink">Why verify?</p>
+                <p className="text-body-xs text-ink/70 mt-0.5 leading-relaxed">
                   Verification builds trust on Acadkart. Verified sellers get more views, faster sales, and can participate in chat.
                 </p>
               </div>
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="card p-6 sm:p-8 border border-slate-200/80 rounded-2xl shadow-sm bg-white space-y-5 text-left">
+          <form onSubmit={handleSubmit} className="card p-6 sm:p-8 border border-ink/20 rounded-2xl shadow-sm bg-bg space-y-5 text-left">
             <div>
-              <label className="text-body-sm font-semibold text-slate-900 mb-2 block">
-                College ID Number <span className="text-rose-500">*</span>
+              <label className="text-body-sm font-semibold text-ink mb-2 block">
+                College ID Number <span className="text-ink">*</span>
               </label>
               <input
                 value={collegeId}
@@ -235,8 +235,8 @@ export default function CollegeVerification() {
             </div>
 
             <div>
-              <label className="text-body-sm font-semibold text-slate-900 mb-2 block">
-                Upload College ID Photo <span className="text-rose-500">*</span>
+              <label className="text-body-sm font-semibold text-ink mb-2 block">
+                Upload College ID Photo <span className="text-ink">*</span>
               </label>
               <input
                 ref={fileInputRef}
@@ -250,21 +250,21 @@ export default function CollegeVerification() {
                 }}
               />
               <div
-                className="border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center cursor-pointer hover:border-indigo-600 hover:bg-slate-50/60 transition-all"
+                className="border-2 border-dashed border-ink/20 rounded-2xl p-8 text-center cursor-pointer hover:border-ink hover:bg-ink/10 transition-all"
                 onClick={() => fileInputRef.current?.click()}
               >
-                <UploadCloud className="w-10 h-10 text-slate-400 mx-auto mb-2" />
-                <p className="text-body-sm text-slate-900 font-semibold">
+                <UploadCloud className="w-10 h-10 text-ink/50 mx-auto mb-2" />
+                <p className="text-body-sm text-ink font-semibold">
                   {status === 'uploading' ? 'Uploading...' : idFile ? idFile.name : 'Drag & drop or click to upload'}
                 </p>
-                <p className="text-body-xs text-slate-500 mt-1">
+                <p className="text-body-xs text-ink/70 mt-1">
                   JPG, PNG up to 5MB. Make sure your name and photo are clearly visible.
                 </p>
               </div>
             </div>
 
-            <div className="card p-3.5 bg-slate-50 border border-slate-200/60 rounded-xl">
-              <p className="text-body-xs text-slate-500 leading-relaxed">
+            <div className="card p-3.5 bg-ink/5 border border-ink/20 rounded-xl">
+              <p className="text-body-xs text-ink/70 leading-relaxed">
                 Your ID is only used for verification and is never shared with other users. It will be deleted after verification is complete.
               </p>
             </div>
@@ -279,11 +279,11 @@ export default function CollegeVerification() {
           </form>
 
           <div className="flex items-center justify-center gap-4 mt-6">
-            <Link to="/" className="text-body-sm text-slate-500 hover:text-indigo-600 font-medium transition-colors">
+            <Link to="/" className="text-body-sm text-ink/70 hover:text-ink font-medium transition-colors">
               <X className="w-4 h-4 inline mr-1" /> Skip for now
             </Link>
-            <span className="text-slate-300">|</span>
-            <Link to="/help" className="text-body-sm text-slate-500 hover:text-indigo-600 font-medium transition-colors">
+            <span className="text-ink/50">|</span>
+            <Link to="/help" className="text-body-sm text-ink/70 hover:text-ink font-medium transition-colors">
               Need help?
             </Link>
           </div>

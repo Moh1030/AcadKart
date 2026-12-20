@@ -12,12 +12,12 @@ export default function Wishlist() {
     return (
       <div className="max-w-7xl mx-auto px-4 md:px-12 py-6 text-left">
         <PageHeader title="My Wishlist" subtitle="Items you've saved for later" />
-        <div className="card p-12 text-center bg-white border border-slate-200/80 rounded-2xl shadow-xs">
-          <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
-            <Heart className="w-8 h-8 text-slate-400" />
+        <div className="card p-12 text-center bg-bg border border-ink/20 rounded-2xl shadow-xs">
+          <div className="w-16 h-16 rounded-full bg-ink/5 flex items-center justify-center mx-auto mb-4">
+            <Heart className="w-8 h-8 text-ink/50" />
           </div>
-          <h2 className="font-display text-body-lg font-bold text-slate-900 mb-1">Your wishlist is empty</h2>
-          <p className="text-body-sm text-slate-500 mb-6">
+          <h2 className="font-display text-body-lg font-bold text-ink mb-1">Your wishlist is empty</h2>
+          <p className="text-body-sm text-ink/70 mb-6">
             Tap the heart icon on any listing to save it here
           </p>
           <Link to="/search" className="btn-primary rounded-xl inline-flex items-center gap-2">
@@ -40,13 +40,13 @@ export default function Wishlist() {
       {(priceDropItems.length > 0 || soldItems.length > 0) && (
         <div className="flex flex-wrap gap-3 mb-6">
           {priceDropItems.length > 0 && (
-            <div className="badge bg-amber-50 text-amber-700 border border-amber-100 px-3 py-1.5 rounded-full font-semibold">
+            <div className="badge bg-mint/40 text-ink border border-ink/40 px-3 py-1.5 rounded-full font-semibold">
               <TrendingDown className="w-4 h-4" />
               {priceDropItems.length} price drop{priceDropItems.length > 1 ? 's' : ''}
             </div>
           )}
           {soldItems.length > 0 && (
-            <div className="badge bg-slate-100 text-slate-700 border border-slate-200/60 px-3 py-1.5 rounded-full font-semibold">
+            <div className="badge bg-ink/5 text-ink border border-ink/20 px-3 py-1.5 rounded-full font-semibold">
               <CheckCircle className="w-4 h-4" />
               {soldItems.length} sold
             </div>

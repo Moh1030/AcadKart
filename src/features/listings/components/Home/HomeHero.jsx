@@ -1,137 +1,126 @@
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Plus, ArrowRight, Sparkles, ShieldCheck } from 'lucide-react';
-import LazyImage from '@/components/ui/LazyImage';
+import { Plus, ArrowRight, ShieldCheck } from 'lucide-react';
+import { formatPrice } from '@/utils/format';
 
-export default function HomeHero({ user, activeListingsCount }) {
+export default function HomeHero({ activeListingsCount, newestListings = [] }) {
   const navigate = useNavigate();
+  const preview = newestListings[0];
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-indigo-50/50 via-white to-slate-50/30 py-16 sm:py-24 border-b border-slate-200/60">
-      {/* Background Mesh & Glows */}
-      <div className="absolute top-0 right-0 -translate-y-16 translate-x-16 w-[450px] h-[450px] rounded-full bg-indigo-200/25 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-1/4 translate-y-16 w-[350px] h-[350px] rounded-full bg-violet-200/20 blur-[100px] pointer-events-none" />
+    <section className="bg-bg border-b-[1.5px] border-ink py-12 sm:py-16 lg:py-20">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center w-full">
+        {/* Left Column: Editorial Headline & CTAs */}
+        <div className="lg:col-span-7 text-left">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink/70 mb-4 flex items-center gap-2">
+            <span className="inline-block w-2 h-2 rounded-full bg-mint border border-plum" />
+            Campus Notice Board
+          </p>
 
-      <div className="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10 w-full">
-        {/* Left Column: Headline & Action CTAs */}
-        <div className="lg:col-span-7 max-w-2xl text-left">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-indigo-50 text-indigo-700 border border-indigo-100 mb-6 shadow-sm"
-          >
-            {user ? (
-              <>
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Welcome back, {user.name}!
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                Verified Student Marketplace
-              </>
-            )}
-          </motion.div>
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-[62px] text-ink font-extrabold tracking-[-0.035em] leading-[1.02] mb-5 max-w-xl">
+            Buy &amp; sell across your campus, no noise.
+          </h1>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="font-display text-4xl sm:text-5xl lg:text-6xl text-slate-900 mb-6 font-extrabold tracking-tight leading-[1.08]"
-          >
-            Buy & sell with students on{' '}
-            <span className="bg-gradient-to-r from-indigo-700 via-indigo-600 to-indigo-500 bg-clip-text text-transparent">
-              Acadkart
-            </span>
-          </motion.h1>
+          <p className="text-body-lg text-ink/75 mb-8 max-w-lg leading-relaxed">
+            Textbooks, lab gear, cycles, and hostel essentials pinned by verified students near you.
+          </p>
 
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-body-lg text-slate-600 mb-8 max-w-xl leading-relaxed"
-          >
-            Textbooks, electronics, furniture, and more — all from verified students near you. Safe, local, and student-friendly.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-wrap gap-3.5 mb-10"
-          >
+          <div className="flex flex-wrap gap-3.5 mb-8">
             <button
+              type="button"
               onClick={() => navigate('/sell')}
-              className="btn-primary rounded-full px-7 py-3 text-body-sm shadow-md shadow-indigo-600/20"
+              className="btn-primary rounded-full px-7 py-3 text-body-sm"
             >
-              <Plus className="w-4.5 h-4.5" />
+              <Plus className="w-4 h-4" strokeWidth={2.25} />
               Post an Ad
             </button>
             <button
+              type="button"
               onClick={() => {
                 const el = document.getElementById('recent-listings');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
               }}
               className="btn-secondary rounded-full px-7 py-3 text-body-sm"
             >
-              Explore Listings
-              <ArrowRight className="w-4.5 h-4.5 text-slate-400" />
+              Browse Board
+              <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
             </button>
-          </motion.div>
+          </div>
 
-          {/* Quick Stats Banner */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="flex items-center gap-6 pt-6 border-t border-slate-200/80 text-body-sm text-slate-600 font-medium"
-          >
+          <div className="flex items-center gap-5 pt-5 border-t-[1.5px] border-dashed border-ink/30">
             <div>
-              <span className="font-display font-bold text-slate-900 text-lg block">{activeListingsCount}+</span>
-              <span className="text-xs text-slate-500">Active Listings</span>
+              <span className="font-mono font-medium text-ink text-2xl block leading-none">
+                {activeListingsCount}
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-ink/65 mt-1 block">
+                Active listings right now
+              </span>
             </div>
-            <div className="w-px h-8 bg-slate-200" />
-            <div>
-              <span className="font-display font-bold text-slate-900 text-lg block">500+</span>
-              <span className="text-xs text-slate-500">Verified Students</span>
-            </div>
-            <div className="w-px h-8 bg-slate-200" />
-            <div>
-              <span className="font-display font-bold text-slate-900 text-lg block">12</span>
-              <span className="text-xs text-slate-500">Categories</span>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Right Column: Hero Graphic Frame */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="lg:col-span-5 hidden lg:block relative"
-        >
-          <div className="absolute inset-0 bg-gradient-to-tr from-indigo-300/20 to-purple-300/20 rounded-[2.5rem] blur-2xl transform rotate-3 scale-95 pointer-events-none" />
-
-          <div className="relative p-2.5 bg-white/90 backdrop-blur-xl border border-slate-200/80 rounded-[2.5rem] shadow-xl shadow-slate-900/5 overflow-hidden group">
-            <div className="aspect-[4/3] rounded-[2rem] overflow-hidden relative bg-slate-100">
-              <LazyImage
-                src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80"
-                alt="Students collaborating"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent" />
-            </div>
-
-            <div className="absolute bottom-5 left-5 right-5 p-4 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-100 shadow-md text-left">
-              <div className="flex items-center gap-2 mb-1">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                <p className="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">Campus Verified</p>
-              </div>
-              <p className="text-body-sm font-bold text-slate-900">Safe peer-to-peer trades at campus hotspots</p>
+            <div className="w-px h-9 bg-ink/25" />
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-mint text-plum border-[1.5px] border-plum font-mono text-[11px] font-medium uppercase tracking-wider">
+              <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+              College ID verified
             </div>
           </div>
-        </motion.div>
+        </div>
+
+        {/* Right Column: Static preview card (upgraded to Stack + CircularText in Phase 3) */}
+        <div className="lg:col-span-5 hidden lg:block relative">
+          {preview ? (
+            <div
+              onClick={() => navigate(`/listing/${preview.id}`)}
+              className="relative max-w-sm ml-auto cursor-pointer group"
+              style={{ transform: 'rotate(1.5deg)' }}
+            >
+              <span
+                aria-hidden="true"
+                className="absolute -top-2 left-1/2 -translate-x-1/2 z-20 w-4 h-4 rounded-full bg-plum border-[1.5px] border-cream shadow-hard-sm"
+              />
+              <div className="card ticket-notch">
+                <div className="aspect-[4/3] bg-ink/5 overflow-hidden">
+                  {preview.images?.[0] ? (
+                    <img
+                      src={preview.images[0]}
+                      alt={preview.title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-mint/25 font-mono text-xs uppercase text-ink/60">
+                      Fresh Post
+                    </div>
+                  )}
+                </div>
+                <div className="perforation" />
+                <div className="p-4 text-left">
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="price-tag">{formatPrice(preview.price)}</span>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-ink/60">
+                      Latest pin
+                    </span>
+                  </div>
+                  <p className="font-display font-bold text-lg text-ink line-clamp-1">
+                    {preview.title}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="card max-w-sm ml-auto p-8 text-left ticket-notch">
+              <p className="font-mono text-xs uppercase tracking-widest text-ink/60 mb-2">
+                Board empty
+              </p>
+              <p className="font-display text-2xl font-bold text-ink leading-tight mb-4">
+                Pin the first listing for your campus.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate('/sell')}
+                className="btn-primary rounded-full text-body-sm"
+              >
+                Post Now
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

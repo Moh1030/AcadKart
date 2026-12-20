@@ -13,10 +13,10 @@ export default function MessageThread({
   userId,
 }) {
   return (
-    <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50/40 no-scrollbar">
+    <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-ink/5 no-scrollbar">
       {activeMessages.length === 0 ? (
         <div className="flex items-center justify-center h-full">
-          <p className="text-body-sm text-slate-400">Send a message to start the conversation</p>
+          <p className="text-body-sm text-ink/50">Send a message to start the conversation</p>
         </div>
       ) : (
         activeMessages.map((msg) => (

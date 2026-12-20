@@ -1,4 +1,5 @@
 import { createContext, useState, useCallback } from 'react';
+import { CheckCircle2, AlertTriangle, Info, X } from 'lucide-react';
 
 export const ToastContext = createContext(null);
 
@@ -17,27 +18,41 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={{ showToast }}>
       {children}
       {/* Toast container at top-right */}
-      <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0">
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            className={`pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-card shadow-elev-3 border text-body-sm font-medium transition-all duration-300 animate-slide-in-right ${
-              t.type === 'success'
-                ? 'bg-tertiary-container text-on-tertiary-container border-tertiary-container/30'
-                : t.type === 'error'
-                ? 'bg-error-container text-on-error-container border-error-container/30'
-                : 'bg-primary-container text-on-primary-container border-primary-container/30'
-            }`}
-          >
-            <span>{t.message}</span>
-            <button
-              onClick={() => setToasts((prev) => prev.filter((toast) => toast.id !== t.id))}
-              className="opacity-70 hover:opacity-100 shrink-0 font-bold ml-2 text-body-md"
+      <div
+        aria-live="polite"
+        className="fixed top-20 right-4 z-[70] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"
+      >
+        {toasts.map((t) => {
+          const isSuccess = t.type === 'success';
+          const isError = t.type === 'error';
+          const Icon = isSuccess ? CheckCircle2 : isError ? AlertTriangle : Info;
+          return (
+            <div
+              key={t.id}
+              role={isError ? 'alert' : 'status'}
+              className={`pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-[10px] border-[1.5px] shadow-hard-sm text-body-sm font-medium ${
+                isSuccess
+                  ? 'bg-mint text-plum border-plum'
+                  : isError
+                  ? 'bg-plum text-cream border-ink'
+                  : 'bg-bg text-ink border-ink'
+              }`}
             >
-              ×
-            </button>
-          </div>
-        ))}
+              <span className="flex items-center gap-2">
+                <Icon className="w-4 h-4 shrink-0" strokeWidth={2} />
+                <span>{t.message}</span>
+              </span>
+              <button
+                type="button"
+                aria-label="Dismiss notification"
+                onClick={() => setToasts((prev) => prev.filter((toast) => toast.id !== t.id))}
+                className="opacity-80 hover:opacity-100 shrink-0 p-0.5 rounded"
+              >
+                <X className="w-4 h-4" strokeWidth={2} />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );
