@@ -110,6 +110,7 @@ export default function Profile() {
   const soldListings = userListings.filter((l) => l.status === 'sold');
   const activeListings = userListings.filter((l) => l.status === 'active');
   const purchases = transactions.filter((t) => t.role === 'buyer');
+  const sales = transactions.filter((t) => t.role === 'seller');
 
   const tabs = [
     { key: 'listings', label: 'My Listings', icon: Package, count: activeListings.length },
@@ -202,6 +203,8 @@ export default function Profile() {
                 {profileUser.verified && <BadgeCheck className="w-5 h-5 text-ink" />}
                 {isOwnProfile && (
                   <button
+                    type="button"
+                    aria-label="Edit profile"
                     onClick={() => {
                       setName(profileUser.name);
                       setCollege(profileUser.college);

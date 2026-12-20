@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
 import { Store } from 'lucide-react';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 // Lazy load pages
 const Home = lazy(() => import('@/features/listings/pages/Home'));
@@ -37,6 +38,9 @@ function BrandedLoader() {
 }
 
 export default function AppRoutes() {
+  const { pathname } = useLocation();
+  useDocumentTitle(pathname);
+
   return (
     <Suspense fallback={<BrandedLoader />}>
       <Routes>

@@ -14,6 +14,8 @@ const iconMap = {
   sold: { icon: CheckCircle, color: 'text-plum', bg: 'bg-mint' },
   view: { icon: Eye, color: 'text-ink/70', bg: 'bg-ink/5' },
   verification: { icon: BadgeCheck, color: 'text-ink', bg: 'bg-mint/30' },
+  rsvp: { icon: CheckCircle, color: 'text-plum', bg: 'bg-mint' },
+  connect: { icon: MessageCircle, color: 'text-ink', bg: 'bg-mint/35' },
 };
 
 export default function Notifications() {
@@ -47,7 +49,7 @@ export default function Notifications() {
   if (!user) return null;
 
   const renderItem = (n) => {
-    const { icon: Icon, color, bg } = iconMap[n.type];
+    const { icon: Icon, color, bg } = iconMap[n.type] || iconMap.message;
     return (
       <div
         key={n.id}

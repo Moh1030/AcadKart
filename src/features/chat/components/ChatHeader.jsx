@@ -31,10 +31,12 @@ export default function ChatHeader({
   return (
     <div className="flex items-center gap-3 p-4 border-b border-ink/20 bg-bg shadow-xs w-full">
       <button
+        type="button"
+        aria-label="Back to conversations"
         onClick={onBack}
-        className="md:hidden p-2 rounded-xl hover:bg-ink/10 text-ink"
+        className="md:hidden p-2 rounded-lg hover:bg-ink/10 text-ink"
       >
-        <ArrowLeft className="w-5 h-5" />
+        <ArrowLeft className="w-5 h-5" strokeWidth={1.75} />
       </button>
       {otherParty && (
         <Link
@@ -53,16 +55,18 @@ export default function ChatHeader({
               </h2>
               {isVerified && <BadgeCheck className="w-4 h-4 text-ink shrink-0" />}
             </div>
-            <p className="text-[10px] text-plum font-bold tracking-wide uppercase">Active now</p>
+            <p className="font-mono text-[10px] text-ink/70 font-medium tracking-wide uppercase">Active now</p>
           </div>
         </Link>
       )}
       <div className="relative" ref={menuRef}>
         <button
+          type="button"
+          aria-label="Conversation options"
           onClick={onMenuToggle}
-          className="p-2 rounded-xl hover:bg-ink/10 text-ink/70"
+          className="p-2 rounded-lg hover:bg-ink/10 text-ink/70"
         >
-          <MoreVertical className="w-5 h-5" />
+          <MoreVertical className="w-5 h-5" strokeWidth={1.75} />
         </button>
         <ChatDropdownMenu
           isOpen={menuOpen}

@@ -48,11 +48,13 @@ export default function SearchResults() {
     const params = {};
     if (debouncedSearch) params.q = debouncedSearch;
     if (category) params.category = category;
+    if (category === 'Textbooks' && branch) params.branch = branch;
+    if (category === 'Textbooks' && semester) params.semester = semester;
     if (maxPrice < 100000) params.maxPrice = String(maxPrice);
     if (maxDistance < 10) params.maxDistance = String(maxDistance);
     if (sort !== 'relevance') params.sort = sort;
     setSearchParams(params, { replace: true });
-  }, [debouncedSearch, category, maxPrice, maxDistance, sort]);
+  }, [debouncedSearch, category, branch, semester, maxPrice, maxDistance, sort]);
 
   const toggleCondition = (c) => {
     setConditions((prev) =>
@@ -136,7 +138,9 @@ export default function SearchResults() {
 
   const activeFilters = [];
   if (debouncedSearch) activeFilters.push({ label: `"${debouncedSearch}"`, onClear: () => setSearch('') });
-  if (category) activeFilters.push({ label: category, onClear: () => setCategory('') });
+  if (category) activeFilters.push({ label: category, onClear: () => { setCategory(''); setBranch(''); setSemester(''); } });
+  if (category === 'Textbooks' && branch) activeFilters.push({ label: branch, onClear: () => setBranch('') });
+  if (category === 'Textbooks' && semester) activeFilters.push({ label: semester, onClear: () => setSemester('') });
   if (maxPrice < 100000) activeFilters.push({ label: `Under ₹${maxPrice}`, onClear: () => setMaxPrice(100000) });
   if (maxDistance < 10) activeFilters.push({ label: `Within ${maxDistance} km`, onClear: () => setMaxDistance(10) });
   conditions.forEach((c) => activeFilters.push({ label: c, onClear: () => toggleCondition(c) }));
@@ -386,7 +390,7 @@ export default function SearchResults() {
           <div className="absolute bottom-0 left-0 right-0 bg-bg rounded-t-2xl max-h-[85vh] overflow-y-auto p-5 z-10 shadow-hard-sm">
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-ink/20">
               <h2 className="text-title-md font-bold text-ink">Filters</h2>
-              <button onClick={() => setShowFiltersMobile(false)} className="p-1.5 rounded-xl text-ink/50 hover:bg-ink/10">
+              <button type="button" aria-label="Close filters" onClick={() => setShowFiltersMobile(false)} className="p-1.5 rounded-xl text-ink/70 hover:bg-ink/10">
                 <X className="w-5 h-5" />
               </button>
             </div>
