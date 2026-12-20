@@ -15,7 +15,7 @@ import PriceDropBadge from '@/features/listings/components/PriceDropBadge';
 export default function ImageGallery({ images, activeImage, setActiveImage, isSold, listing }) {
   return (
     <div className="space-y-4">
-      <div className="card overflow-hidden relative border border-slate-200/80 bg-slate-100/50 rounded-2xl shadow-sm">
+      <div className="card overflow-hidden relative border border-plum/20 bg-plum/5 rounded-2xl shadow-sm">
         <div className="aspect-square">
           <LazyImage
             src={images[activeImage]}
@@ -23,7 +23,7 @@ export default function ImageGallery({ images, activeImage, setActiveImage, isSo
             className={`w-full h-full object-cover transition-opacity duration-500 ${isSold ? 'grayscale opacity-70' : ''}`}
           />
         </div>
-        <ListingStatusBadge status={listing.status} size="md" />
+        <ListingStatusBadge status={listing.status} listingType={listing.listingType} size="md" />
         <PriceDropBadge listing={listing} isSold={isSold} className="absolute top-4 left-4 px-3 py-1.5" />
       </div>
       {images.length > 1 && (
@@ -32,7 +32,7 @@ export default function ImageGallery({ images, activeImage, setActiveImage, isSo
             <button
               key={i}
               onClick={() => setActiveImage(i)}
-              className={`w-20 h-20 rounded-xl overflow-hidden shrink-0 border transition-all ${activeImage === i ? 'border-indigo-600 ring-2 ring-indigo-600/20 opacity-100' : 'border-slate-200 opacity-60 hover:opacity-100'
+              className={`w-20 h-20 rounded-xl overflow-hidden shrink-0 border transition-all ${activeImage === i ? 'border-plum/40 ring-2 ring-plum/30 opacity-100' : 'border-plum/20 opacity-60 hover:opacity-100'
                 }`}
             >
               <img src={img} alt={`View ${i + 1}`} className="w-full h-full object-cover" />

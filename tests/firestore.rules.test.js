@@ -512,6 +512,41 @@ async function runTests() {
     await assertFails(setDoc(doc(db, 'colleges', 'col1'), { name: 'Test' }));
   });
 
+  // ── Test 13: Rent listing field validation ───────────────────────
+  console.log('\n13. Rent listing validation');
+
+  await test('verified owner can create rent listing with valid fields', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'users', 'rentSeller'), { verified: true });
+    });
+    const db = authedDb('rentSeller', { emailVerified: true });
+    await assertSucceeds(setDoc(doc(db, 'listings', 'rent1'), {
+      sellerId: 'rentSeller', views: 0, price: 150,
+      listingType: 'rent', rentPeriod: 'week', deposit: 500,
+    }));
+  });
+
+  await test('invalid listingType rejected', async () => {
+    const db = authedDb('rentSeller', { emailVerified: true });
+    await assertFails(setDoc(doc(db, 'listings', 'rentBad1'), {
+      sellerId: 'rentSeller', views: 0, price: 150, listingType: 'lease',
+    }));
+  });
+
+  await test('invalid rentPeriod rejected', async () => {
+    const db = authedDb('rentSeller', { emailVerified: true });
+    await assertFails(setDoc(doc(db, 'listings', 'rentBad2'), {
+      sellerId: 'rentSeller', views: 0, price: 150, listingType: 'rent', rentPeriod: 'decade',
+    }));
+  });
+
+  await test('negative deposit rejected', async () => {
+    const db = authedDb('rentSeller', { emailVerified: true });
+    await assertFails(setDoc(doc(db, 'listings', 'rentBad3'), {
+      sellerId: 'rentSeller', views: 0, price: 150, listingType: 'rent', rentPeriod: 'month', deposit: -10,
+    }));
+  });
+
   // ── Summary ──────────────────────────────────────────────────────
   console.log(`\n${'─'.repeat(50)}`);
   console.log(`Results: ${passed} passed, ${failed} failed`);

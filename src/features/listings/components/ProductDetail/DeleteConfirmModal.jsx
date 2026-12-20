@@ -1,5 +1,6 @@
 import Modal from '@/components/ui/Modal';
 import { Trash2 } from 'lucide-react';
+import { BRAND } from '@/config/brand';
 
 /**
  * Modal dialog for confirming delete actions.
@@ -19,8 +20,8 @@ export default function DeleteConfirmModal({
 }) {
   return (
     <Modal open={isOpen} onClose={onClose} title="Delete this listing?">
-      <p className="text-body-md text-gray-65 text-left">
-        This will permanently remove "{title}" from Acadkart. This action cannot be undone.
+      <p className="text-body-md text-plum/75 text-left">
+        This will permanently remove "{title}" from {BRAND.name}. This action cannot be undone.
       </p>
       <div className="flex gap-3 mt-6">
         <button
@@ -33,7 +34,7 @@ export default function DeleteConfirmModal({
         <button
           onClick={onConfirm}
           disabled={deleting}
-          className="flex-1 rounded-btn bg-red-600 text-white font-semibold px-4 py-2.5 hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+          className="flex-1 rounded-btn bg-plum text-cream font-semibold px-4 py-2.5 hover:bg-plum/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
         >
           <Trash2 className="w-4 h-4" />
           {deleting ? 'Deleting...' : 'Delete Listing'}

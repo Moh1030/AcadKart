@@ -6,6 +6,7 @@ import { useChat } from '@/features/chat/hooks/useChat';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useToast } from '@/hooks/useToast';
+import { recordRecentlyViewed } from '@/utils/recentlyViewed';
 
 
 /**
@@ -14,7 +15,7 @@ import { useToast } from '@/hooks/useToast';
 export default function useProductDetail({ id, listing, navigate }) {
   const { incrementViews, markSold, markActive, deleteListing } = useListings();
   const { isInWishlist, toggleWishlist } = useWishlist();
-  const { startConversation, setActiveConversationId } = useChat();
+  const { startConversation, sendOfferMessage, setActiveConversationId } = useChat();
   const { user } = useAuth();
   const { location } = useGeolocation();
   const { showToast } = useToast();
@@ -24,9 +25,14 @@ export default function useProductDetail({ id, listing, navigate }) {
   const [markingSold, setMarkingSold] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showOfferModal, setShowOfferModal] = useState(false);
+  const [sendingOffer, setSendingOffer] = useState(false);
   const viewedRef = useRef({});
 
   useEffect(() => {
+    if (listing?.id) {
+      recordRecentlyViewed(user?.id, listing.id);
+    }
     if (listing?.id && user && user.id !== listing.sellerId && !viewedRef.current[listing.id]) {
       viewedRef.current[listing.id] = true;
       incrementViews(listing.id).catch(() => {});
@@ -54,6 +60,35 @@ export default function useProductDetail({ id, listing, navigate }) {
       navigate('/chat');
     } finally {
       setStarting(false);
+    }
+  };
+
+  const handleMakeOffer = async (amount) => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    setSendingOffer(true);
+    try {
+      const convId = await startConversation(
+        listing.id,
+        listing.title,
+        listing.images?.[0] || '',
+        listing.price,
+        listing.sellerId,
+        listing.sellerName,
+        listing.sellerAvatar,
+        listing.sellerVerified
+      );
+      await sendOfferMessage(convId, amount);
+      setShowOfferModal(false);
+      setActiveConversationId(convId);
+      showToast('Offer sent in chat!', 'success');
+      navigate('/chat');
+    } catch {
+      showToast("Couldn't send offer — please try again.", 'error');
+    } finally {
+      setSendingOffer(false);
     }
   };
 
@@ -115,7 +150,11 @@ export default function useProductDetail({ id, listing, navigate }) {
     deleting,
     showDeleteModal,
     setShowDeleteModal,
+    showOfferModal,
+    setShowOfferModal,
+    sendingOffer,
     handleChat,
+    handleMakeOffer,
     handleMarkSold,
     handleMarkActive,
     handleDelete,

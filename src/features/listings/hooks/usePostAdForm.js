@@ -47,10 +47,17 @@ export function usePostAdForm() {
   const [images, setImages] = useState([]);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
+  const [listingType, setListingType] = useState('sale');
+  const [rentPeriod, setRentPeriod] = useState('week');
+  const [deposit, setDeposit] = useState('');
   const [price, setPrice] = useState('');
   const [condition, setCondition] = useState('Good');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState(EMPTY_LOCATION);
+  const [meetupSpot, setMeetupSpot] = useState('');
+  const [customMeetupSpot, setCustomMeetupSpot] = useState('');
+  const [branch, setBranch] = useState('');
+  const [semester, setSemester] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [detecting, setDetecting] = useState(false);
@@ -62,6 +69,9 @@ export function usePostAdForm() {
       setImages(existingListing.images || []);
       setTitle(existingListing.title);
       setCategory(existingListing.category);
+      setListingType(existingListing.listingType === 'rent' ? 'rent' : 'sale');
+      if (existingListing.rentPeriod) setRentPeriod(existingListing.rentPeriod);
+      if (typeof existingListing.deposit === 'number') setDeposit(String(existingListing.deposit));
       setPrice(String(existingListing.price));
       setCondition(existingListing.condition);
       setDescription(existingListing.description);
@@ -74,6 +84,17 @@ export function usePostAdForm() {
           lng: existingListing.location.lng ?? null,
         });
       }
+      if (existingListing.meetupSpot) {
+        const presets = ['Library entrance', 'Main gate', 'Canteen', 'Admin block'];
+        if (presets.includes(existingListing.meetupSpot)) {
+          setMeetupSpot(existingListing.meetupSpot);
+        } else {
+          setMeetupSpot('Other');
+          setCustomMeetupSpot(existingListing.meetupSpot);
+        }
+      }
+      if (existingListing.branch) setBranch(existingListing.branch);
+      if (existingListing.semester) setSemester(existingListing.semester);
       setPrefilled(true);
     }
   }, [isEditMode, existingListing, prefilled]);
@@ -139,6 +160,27 @@ export function usePostAdForm() {
         lng: location.lng,
       };
 
+      const finalMeetupSpot =
+        meetupSpot === 'Other'
+          ? customMeetupSpot.trim().slice(0, 40)
+          : meetupSpot;
+
+      const rentFields =
+        listingType === 'rent'
+          ? {
+              listingType: 'rent',
+              rentPeriod,
+              ...(deposit !== '' && Number(deposit) >= 0 ? { deposit: Number(deposit) } : {}),
+            }
+          : { listingType: 'sale' };
+
+      const extraFields = {
+        ...rentFields,
+        ...(finalMeetupSpot ? { meetupSpot: finalMeetupSpot } : {}),
+        ...(category === 'Textbooks' && branch ? { branch } : {}),
+        ...(category === 'Textbooks' && semester ? { semester } : {}),
+      };
+
       if (isEditMode && id) {
         await updateListing(id, {
           title: title.trim(),
@@ -148,6 +190,7 @@ export function usePostAdForm() {
           condition,
           images,
           location: locationPayload,
+          ...extraFields,
         });
         showToast('Ad updated successfully!', 'success');
         navigate(`/listing/${id}`);
@@ -158,6 +201,7 @@ export function usePostAdForm() {
           sellerAvatar: user.avatarUrl,
           sellerVerified: user.verified,
           sellerRating: user.rating,
+          sellerCollege: user.college || '',
           title: title.trim(),
           description: description.trim(),
           price: Number(price),
@@ -166,6 +210,7 @@ export function usePostAdForm() {
           images,
           status: 'active',
           location: locationPayload,
+          ...extraFields,
         });
         showToast('Ad posted successfully!', 'success');
         navigate(`/listing/${newId}`);
@@ -187,6 +232,12 @@ export function usePostAdForm() {
     setTitle,
     category,
     setCategory,
+    listingType,
+    setListingType,
+    rentPeriod,
+    setRentPeriod,
+    deposit,
+    setDeposit,
     price,
     setPrice,
     condition,
@@ -195,10 +246,19 @@ export function usePostAdForm() {
     setDescription,
     location,
     setLocation,
+    meetupSpot,
+    setMeetupSpot,
+    customMeetupSpot,
+    setCustomMeetupSpot,
+    branch,
+    setBranch,
+    semester,
+    setSemester,
     submitting,
     error,
     detecting,
     handleDetectLocation,
     handleSubmit,
+    navigate,
   };
 }

@@ -5,6 +5,8 @@ import {
   subscribeToSellerConversations,
   subscribeToMessages,
   sendMessage as sendChatMessage,
+  sendOfferMessageDoc,
+  respondToOfferDoc,
   markConversationRead as markChatRead,
   markConversationUnread as markChatUnread,
   hideConversation as hideChat,
@@ -56,6 +58,19 @@ export function ChatProvider({ children }) {
     await sendChatMessage(conversationId, user.id, user.name, text, recipientId, conv.listingId, currentUnread, isBuyer);
   }, [user, conversations]);
 
+  const sendOfferMessage = useCallback(async (conversationId, amount) => {
+    if (!user) return;
+    const conv = conversations.find((c) => c.id === conversationId);
+    if (!conv) return;
+    const isBuyer = conv.buyerId === user.id;
+    const recipientId = isBuyer ? conv.sellerId : conv.buyerId;
+    await sendOfferMessageDoc(conversationId, user.id, amount, recipientId, isBuyer);
+  }, [user, conversations]);
+
+  const respondToOffer = useCallback(async (conversationId, messageId, offerStatus) => {
+    await respondToOfferDoc(conversationId, messageId, offerStatus);
+  }, []);
+
   const markConversationRead = useCallback(async (conversationId) => {
     if (!user) return;
     const conv = conversations.find((c) => c.id === conversationId);
@@ -96,7 +111,7 @@ export function ChatProvider({ children }) {
   const totalUnread = conversations.reduce((sum, c) => sum + (c.unread || 0), 0);
 
   return (
-    <ChatContext.Provider value={{ conversations, messages, activeConversationId, setActiveConversationId, sendMessage, markConversationRead, markConversationUnread, hideConversation, reportUser, startConversation, totalUnread }}>
+    <ChatContext.Provider value={{ conversations, messages, activeConversationId, setActiveConversationId, sendMessage, sendOfferMessage, respondToOffer, markConversationRead, markConversationUnread, hideConversation, reportUser, startConversation, totalUnread }}>
       {children}
     </ChatContext.Provider>
   );

@@ -1,102 +1,108 @@
 import { Link } from 'react-router-dom';
 import { Heart, MapPin, BadgeCheck } from 'lucide-react';
 import { useWishlist } from '@/features/listings/hooks/useWishlist';
-import { formatPrice, formatTimeAgo } from '@/utils/format';
+import { formatListingPrice, formatPrice, formatTimeAgo } from '@/utils/format';
 import { haversineKm, formatDistance } from '@/utils/geo';
 import { useGeolocation } from '@/hooks/useGeolocation';
-import LazyImage from '@/components/ui/LazyImage';
-import { motion } from 'framer-motion';
+import ListingImage from '@/components/ui/ListingImage';
+import ClickSpark from '@/components/reactbits/ClickSpark/ClickSpark';
 
-
+/**
+ * Minimal flat listing card: mint/25 surface, 1px plum/25 border, 2px hover lift.
+ * Supports both 'sale' and 'rent' listing types with SOLD / Rented out stamps.
+ */
 export default function ProductCard({ listing }) {
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { location } = useGeolocation();
   const wished = isInWishlist(listing.id);
   const distance = haversineKm(location, listing.location);
   const isSold = listing.status === 'sold';
+  const isRent = listing.listingType === 'rent';
 
-  const imageUrl = Array.isArray(listing.images) && listing.images.length > 0
-    ? listing.images[0]
-    : typeof listing.images === 'string' && listing.images.startsWith('http')
-    ? listing.images
-    : 'https://images.unsplash.com/photo-1584824486509-112e4181ff6b?auto=compress&cs=tinysrgb&w=600';
+  const imageUrl =
+    Array.isArray(listing.images) && listing.images.length > 0
+      ? listing.images[0]
+      : typeof listing.images === 'string'
+      ? listing.images
+      : '';
 
   return (
-    <motion.div
-      whileHover={{ y: -4, scale: 1.01 }}
-      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-      className="h-full"
+    <Link
+      to={`/listing/${listing.id}`}
+      className="card card-hover flex flex-col h-full text-left group"
     >
-      <Link to={`/listing/${listing.id}`} className="card card-hover block group h-full border border-slate-200/80 hover:border-slate-300">
-        <div className="relative aspect-square overflow-hidden bg-slate-100/70 border-b border-slate-100">
-          <LazyImage
-            src={imageUrl}
-            alt={listing.title}
-            className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${
-              isSold ? 'grayscale opacity-60' : ''
-            }`}
-          />
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              toggleWishlist(listing.id);
-            }}
-            className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center shadow-sm border border-slate-200/60 transition-all hover:scale-110 active:scale-95 z-20"
-          >
-            <Heart
-              className={`w-4 h-4 transition-all ${
-                wished ? 'fill-indigo-600 text-indigo-600' : 'text-slate-400 group-hover:text-slate-600'
+      <div className="relative aspect-[4/3] overflow-hidden bg-mint">
+        <ListingImage
+          src={imageUrl}
+          alt={listing.title}
+          category={listing.category}
+          title={listing.title}
+          imgClassName={`transition-transform duration-300 group-hover:scale-[1.03] ${
+            isSold ? 'opacity-45' : ''
+          }`}
+        />
+
+        {/* Wishlist toggle with ClickSpark */}
+        <div className="absolute top-2.5 right-2.5 z-20">
+          <ClickSpark sparkColor="rgb(var(--plum))">
+            <button
+              type="button"
+              aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
+              onClick={(e) => {
+                e.preventDefault();
+                toggleWishlist(listing.id);
+              }}
+              className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors ${
+                wished
+                  ? 'bg-plum text-cream border-plum'
+                  : 'bg-cream text-plum border-plum/25 hover:bg-mint'
               }`}
-            />
-          </button>
-
-          {isSold && (
-            <div className="absolute inset-0 bg-slate-900/30 backdrop-blur-[2px] flex items-center justify-center z-10">
-              <span className="bg-slate-900/90 text-white text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-sm">
-                SOLD
-              </span>
-            </div>
-          )}
-
-          {listing.featured && !isSold && (
-            <div className="absolute top-2.5 left-2.5 bg-indigo-600 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm z-10">
-              Featured
-            </div>
-          )}
-
-          {listing.originalPrice && listing.originalPrice > listing.price && !isSold && (
-            <div className="absolute bottom-2.5 left-2.5 bg-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm z-10">
-              Price Drop
-            </div>
-          )}
+            >
+              <Heart className={`w-4 h-4 ${wished ? 'fill-cream' : ''}`} strokeWidth={1.75} />
+            </button>
+          </ClickSpark>
         </div>
 
-        <div className="p-3.5 sm:p-4 space-y-2 text-left">
-          <div className="flex items-baseline gap-2">
-            <span className="text-price-display text-slate-900 font-bold">{formatPrice(listing.price)}</span>
-            {listing.originalPrice && listing.originalPrice > listing.price && (
-              <span className="text-body-sm text-slate-400 line-through">
-                {formatPrice(listing.originalPrice)}
-              </span>
-            )}
+        {/* For rent tag ONLY on rent listings */}
+        {isRent && !isSold && (
+          <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-plum text-cream font-mono text-[10px] font-medium uppercase tracking-wider z-10">
+            For rent
+          </span>
+        )}
+
+        {/* SOLD / Rented out stamp */}
+        {isSold && (
+          <div className="absolute inset-0 bg-plum/20 flex items-center justify-center z-10">
+            <span className="stamp-sold">{isRent ? 'Rented out' : 'SOLD'}</span>
           </div>
-          <h3 className="text-body-sm text-slate-800 font-semibold leading-snug line-clamp-2 min-h-[40px] group-hover:text-indigo-600 transition-colors">
-            {listing.title}
-          </h3>
-          <div className="flex items-center gap-2 text-body-xs text-slate-500">
-            <span className="px-2 py-0.5 rounded-md bg-slate-100 font-medium text-slate-600">{listing.condition}</span>
-            <span className="flex items-center gap-0.5 truncate">
-              <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
-              <span className="truncate">{formatDistance(distance)}</span>
+        )}
+      </div>
+
+      <div className="p-3.5 flex flex-col flex-1 gap-1.5">
+        <div className="flex items-baseline gap-2 flex-wrap">
+          <span className="price-tag text-[15px]">{formatListingPrice(listing)}</span>
+          {!isRent && listing.originalPrice && listing.originalPrice > listing.price && (
+            <span className="font-mono text-xs text-plum/55 line-through">
+              {formatPrice(listing.originalPrice)}
             </span>
-          </div>
-          <div className="flex items-center gap-1.5 pt-2.5 border-t border-slate-100">
-            {listing.sellerVerified && <BadgeCheck className="w-4 h-4 text-indigo-600 shrink-0" />}
-            <span className="text-body-xs font-medium text-slate-600 truncate max-w-[100px]">{listing.sellerName}</span>
-            <span className="text-[10px] text-slate-400 ml-auto">{formatTimeAgo(listing.createdAt)}</span>
-          </div>
+          )}
         </div>
-      </Link>
-    </motion.div>
+
+        <h3 className="font-sans text-[14px] text-plum font-medium leading-snug line-clamp-2 min-h-[38px]">
+          {listing.title}
+        </h3>
+
+        <div className="flex items-center gap-2 font-mono text-[11px] text-plum/70 mt-auto pt-2 border-t border-plum/15">
+          {listing.sellerVerified && (
+            <BadgeCheck className="w-3.5 h-3.5 text-plum shrink-0" strokeWidth={1.75} />
+          )}
+          <span className="flex items-center gap-1 truncate">
+            <MapPin className="w-3 h-3 shrink-0" strokeWidth={1.75} />
+            <span className="truncate">{formatDistance(distance)}</span>
+          </span>
+          <span className="ml-auto shrink-0">{formatTimeAgo(listing.createdAt)}</span>
+        </div>
+      </div>
+    </Link>
   );
 }

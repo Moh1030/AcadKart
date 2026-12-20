@@ -1,120 +1,385 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Strict 3-color palette — RGB channels for Tailwind opacity utilities */
+  --plum: 89 60 143;     /* #593c8f — text, borders, primary fills, dark bands */
+  --mint: 168 213 186;   /* #a8d5ba — surfaces, cards, accents, hover sweeps */
+  --cream: 250 246 238;  /* #faf6ee — PAGE background ONLY + text/icons on plum */
+
+  /* Robust padding-based layout tokens */
+  --gutter: clamp(1rem, 4vw, 4rem);
+  --page-max: 1600px;
+  --header-h: 60px;
+
+  /* 8pt spacing scale (larger values fluid via clamp) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: clamp(2rem, 3vw, 3rem);
+  --space-8: clamp(2.5rem, 4.5vw, 4rem);
+  --space-9: clamp(3.5rem, 6.5vw, 6rem);
+  --space-10: clamp(4rem, 8vw, 8rem);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 72px;
+  }
+}
+
 @layer base {
-  * {
+  *, *::before, *::after {
+    box-sizing: border-box;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    border-color: rgb(var(--plum) / 0.2);
+  }
+
+  html {
+    background-color: rgb(var(--cream));
+    color: rgb(var(--plum));
+    font-size: 16px;
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-    background-color: #fcfcfd;
-    color: #0f172a;
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    background-color: rgb(var(--cream));
+    color: rgb(var(--plum));
+    margin: 0;
+    min-height: 100vh;
+    font-size: 1rem;
+    line-height: 1.6;
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Cabinet Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    font-weight: 600;
+    font-style: normal;
+  }
+
+  .font-mono {
+    font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  .font-wordmark {
+    font-family: 'Manrope', system-ui, sans-serif;
+    font-weight: 800;
+    font-style: normal;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--plum));
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: rgb(var(--mint));
+    color: rgb(var(--plum));
   }
 }
 
 @layer components {
+  /* Robust padding-based container — never collapses even with w-full */
+  .page-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .reading-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: clamp(34rem, 52vw, 60rem);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .section-pad {
+    padding-block: var(--space-10);
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(10.5rem, 16vw, 17rem), 1fr));
+    gap: clamp(0.75rem, 1.6vw, 1.5rem);
+  }
+
+  /* Eyebrow label — Geist Mono uppercase */
+  .eyebrow {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    @apply text-[12px] font-medium uppercase tracking-[0.12em] text-plum/70;
+  }
+
+  /* Flat mint highlight bar behind a single hero keyword (NO italic, NO skew) */
+  .highlight-bar {
+    position: relative;
+    display: inline-block;
+    padding-inline: 0.14em;
+    z-index: 0;
+  }
+
+  .highlight-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0.12em -0.02em 0.04em -0.02em;
+    background-color: rgb(var(--mint));
+    border-radius: 6px;
+    z-index: -1;
+  }
+
+  /* Inputs — transparent on cream, 1px plum/30 hairline, mint focus fill */
   .input-base {
-    @apply w-full bg-white text-slate-900 text-body-sm px-3.5 py-2.5 rounded-xl outline-none transition-all duration-200 border border-slate-200 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20;
+    @apply w-full bg-transparent text-plum text-body-sm px-3.5 py-2.5 rounded-[10px] outline-none transition-colors duration-200 border border-plum/30 focus:border-plum focus:bg-mint/25;
   }
 
   .input-base::placeholder {
-    @apply text-slate-400;
+    @apply text-plum/50;
+  }
+
+  /* ── Minimal Premium Button System (44px default / 36px sm) ───────── */
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    font-family: 'Geist', system-ui, sans-serif;
+    @apply inline-flex items-center justify-center gap-2 h-[44px] px-5 rounded-full font-semibold text-[14px] tracking-[-0.01em] transition-transform duration-150 cursor-pointer disabled:pointer-events-none active:scale-[0.98];
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 bg-indigo-600 text-white font-semibold rounded-xl px-5 py-2.5 text-body-sm transition-all duration-150 hover:bg-indigo-700 shadow-sm shadow-indigo-600/20 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+    background-color: rgb(var(--plum));
+    color: rgb(var(--cream));
+    border: 1px solid rgb(var(--plum));
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: rgb(var(--mint));
+    transform: translateY(100%);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: -1;
+  }
+
+  .btn-primary:hover:not(:disabled)::before {
+    transform: translateY(0);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    color: rgb(var(--plum));
+  }
+
+  .btn-primary:disabled {
+    background-color: rgb(var(--plum) / 0.4);
+    border-color: rgb(var(--plum) / 0.4);
+    color: rgb(var(--cream));
+  }
+
+  .btn-primary-inverted {
+    background-color: rgb(var(--mint));
+    color: rgb(var(--plum));
+    border: 1px solid rgb(var(--mint));
+  }
+
+  .btn-primary-inverted::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: rgb(var(--cream));
+    transform: translateY(100%);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: -1;
+  }
+
+  .btn-primary-inverted:hover:not(:disabled)::before {
+    transform: translateY(0);
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 bg-white text-slate-900 font-semibold rounded-xl px-5 py-2.5 text-body-sm transition-all duration-150 hover:bg-slate-50 border border-slate-200 shadow-sm active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+    background-color: transparent;
+    color: rgb(var(--plum));
+    border: 1px solid rgb(var(--plum) / 0.4);
+  }
+
+  .btn-secondary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: rgb(var(--mint));
+    transform: translateY(100%);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: -1;
+  }
+
+  .btn-secondary:hover:not(:disabled)::before {
+    transform: translateY(0);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    border-color: rgb(var(--plum));
+  }
+
+  .btn-danger {
+    background-color: rgb(var(--plum));
+    color: rgb(var(--cream));
+    border: 1px solid rgb(var(--plum));
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background-color: rgb(var(--plum) / 0.88);
+  }
+
+  .btn-sm {
+    @apply h-[36px] px-4 text-[13px];
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 bg-transparent text-slate-600 hover:text-slate-900 font-semibold px-3.5 py-2 text-body-sm transition-all duration-150 hover:bg-slate-100/80 rounded-xl;
+    font-family: 'Geist', system-ui, sans-serif;
+    @apply inline-flex items-center justify-center gap-2 bg-transparent text-plum font-medium px-3 py-1.5 text-body-sm transition-colors duration-150 hover:bg-mint/35 rounded-full cursor-pointer;
   }
 
+  .btn-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: rgb(var(--plum));
+    font-weight: 500;
+    font-size: 14px;
+    padding-bottom: 2px;
+    cursor: pointer;
+  }
+
+  .btn-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: rgb(var(--plum));
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .btn-link svg {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-link:hover svg {
+    transform: translateX(3px);
+  }
+
+  .btn-icon {
+    @apply inline-flex items-center justify-center w-10 h-10 rounded-full bg-transparent text-plum border border-plum/25 transition-colors duration-150 hover:bg-mint/45 hover:border-plum/50 cursor-pointer shrink-0;
+  }
+
+  /* Chips */
   .chip {
-    @apply inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-label-bold whitespace-nowrap transition-all duration-200;
+    @apply inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-medium whitespace-nowrap transition-colors duration-150 border;
   }
 
   .chip-default {
-    @apply bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300;
+    @apply bg-transparent border-plum/25 text-plum hover:bg-mint/40 hover:border-plum/50;
   }
 
   .chip-active {
-    @apply bg-indigo-600 text-white border border-indigo-600 shadow-sm shadow-indigo-600/20;
+    @apply bg-plum text-cream border-plum;
   }
 
+  /* Cards — minimal flat mint/25 surface, 1px plum/25 hairline, 2px hover lift */
   .card {
-    @apply bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_0_rgba(15,23,42,0.03)] overflow-hidden transition-all duration-200;
+    background-color: rgb(var(--mint) / 0.25);
+    border: 1px solid rgb(var(--plum) / 0.25);
+    @apply rounded-[14px] overflow-hidden transition-transform duration-200;
+  }
+
+  .card-solid {
+    background-color: rgb(var(--mint));
+    border: 1px solid rgb(var(--plum) / 0.25);
+    @apply rounded-[14px] overflow-hidden;
   }
 
   .card-hover {
-    @apply hover:border-slate-300 hover:shadow-[0_10px_25px_-5px_rgba(15,23,42,0.08)] hover:-translate-y-0.5 cursor-pointer;
+    @apply cursor-pointer;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-2px);
+    border-color: rgb(var(--plum) / 0.5);
+  }
+
+  /* Sold / Rented out rubber stamp */
+  .stamp-sold {
+    background-color: rgb(var(--mint));
+    color: rgb(var(--plum));
+    border: 1.5px solid rgb(var(--plum));
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    transform: rotate(-8deg);
+    @apply inline-block px-3 py-1 rounded-[6px] text-[11px] font-semibold uppercase tracking-[0.14em];
+  }
+
+  .price-tag {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    @apply text-plum font-semibold tracking-tight;
   }
 
   .badge {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider;
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium uppercase tracking-wider border border-plum/30;
+  }
+
+  .badge-verified {
+    background-color: rgb(var(--mint));
+    color: rgb(var(--plum));
+    border-color: rgb(var(--plum) / 0.35);
+  }
+
+  .banner-error {
+    background-color: rgb(var(--plum));
+    color: rgb(var(--cream));
+    @apply flex items-start gap-2.5 px-4 py-3 rounded-[10px] text-body-sm font-medium;
+  }
+
+  .banner-success {
+    background-color: rgb(var(--mint));
+    color: rgb(var(--plum));
+    border: 1px solid rgb(var(--plum) / 0.3);
+    @apply flex items-start gap-2.5 px-4 py-3 rounded-[10px] text-body-sm font-medium;
   }
 }
 
-/* Shimmer animation for skeletons */
+/* Skeleton shimmer — strictly plum opacity */
 @keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-
-  100% {
-    background-position: 200% 0;
-  }
+  0%, 100% { background-color: rgb(var(--plum) / 0.09); }
+  50% { background-color: rgb(var(--plum) / 0.04); }
 }
 
 .animate-shimmer {
-  background: linear-gradient(90deg,
-      #f3f4f6 25%,
-      #e5e7eb 37%,
-      #f3f4f6 63%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s ease infinite;
+  animation: shimmer 1.4s ease-in-out infinite;
 }
 
-/* Scrollbar customization */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgb(var(--cream)); }
+::-webkit-scrollbar-thumb { background: rgb(var(--plum) / 0.25); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--plum) / 0.5); }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #e5e7eb;
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #d1d5db;
-}
-
-/* Hide scrollbar */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

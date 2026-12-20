@@ -1,16 +1,17 @@
+import { Tag } from 'lucide-react';
+
 /**
  * Displays the "Price Drop" tag if an original price is present and greater than the current price.
- * @param {object} props
- * @param {object} props.listing - The listing object
- * @param {boolean} props.isSold - Whether the listing is sold
- * @param {string} props.className - Position and size classes for visual consistency
  */
 export default function PriceDropBadge({ listing, isSold, className = '' }) {
   if (!listing.originalPrice || listing.originalPrice <= listing.price || isSold) {
     return null;
   }
   return (
-    <div className={`bg-indigo-55 border border-indigo-100 text-indigo-700 text-[10px] font-bold uppercase tracking-wider rounded-full shadow-sm z-10 ${className}`}>
+    <div
+      className={`inline-flex items-center gap-1 bg-plum text-cream border-[1.5px] border-cream font-mono text-[10px] font-medium uppercase tracking-wider px-2.5 py-0.5 rounded-md z-10 ${className}`}
+    >
+      <Tag className="w-3 h-3" strokeWidth={1.75} />
       Price Drop
     </div>
   );

@@ -29,12 +29,14 @@ export default function ChatHeader({
   onReportClick,
 }) {
   return (
-    <div className="flex items-center gap-3 p-4 border-b border-slate-200/60 bg-white shadow-xs w-full">
+    <div className="flex items-center gap-3 p-4 border-b border-plum/20 bg-cream shadow-xs w-full">
       <button
+        type="button"
+        aria-label="Back to conversations"
         onClick={onBack}
-        className="md:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-700"
+        className="md:hidden p-2 rounded-lg hover:bg-plum/10 text-plum"
       >
-        <ArrowLeft className="w-5 h-5" />
+        <ArrowLeft className="w-5 h-5" strokeWidth={1.75} />
       </button>
       {otherParty && (
         <Link
@@ -44,25 +46,27 @@ export default function ChatHeader({
           <img
             src={otherParty.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'}
             alt={otherParty.name}
-            className="w-10 h-10 rounded-full object-cover border border-slate-200 group-hover:opacity-80 transition-opacity"
+            className="w-10 h-10 rounded-full object-cover border border-plum/20 group-hover:opacity-80 transition-opacity"
           />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
-              <h2 className="text-body-md font-bold text-slate-900 truncate group-hover:text-indigo-600 transition-colors">
+              <h2 className="text-body-md font-bold text-plum truncate group-hover:text-plum transition-colors">
                 {otherParty.name}
               </h2>
-              {isVerified && <BadgeCheck className="w-4 h-4 text-indigo-600 shrink-0" />}
+              {isVerified && <BadgeCheck className="w-4 h-4 text-plum shrink-0" />}
             </div>
-            <p className="text-[10px] text-emerald-600 font-bold tracking-wide uppercase">Active now</p>
+            <p className="font-mono text-[10px] text-plum/70 font-medium tracking-wide uppercase">Active now</p>
           </div>
         </Link>
       )}
       <div className="relative" ref={menuRef}>
         <button
+          type="button"
+          aria-label="Conversation options"
           onClick={onMenuToggle}
-          className="p-2 rounded-xl hover:bg-slate-100 text-slate-500"
+          className="p-2 rounded-lg hover:bg-plum/10 text-plum/70"
         >
-          <MoreVertical className="w-5 h-5" />
+          <MoreVertical className="w-5 h-5" strokeWidth={1.75} />
         </button>
         <ChatDropdownMenu
           isOpen={menuOpen}

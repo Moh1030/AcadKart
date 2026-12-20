@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
-import { Store } from 'lucide-react';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { BrandTile, BrandWordmark } from '@/components/layout/Header/Logo';
 
 // Lazy load pages
 const Home = lazy(() => import('@/features/listings/pages/Home'));
@@ -27,16 +28,18 @@ const Requirements = lazy(() => import('@/features/requirements/pages/Requiremen
 
 function BrandedLoader() {
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-6">
-      <div className="w-12 h-12 rounded-2xl bg-gray-900 flex items-center justify-center animate-bounce shadow-md">
-        <Store className="w-5 h-5 text-white" />
-      </div>
-      <p className="text-body-sm text-gray-500 font-semibold mt-4 tracking-wide animate-pulse">Loading Acadkart...</p>
+    <div className="min-h-screen bg-cream flex flex-col items-center justify-center gap-3 p-6">
+      <BrandTile size="lg" className="shadow-hard-sm animate-bounce" />
+      <BrandWordmark className="text-2xl" />
+      <p className="font-mono text-xs uppercase tracking-widest text-plum/70">Loading...</p>
     </div>
   );
 }
 
 export default function AppRoutes() {
+  const { pathname } = useLocation();
+  useDocumentTitle(pathname);
+
   return (
     <Suspense fallback={<BrandedLoader />}>
       <Routes>

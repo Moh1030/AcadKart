@@ -1,27 +1,26 @@
 import { Link } from 'react-router-dom';
-import { Heart, TrendingDown, CheckCircle, Search } from 'lucide-react';
+import { TrendingDown, CheckCircle, Search } from 'lucide-react';
 import { useWishlist } from '@/features/listings/hooks/useWishlist';
 import ProductCard from '@/features/listings/components/ProductCard';
 import { PageHeader } from '@/components/layout/Breadcrumbs';
-
+import EmptyIllustration from '@/components/ui/EmptyIllustration';
+import { formatPrice } from '@/utils/format';
 
 export default function Wishlist() {
-  const { wishlistListings, wishlist } = useWishlist();
+  const { wishlistListings, wishlist, getSavedPrice } = useWishlist();
 
   if (wishlistListings.length === 0) {
     return (
-      <div className="max-w-7xl mx-auto px-4 md:px-12 py-6 text-left">
+      <div className="page-container py-6 text-left">
         <PageHeader title="My Wishlist" subtitle="Items you've saved for later" />
-        <div className="card p-12 text-center bg-white border border-slate-200/80 rounded-2xl shadow-xs">
-          <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
-            <Heart className="w-8 h-8 text-slate-400" />
-          </div>
-          <h2 className="font-display text-body-lg font-bold text-slate-900 mb-1">Your wishlist is empty</h2>
-          <p className="text-body-sm text-slate-500 mb-6">
-            Tap the heart icon on any listing to save it here
+        <div className="card p-12 text-center">
+          <EmptyIllustration type="wishlist" className="w-32 h-24 mb-4" />
+          <h2 className="font-display text-xl font-bold text-plum mb-1">Your wishlist is empty</h2>
+          <p className="text-body-sm text-plum/70 mb-6">
+            Tap the heart icon on any listing to track it and watch for price drops.
           </p>
-          <Link to="/search" className="btn-primary rounded-xl inline-flex items-center gap-2">
-            <Search className="w-4 h-4" /> Browse Listings
+          <Link to="/search" className="btn-primary rounded-full inline-flex items-center gap-2">
+            <Search className="w-4 h-4" strokeWidth={1.75} /> Browse Listings
           </Link>
         </div>
       </div>
@@ -29,35 +28,54 @@ export default function Wishlist() {
   }
 
   const soldItems = wishlistListings.filter((l) => l.status === 'sold');
-  const priceDropItems = wishlistListings.filter(
-    (l) => l.originalPrice && l.originalPrice > l.price
-  );
+  const droppedSinceSave = wishlistListings.filter((l) => {
+    const saved = getSavedPrice?.(l.id);
+    return typeof saved === 'number' && l.price < saved;
+  });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-12 py-6 text-left">
-      <PageHeader title="My Wishlist" subtitle={`${wishlist.length} saved ${wishlist.length === 1 ? 'item' : 'items'}`} />
+    <div className="page-container py-6 text-left">
+      <PageHeader
+        title="My Wishlist"
+        subtitle={`${wishlist.length} saved ${wishlist.length === 1 ? 'item' : 'items'}`}
+      />
 
-      {(priceDropItems.length > 0 || soldItems.length > 0) && (
+      {(droppedSinceSave.length > 0 || soldItems.length > 0) && (
         <div className="flex flex-wrap gap-3 mb-6">
-          {priceDropItems.length > 0 && (
-            <div className="badge bg-amber-50 text-amber-700 border border-amber-100 px-3 py-1.5 rounded-full font-semibold">
-              <TrendingDown className="w-4 h-4" />
-              {priceDropItems.length} price drop{priceDropItems.length > 1 ? 's' : ''}
+          {droppedSinceSave.length > 0 && (
+            <div className="badge bg-plum text-cream border-plum px-3 py-1.5 rounded-full font-mono">
+              <TrendingDown className="w-3.5 h-3.5" strokeWidth={1.75} />
+              {droppedSinceSave.length} dropped since saved
             </div>
           )}
           {soldItems.length > 0 && (
-            <div className="badge bg-slate-100 text-slate-700 border border-slate-200/60 px-3 py-1.5 rounded-full font-semibold">
-              <CheckCircle className="w-4 h-4" />
+            <div className="badge bg-plum/10 text-plum border-plum/30 px-3 py-1.5 rounded-full font-mono">
+              <CheckCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
               {soldItems.length} sold
             </div>
           )}
         </div>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-        {wishlistListings.map((listing) => (
-          <ProductCard key={listing.id} listing={listing} />
-        ))}
+      <div className="product-grid">
+        {wishlistListings.map((listing) => {
+          const savedPrice = getSavedPrice?.(listing.id);
+          const drop =
+            typeof savedPrice === 'number' && listing.price < savedPrice
+              ? savedPrice - listing.price
+              : 0;
+          return (
+            <div key={listing.id} className="space-y-2">
+              {drop > 0 && (
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-plum text-cream border border-plum font-mono text-[10px] font-medium uppercase tracking-wide">
+                  <TrendingDown className="w-3 h-3" strokeWidth={1.75} />
+                  Dropped {formatPrice(drop)} since you saved
+                </div>
+              )}
+              <ProductCard listing={listing} />
+            </div>
+          );
+        })}
       </div>
     </div>
   );

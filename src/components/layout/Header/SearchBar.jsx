@@ -15,19 +15,20 @@ export default function SearchBar() {
   };
 
   return (
-    <div className="bg-gray-100/80 border border-gray-200/60 rounded-full px-3.5 py-1.5 flex items-center gap-2.5 flex-1 max-w-2xl focus-within:bg-white focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-100 transition-all duration-300 shadow-inner/5">
+    <div className="hidden lg:flex bg-transparent border-[1.5px] border-plum rounded-[10px] px-3 py-1.5 items-center gap-2 flex-1 max-w-md min-w-[200px] transition-colors duration-200 focus-within:bg-mint/30">
       <LocationBadge />
 
-      <div className="w-px h-4 bg-gray-200 shrink-0" />
+      <div className="w-px h-4 bg-plum/30 shrink-0" />
 
       <form onSubmit={handleSearch} className="flex-1 flex items-center gap-2 min-w-0">
-        <Search className="w-4 h-4 text-gray-400 shrink-0" />
+        <Search className="w-4 h-4 text-plum/60 shrink-0" strokeWidth={1.75} />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search textbooks, electronics, bikes..."
-          className="w-full bg-transparent border-0 py-0 text-body-sm text-gray-900 outline-none placeholder:text-gray-400"
+          placeholder="Search textbooks, bikes..."
+          aria-label="Search listings"
+          className="w-full bg-transparent border-0 py-0 text-body-sm text-plum outline-none placeholder:text-plum/50"
         />
       </form>
     </div>

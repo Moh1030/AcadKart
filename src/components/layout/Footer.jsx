@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Store, Info, Shield, HelpCircle, BookOpen, Users, Briefcase } from 'lucide-react';
+import { Info, Shield, HelpCircle, BookOpen, Users, Briefcase, Calendar } from 'lucide-react';
+import { BrandTile, BrandWordmark } from '@/components/layout/Header/Logo';
+import { BRAND } from '@/config/brand';
 
 export default function Footer() {
   const sections = [
@@ -22,29 +24,28 @@ export default function Footer() {
       title: 'Community',
       links: [
         { label: 'Our Team', to: '/about', icon: Users },
+        { label: 'Events', to: '/events', icon: Calendar },
       ],
     },
   ];
 
   return (
-    <footer className="bg-white border-t border-slate-200/80 mt-20 text-left">
-      <div className="max-w-7xl mx-auto px-6 py-16 md:py-20">
+    <footer className="bg-plum text-cream border-t-[1.5px] border-plum mt-0 text-left">
+      <div className="page-container pt-16 pb-10">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="col-span-2 md:col-span-1">
-            <Link to="/" className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center">
-                <Store className="w-4.5 h-4.5 text-white" />
-              </div>
-              <span className="font-display text-lg font-bold text-slate-900 tracking-tight">Acadkart</span>
+            <Link to="/" className="inline-flex items-center gap-2.5 mb-4">
+              <BrandTile />
+              <BrandWordmark onPlum className="text-2xl" />
             </Link>
-            <p className="text-body-xs text-slate-500 max-w-xs leading-relaxed">
-              The trusted peer-to-peer marketplace for college students. Buy, sell, and connect safely on your college campus.
+            <p className="text-body-sm text-cream/80 max-w-xs leading-relaxed">
+              The peer-to-peer notice board for verified college students. Buy, sell, and swap safely on your campus.
             </p>
           </div>
 
           {sections.map((section) => (
             <div key={section.title}>
-              <h4 className="text-[11px] font-bold text-slate-900 uppercase tracking-wider mb-4">
+              <h4 className="font-sans text-[12px] font-bold text-cream/70 uppercase tracking-[0.14em] mb-4">
                 {section.title}
               </h4>
               <ul className="space-y-3">
@@ -52,9 +53,9 @@ export default function Footer() {
                   <li key={label}>
                     <Link
                       to={to}
-                      className="text-body-xs text-slate-500 hover:text-indigo-600 transition-colors flex items-center gap-2"
+                      className="text-body-sm text-cream/90 hover:text-cream hover:underline underline-offset-4 transition-colors flex items-center gap-2"
                     >
-                      <Icon className="w-4 h-4 text-slate-400" />
+                      <Icon className="w-4 h-4 text-cream/70" strokeWidth={1.75} />
                       {label}
                     </Link>
                   </li>
@@ -64,14 +65,24 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-12 pt-8 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-body-xs text-slate-400">
-            © 2026 Acadkart. Fully designed and conceptualized by Mohit Kumar Agarwal, Kolkata.
-          </p>
-          <div className="flex items-center gap-6 text-body-xs text-slate-400">
-            <Link to="/community-rules" className="hover:text-indigo-600 transition-colors">Terms</Link>
-            <Link to="/safety" className="hover:text-indigo-600 transition-colors">Privacy</Link>
-            <Link to="/help" className="hover:text-indigo-600 transition-colors">Contact</Link>
+        {/* Oversized bold Manrope wordmark */}
+        <div className="mt-12 pt-8 border-t-[1.5px] border-dashed border-cream/30">
+          <div className="select-none overflow-hidden py-2">
+            <BrandWordmark
+              onPlum
+              tight
+              sizeStyle={{ fontSize: 'clamp(4rem, 16vw, 18rem)' }}
+            />
+          </div>
+          <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <p className="font-mono text-xs text-cream/75">
+              © 2026 {BRAND.name}. Designed and conceptualized by Mohit Kumar Agarwal, Kolkata. · Location data © OpenStreetMap contributors
+            </p>
+            <div className="flex items-center gap-6 font-mono text-xs text-cream/85">
+              <Link to="/community-rules" className="hover:underline underline-offset-4">Terms</Link>
+              <Link to="/safety" className="hover:underline underline-offset-4">Privacy</Link>
+              <Link to="/help" className="hover:underline underline-offset-4">Contact</Link>
+            </div>
           </div>
         </div>
       </div>

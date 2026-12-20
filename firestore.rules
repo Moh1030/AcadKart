@@ -59,16 +59,23 @@ service cloud.firestore {
       allow read: if true;
 
       // Only verified users can create; sellerId must match uid, views must be 0, price numeric
+      // Optional rent fields validated when present
       allow create: if isSignedIn() && userVerified()
         && request.resource.data.sellerId == request.auth.uid
         && request.resource.data.views == 0
-        && request.resource.data.price is number;
+        && request.resource.data.price is number
+        && (!('listingType' in request.resource.data) || request.resource.data.listingType in ['sale', 'rent'])
+        && (!('rentPeriod' in request.resource.data) || request.resource.data.rentPeriod in ['day', 'week', 'month'])
+        && (!('deposit' in request.resource.data) || (request.resource.data.deposit is number && request.resource.data.deposit >= 0));
 
-      // Owner can update anything EXCEPT views and sellerId
+      // Owner can update anything EXCEPT views and sellerId (with rent field validation)
       // Non-owner can ONLY increment views by exactly 1
       allow update: if isSignedIn() && (
         (resource.data.sellerId == request.auth.uid
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['views', 'sellerId']))
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['views', 'sellerId'])
+          && (!('listingType' in request.resource.data) || request.resource.data.listingType in ['sale', 'rent'])
+          && (!('rentPeriod' in request.resource.data) || request.resource.data.rentPeriod in ['day', 'week', 'month'])
+          && (!('deposit' in request.resource.data) || (request.resource.data.deposit is number && request.resource.data.deposit >= 0)))
         ||
         (resource.data.sellerId != request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
@@ -124,15 +131,26 @@ service cloud.firestore {
           && request.resource.data.text is string
           && request.resource.data.text.size() >= 1
           && request.resource.data.text.size() <= 2000
-          && request.resource.data.seen == false;
+          && request.resource.data.seen == false
+          && (!('type' in request.resource.data) || (
+            request.resource.data.type == 'offer'
+            && request.resource.data.amount is number
+            && request.resource.data.amount > 0
+          ));
 
-        // Only the receiver can flip seen to true
+        // Receiver can flip seen to true OR (on type=='offer' docs) set offerStatus to accepted/declined
         allow update: if isSignedIn()
           && (get(/databases/$(database)/documents/conversations/$(convId)).data.buyerId == request.auth.uid
            || get(/databases/$(database)/documents/conversations/$(convId)).data.sellerId == request.auth.uid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
-          && request.resource.data.seen == true
-          && resource.data.senderId != request.auth.uid;
+          && resource.data.senderId != request.auth.uid
+          && (
+            (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
+              && request.resource.data.seen == true)
+            ||
+            (resource.data.type == 'offer'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['offerStatus'])
+              && request.resource.data.offerStatus in ['accepted', 'declined'])
+          );
 
         allow delete: if false;
       }

@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Search, Heart, MessageCircle, User as UserIcon } from 'lucide-react';
+import { Home, Search, Plus, MessageCircle, User as UserIcon } from 'lucide-react';
 import { useChat } from '@/features/chat/hooks/useChat';
 
 export default function BottomNav() {
@@ -9,7 +9,7 @@ export default function BottomNav() {
   const items = [
     { to: '/', icon: Home, label: 'Home' },
     { to: '/search', icon: Search, label: 'Search' },
-    { to: '/wishlist', icon: Heart, label: 'Wishlist' },
+    { to: '/sell', icon: Plus, label: 'Sell', isCenter: true },
     { to: '/chat', icon: MessageCircle, label: 'Chat', badge: totalUnread },
     { to: '/profile', icon: UserIcon, label: 'Profile' },
   ];
@@ -20,27 +20,43 @@ export default function BottomNav() {
   };
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/90 backdrop-blur-lg border-t border-slate-200/80 pb-[env(safe-area-inset-bottom)] shadow-xs">
-      <div className="flex items-center justify-around h-16">
-        {items.map(({ to, icon: Icon, label, badge }) => {
+    <nav aria-label="Mobile navigation" className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-cream border-t-[1.5px] border-plum pb-[env(safe-area-inset-bottom)]">
+      <div className="flex items-center justify-around h-16 px-1">
+        {items.map(({ to, icon: Icon, label, badge, isCenter }) => {
           const active = isActive(to);
+          if (isCenter) {
+            return (
+              <Link
+                key={to}
+                to={to}
+                aria-label="Sell an item"
+                className="relative -mt-6 flex flex-col items-center gap-0.5 group"
+              >
+                <span className="w-12 h-12 rounded-full bg-plum text-cream border-[1.5px] border-plum shadow-hard-sm flex items-center justify-center transition-transform duration-150 group-active:scale-95">
+                  <Icon className="w-6 h-6" strokeWidth={2.25} />
+                </span>
+                <span className="font-mono text-[10px] font-medium uppercase tracking-wide text-plum">{label}</span>
+              </Link>
+            );
+          }
           return (
             <Link
               key={to}
               to={to}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1.5 transition-colors ${
-                active ? 'text-indigo-600' : 'text-slate-500 hover:text-slate-900'
+              aria-label={label}
+              className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-full transition-colors ${
+                active ? 'bg-mint text-plum border border-plum font-bold' : 'text-plum/75 hover:text-plum'
               }`}
             >
               <div className="relative">
-                <Icon className="w-5.5 h-5.5" strokeWidth={active ? 2.5 : 2} />
+                <Icon className="w-5 h-5" strokeWidth={1.75} />
                 {badge && badge > 0 ? (
-                  <span className="absolute -top-1 -right-2 min-w-[16px] h-[16px] rounded-full bg-indigo-600 text-white text-[9px] font-bold flex items-center justify-center px-1 shadow-xs">
-                    {badge}
+                  <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] rounded-full bg-plum text-cream border border-cream font-mono text-[9px] font-medium flex items-center justify-center px-1">
+                    {badge > 9 ? '9+' : badge}
                   </span>
                 ) : null}
               </div>
-              <span className={`text-[10px] ${active ? 'font-bold' : 'font-medium'}`}>{label}</span>
+              <span className="font-mono text-[10px] uppercase tracking-tight">{label}</span>
             </Link>
           );
         })}

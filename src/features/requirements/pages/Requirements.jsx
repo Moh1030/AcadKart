@@ -19,11 +19,11 @@ import { motion } from 'framer-motion';
 
 function RequirementSkeleton() {
   return (
-    <div className="card bg-white border border-gray-100 p-6 flex gap-6 animate-pulse">
+    <div className="card border border-plum/20 p-6 flex gap-6 animate-pulse">
       <div className="flex-1 space-y-4">
-        <div className="h-6 w-1/3 rounded-lg bg-gray-200 animate-shimmer" />
-        <div className="h-4 w-5/6 rounded-lg bg-gray-200 animate-shimmer" />
-        <div className="h-4 w-1/2 rounded bg-gray-200 animate-shimmer" />
+        <div className="h-6 w-1/3 rounded-lg bg-plum/12 animate-shimmer" />
+        <div className="h-4 w-5/6 rounded-lg bg-plum/12 animate-shimmer" />
+        <div className="h-4 w-1/2 rounded bg-plum/12 animate-shimmer" />
       </div>
     </div>
   );
@@ -151,16 +151,16 @@ export default function Requirements() {
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="max-w-4xl mx-auto px-6 py-8"
+      className="reading-container py-8"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8 text-left">
         <PageHeader title="Student Requirements" subtitle="Post what you need and let other campus students find it for you" />
         
-        <div className="bg-slate-100 p-1 rounded-2xl flex gap-1 shrink-0 self-start sm:self-center">
+        <div className="bg-plum/5 p-1 rounded-2xl flex gap-1 shrink-0 self-start sm:self-center">
           <button
             onClick={() => setActiveTab('browse')}
             className={`px-4 py-2 text-body-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'browse' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
+              activeTab === 'browse' ? 'bg-cream text-plum shadow-xs' : 'text-plum/70 hover:text-plum'
             }`}
           >
             Browse Requests
@@ -169,7 +169,7 @@ export default function Requirements() {
             <button
               onClick={() => setActiveTab('add')}
               className={`px-4 py-2 text-body-sm font-semibold rounded-xl transition-all ${
-                activeTab === 'add' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
+                activeTab === 'add' ? 'bg-cream text-plum shadow-xs' : 'text-plum/70 hover:text-plum'
               }`}
             >
               Post Request
@@ -185,10 +185,10 @@ export default function Requirements() {
             <RequirementSkeleton />
           </div>
         ) : requirements.length === 0 ? (
-          <div className="card p-16 text-center bg-white border border-slate-200/80 rounded-2xl">
-            <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <h3 className="font-display text-body-lg font-bold text-slate-900 mb-1">No requests posted yet</h3>
-            <p className="text-body-sm text-slate-500">Be the first to post a study material or textbook request!</p>
+          <div className="card p-16 text-center border border-plum/20 rounded-2xl">
+            <BookOpen className="w-12 h-12 text-plum/50 mx-auto mb-4" />
+            <h3 className="font-display text-body-lg font-bold text-plum mb-1">No requests posted yet</h3>
+            <p className="text-body-sm text-plum/70">Be the first to post a study material or textbook request!</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -196,10 +196,10 @@ export default function Requirements() {
               <motion.div
                 key={req.id}
                 whileHover={{ scale: 1.005 }}
-                className="card p-6 bg-white border border-slate-200/80 rounded-2xl flex flex-col md:flex-row gap-6 text-left hover:shadow-md transition-all"
+                className="card p-6 border border-plum/20 rounded-2xl flex flex-col md:flex-row gap-6 text-left hover:shadow-hard-sm transition-all"
               >
                 {req.imageUrl && (
-                  <div className="w-full md:w-32 aspect-square rounded-xl overflow-hidden bg-slate-50 shrink-0 border border-slate-200/60">
+                  <div className="w-full md:w-32 aspect-square rounded-xl overflow-hidden bg-plum/5 shrink-0 border border-plum/20">
                     <LazyImage src={req.imageUrl} alt={req.title} className="w-full h-full object-cover" />
                   </div>
                 )}
@@ -207,39 +207,39 @@ export default function Requirements() {
                 <div className="flex-1 min-w-0 flex flex-col justify-between">
                   <div>
                     <div className="flex items-start justify-between gap-3 flex-wrap">
-                      <h3 className="font-display text-xl font-bold text-slate-900 leading-tight">
+                      <h3 className="font-display text-xl font-bold text-plum leading-tight">
                         {req.title}
                       </h3>
                       <div className="flex gap-1.5 flex-wrap text-[10px] font-bold uppercase tracking-wider">
-                        <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        <span className="px-2.5 py-1 rounded-full bg-mint/30 text-plum border border-plum/40">
                           {req.department}
                         </span>
-                        <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                        <span className="px-2.5 py-1 rounded-full bg-plum/5 text-plum">
                           {req.year} Year
                         </span>
-                        <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                        <span className="px-2.5 py-1 rounded-full bg-plum/5 text-plum">
                           Sem {req.semester}
                         </span>
                       </div>
                     </div>
                     
-                    <p className="text-body-sm text-slate-600 mt-3 leading-relaxed whitespace-pre-line">
+                    <p className="text-body-sm text-plum/70 mt-3 leading-relaxed whitespace-pre-line">
                       {req.description}
                     </p>
 
                     {revealedContacts[req.id] && (
-                      <div className="mt-4 p-4 bg-amber-50 border border-amber-100 rounded-xl flex items-start gap-2.5">
-                        <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                        <div className="text-body-sm font-semibold text-slate-900">
-                          Contact Info: <span className="text-indigo-600 hover:underline">{revealedContacts[req.id]}</span>
+                      <div className="mt-4 p-4 bg-mint/40 border border-plum/40 rounded-xl flex items-start gap-2.5">
+                        <AlertCircle className="w-4 h-4 text-plum shrink-0 mt-0.5" />
+                        <div className="text-body-sm font-semibold text-plum">
+                          Contact Info: <span className="text-plum hover:underline">{revealedContacts[req.id]}</span>
                         </div>
                       </div>
                     )}
                   </div>
                   
-                  <div className="flex items-center justify-between gap-3 mt-6 pt-4 border-t border-slate-100 flex-wrap">
-                    <div className="flex items-center gap-1.5 text-body-xs text-slate-500 font-medium">
-                      <User className="w-3.5 h-3.5 text-slate-400" />
+                  <div className="flex items-center justify-between gap-3 mt-6 pt-4 border-t border-plum/20 flex-wrap">
+                    <div className="flex items-center gap-1.5 text-body-xs text-plum/70 font-medium">
+                      <User className="w-3.5 h-3.5 text-plum/50" />
                       <span>Posted by {req.postedByName}</span>
                       <span className="mx-1">•</span>
                       <span>{formatTimeAgo(req.createdAt)}</span>
@@ -259,11 +259,11 @@ export default function Requirements() {
           </div>
         )
       ) : (
-        <form onSubmit={handleSubmit} className="card p-8 bg-white border border-slate-200/80 rounded-2xl space-y-5 max-w-xl mx-auto text-left shadow-xs">
-          <h2 className="font-display text-2xl font-bold text-slate-900 mb-2">Post Requirement</h2>
+        <form onSubmit={handleSubmit} className="card p-8 border border-plum/20 rounded-2xl space-y-5 max-w-xl mx-auto text-left shadow-xs">
+          <h2 className="font-display text-2xl font-bold text-plum mb-2">Post Requirement</h2>
           
           <div className="space-y-1.5">
-            <label className="text-body-sm font-semibold text-slate-700">What do you need? *</label>
+            <label className="text-body-sm font-semibold text-plum">What do you need? *</label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -275,7 +275,7 @@ export default function Requirements() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <label className="text-body-sm font-semibold text-slate-700">Department *</label>
+              <label className="text-body-sm font-semibold text-plum">Department *</label>
               <input
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
@@ -285,7 +285,7 @@ export default function Requirements() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-body-sm font-semibold text-slate-700">Year *</label>
+              <label className="text-body-sm font-semibold text-plum">Year *</label>
               <select
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
@@ -300,7 +300,7 @@ export default function Requirements() {
               </select>
             </div>
             <div className="space-y-1.5">
-              <label className="text-body-sm font-semibold text-slate-700">Semester *</label>
+              <label className="text-body-sm font-semibold text-plum">Semester *</label>
               <select
                 value={semester}
                 onChange={(e) => setSemester(e.target.value)}
@@ -316,7 +316,7 @@ export default function Requirements() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-body-sm font-semibold text-slate-700">Details / Specifications *</label>
+            <label className="text-body-sm font-semibold text-plum">Details / Specifications *</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -328,7 +328,7 @@ export default function Requirements() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-body-sm font-semibold text-slate-700">Reference Image (optional)</label>
+            <label className="text-body-sm font-semibold text-plum">Reference Image (optional)</label>
             <div className="relative">
               <input
                 type="file"
@@ -339,15 +339,15 @@ export default function Requirements() {
               />
               <label
                 htmlFor="req-image-upload"
-                className="border-2 border-dashed border-slate-200 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer hover:border-indigo-600 hover:bg-slate-50/60 transition-all"
+                className="border-2 border-dashed border-plum/20 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer hover:border-plum hover:bg-plum/10 transition-all"
               >
                 {imagePreview ? (
                   <img src={imagePreview} alt="Preview" className="max-h-40 rounded-xl object-cover" />
                 ) : (
                   <>
-                    <ImageIcon className="w-8 h-8 text-slate-400 mb-2" />
-                    <span className="text-body-sm font-semibold text-slate-700">Upload Reference Photo</span>
-                    <span className="text-[10px] text-slate-400 mt-1">JPG, PNG up to 5MB</span>
+                    <ImageIcon className="w-8 h-8 text-plum/50 mb-2" />
+                    <span className="text-body-sm font-semibold text-plum">Upload Reference Photo</span>
+                    <span className="text-[10px] text-plum/50 mt-1">JPG, PNG up to 5MB</span>
                   </>
                 )}
               </label>

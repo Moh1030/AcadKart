@@ -1,27 +1,71 @@
-import AnimatedSection from '@/components/ui/AnimatedSection';
+import { lazy, Suspense } from 'react';
+import { GraduationCap, MapPin, MessageCircle } from 'lucide-react';
+
+const SpotlightCard = lazy(() =>
+  import('@/components/reactbits/SpotlightCard/SpotlightCard')
+);
+
+const TILES = [
+  {
+    icon: GraduationCap,
+    title: 'Verified students only',
+    desc: 'College email and student ID verification keep every trade within campus.',
+  },
+  {
+    icon: MapPin,
+    title: 'Meet local, see distance',
+    desc: 'See how far away each item is and pick a public daytime campus meetup spot.',
+  },
+  {
+    icon: MessageCircle,
+    title: 'Private in-app chat',
+    desc: 'Negotiate offers and confirm details inside the app without sharing your number.',
+  },
+];
 
 export default function TrustBanner() {
-  const trustItems = [
-    { icon: '🎓', title: 'Verified Students Only', desc: 'Every user is verified with their college email and student ID.' },
-    { icon: '📍', title: 'Acadkart-Local', desc: 'Meet local. See distance to every listing. No shipping needed.' },
-    { icon: '💬', title: 'Chat In-App', desc: 'Message sellers securely without sharing your phone number.' },
-  ];
-
   return (
-    <AnimatedSection className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 pb-24">
-      <div className="card p-8 md:p-12 bg-white border border-gray-100 shadow-xl shadow-gray-200/40 rounded-3xl">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {trustItems.map((item) => (
-            <div key={item.title} className="flex items-start gap-4 text-left">
-              <div className="text-3xl shrink-0 p-2.5 rounded-2xl bg-indigo-50/60 border border-indigo-100/50">{item.icon}</div>
-              <div>
-                <h3 className="font-display text-body-lg font-bold text-gray-900 mb-1">{item.title}</h3>
-                <p className="text-body-sm text-gray-500 leading-relaxed">{item.desc}</p>
+    <section className="bg-cream border-t border-plum/15 section-pad">
+      <div className="page-container text-left">
+        <p className="eyebrow mb-3">Why students trust it</p>
+        <h2
+          className="font-display font-semibold text-plum mb-10"
+          style={{
+            fontSize: 'clamp(1.75rem, 3.2vw, 3rem)',
+            lineHeight: 1.1,
+            letterSpacing: '-0.03em',
+          }}
+        >
+          Built for campus safety
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {TILES.map(({ icon: Icon, title, desc }) => {
+            const inner = (
+              <div className="p-7 text-left space-y-4">
+                <Icon className="w-6 h-6 text-plum" strokeWidth={1.75} />
+                <div>
+                  <h3 className="font-sans text-lg font-semibold text-plum mb-1.5">
+                    {title}
+                  </h3>
+                  <p className="text-[15px] text-plum/75 leading-relaxed">{desc}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+
+            return (
+              <Suspense key={title} fallback={<div className="card">{inner}</div>}>
+                <SpotlightCard
+                  className="card"
+                  spotlightColor="rgb(var(--mint) / 0.45)"
+                >
+                  {inner}
+                </SpotlightCard>
+              </Suspense>
+            );
+          })}
         </div>
       </div>
-    </AnimatedSection>
+    </section>
   );
 }

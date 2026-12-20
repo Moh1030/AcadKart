@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell } from 'lucide-react';
 import { useNotifications } from '@/features/notifications/hooks/useNotifications';
+import AnimatedList from '@/components/reactbits/AnimatedList/AnimatedList';
 
 export default function NotificationBell({ onCloseOthers }) {
   const { notifications, unreadCount, markAsRead } = useNotifications();
@@ -32,13 +33,15 @@ export default function NotificationBell({ onCloseOthers }) {
     <div className="relative" ref={notifRef}>
       <button
         onClick={toggleDropdown}
-        className="relative p-2 rounded-full hover:bg-gray-100/80 text-gray-700 transition-colors flex items-center justify-center"
+            className={`relative w-10 h-10 rounded-full border-[1.5px] border-plum flex items-center justify-center transition-colors ${
+              'bg-transparent text-plum hover:bg-mint'
+            }`}
         aria-label="Notifications"
         title="Notifications"
       >
-        <Bell className="w-4.5 h-4.5" />
+        <Bell className="w-4.5 h-4.5" strokeWidth={1.75} />
         {unreadCount > 0 && (
-          <span className="absolute top-0.5 right-0.5 min-w-[16px] h-[16px] rounded-full bg-indigo-600 text-white text-[9px] font-bold flex items-center justify-center px-1 animate-pulse shadow-sm">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] rounded-full bg-plum text-cream border border-cream font-mono text-[9px] font-medium flex items-center justify-center px-1">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -47,51 +50,54 @@ export default function NotificationBell({ onCloseOthers }) {
       <AnimatePresence>
         {showDropdown && (
           <motion.div
-            initial={{ opacity: 0, y: 8, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-2.5 w-80 bg-white/95 backdrop-blur-xl border border-gray-100 rounded-3xl shadow-xl shadow-gray-200/50 p-4 z-50 text-left"
+            className="absolute right-0 mt-2.5 w-80 bg-cream border-[1.5px] border-plum rounded-[14px] shadow-hard p-4 z-50 text-left"
           >
-            <div className="flex items-center justify-between border-b border-gray-100 pb-2.5 mb-3">
-              <h3 className="font-display text-body-md font-bold text-gray-900">Notifications</h3>
+            <div className="flex items-center justify-between border-b-[1.5px] border-dashed border-plum/30 pb-2.5 mb-3">
+              <h3 className="font-display text-body-lg font-bold text-plum">Notifications</h3>
             </div>
 
             <div className="max-h-60 overflow-y-auto space-y-2 no-scrollbar">
               {notifications.length === 0 ? (
-                <p className="text-body-sm text-gray-400 text-center py-4">No notifications yet</p>
+                <p className="text-body-sm text-plum/60 text-center py-4">No notifications yet</p>
               ) : (
-                notifications.slice(0, 5).map((n) => (
-                  <div
-                    key={n.id}
-                    onClick={() => {
-                      markAsRead(n.id);
-                      setShowDropdown(false);
-                      if (n.listingId) {
-                        navigate(`/listing/${n.listingId}`);
-                      } else {
-                        navigate('/notifications');
-                      }
-                    }}
-                    className={`p-2.5 rounded-2xl hover:bg-gray-50 cursor-pointer transition-colors text-left border border-transparent ${
-                      !n.read ? 'bg-indigo-50/50 border-indigo-100' : ''
-                    }`}
-                  >
-                    <p className="text-body-sm font-semibold text-gray-900 leading-tight">{n.title}</p>
-                    <p className="text-body-xs text-gray-500 line-clamp-2 mt-0.5">{n.body}</p>
-                    <span className="text-[10px] text-gray-400 mt-1 block">
-                      {new Date(n.createdAt).toLocaleDateString()}
-                    </span>
-                  </div>
-                ))
+                <AnimatedList
+                  items={notifications.slice(0, 5)}
+                  className="space-y-2"
+                  renderItem={(n) => (
+                    <div
+                      onClick={() => {
+                        markAsRead(n.id);
+                        setShowDropdown(false);
+                        if (n.listingId) {
+                          navigate(`/listing/${n.listingId}`);
+                        } else {
+                          navigate('/notifications');
+                        }
+                      }}
+                      className={`p-2.5 rounded-lg cursor-pointer transition-colors text-left border-[1.5px] ${
+                        !n.read ? 'bg-mint/30 border-plum' : 'border-plum/15 hover:bg-plum/5'
+                      }`}
+                    >
+                      <p className="text-body-sm font-semibold text-plum leading-tight">{n.title}</p>
+                      <p className="text-body-xs text-plum/70 line-clamp-2 mt-0.5">{n.body}</p>
+                      <span className="font-mono text-[10px] text-plum/55 mt-1 block">
+                        {new Date(n.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                  )}
+                />
               )}
             </div>
 
-            <div className="border-t border-gray-100 pt-2.5 mt-3 text-center">
+            <div className="border-t-[1.5px] border-dashed border-plum/30 pt-2.5 mt-3 text-center">
               <Link
                 to="/notifications"
                 onClick={() => setShowDropdown(false)}
-                className="text-body-sm text-indigo-600 font-semibold hover:underline"
+                className="font-mono text-xs uppercase tracking-wider text-plum font-medium hover:underline underline-offset-4"
               >
                 View all notifications
               </Link>
