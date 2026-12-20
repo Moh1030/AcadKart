@@ -4,7 +4,6 @@ import { ArrowRight } from 'lucide-react';
 import { useListings } from '@/features/listings/hooks/useListings';
 import HomeHero from '@/features/listings/components/Home/HomeHero';
 import BuySellRentExplainer from '@/features/listings/components/Home/BuySellRentExplainer';
-import AisleList from '@/features/listings/components/Home/AisleList';
 import ListingToolbar from '@/features/listings/components/Toolbar/ListingToolbar';
 import TrustBanner from '@/features/listings/components/Home/TrustBanner';
 import ClosingCTA from '@/features/listings/components/Home/ClosingCTA';
@@ -36,7 +35,7 @@ export default function Home() {
 
   return (
     <div className="bg-cream min-h-screen">
-      {/* 1. Calm 2-column Hero + 2-row bento */}
+      {/* 1. Hero */}
       <HomeHero
         activeListingsCount={activeListings.length}
         rentListingsCount={rentListingsCount}
@@ -46,37 +45,8 @@ export default function Home() {
       {/* 2. Buy, sell or rent explainer */}
       <BuySellRentExplainer />
 
-      {/* 3. Browse by aisle (shared AisleList component) */}
-      <section className="bg-cream border-t border-plum/15 section-pad">
-        <div className="page-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start text-left">
-          <div className="lg:col-span-4 lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
-            <p className="eyebrow mb-3">browse by aisle</p>
-            <h2
-              className="font-display font-semibold text-plum mb-4"
-              style={{
-                fontSize: 'clamp(1.75rem, 3.2vw, 3rem)',
-                lineHeight: 1.1,
-                letterSpacing: '-0.03em',
-              }}
-            >
-              Find what you need
-            </h2>
-            <p className="text-[15px] text-plum/75 leading-relaxed mb-6 max-w-[30ch]">
-              Browse every campus category with live active counts.
-            </p>
-            <Link to="/search" className="btn-link">
-              See everything
-              <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
-            </Link>
-          </div>
-          <div className="lg:col-span-8">
-            <AisleList listings={activeListings} variant="section" />
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Latest listings with toolbar navigating to /search */}
-      <section id="recent-listings" className="bg-cream border-t border-plum/15 pt-16 sm:pt-20 pb-20">
+      {/* 3. Latest listings with toolbar navigating to /search */}
+      <section id="recent-listings" className="bg-cream border-t border-plum/15 section-pad">
         <div className="page-container flex items-end justify-between gap-4 mb-6 text-left">
           <div>
             <p className="eyebrow mb-2">Fresh listings</p>
@@ -141,10 +111,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. Trust (3 SpotlightCard tiles) */}
+      {/* 4. Trust */}
       <TrustBanner />
 
-      {/* 6. Closing band (solid plum) */}
+      {/* 5. Closing band */}
       <ClosingCTA />
     </div>
   );
