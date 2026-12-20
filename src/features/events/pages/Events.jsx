@@ -3,6 +3,7 @@ import { Calendar, Clock, MapPin, Plus, User, Image as ImageIcon, CheckCircle, U
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { PageHeader } from '@/components/layout/Breadcrumbs';
+import EmptyIllustration from '@/components/ui/EmptyIllustration';
 import { uploadImage } from '@/config/cloudinary';
 import {
   subscribeToEvents,
@@ -178,10 +179,10 @@ export default function Events() {
             <EventSkeleton />
           </div>
         ) : events.length === 0 ? (
-          <div className="card p-16 text-center bg-bg border border-ink/20 rounded-2xl">
-            <Calendar className="w-12 h-12 text-ink/50 mx-auto mb-4" />
-            <h3 className="font-display text-body-lg font-bold text-ink mb-1">No events scheduled</h3>
-            <p className="text-body-sm text-ink/70">Check back later or organize your own event!</p>
+          <div className="card p-12 text-center">
+            <EmptyIllustration type="events" className="w-32 h-24 mb-4" />
+            <h3 className="font-display text-xl font-bold text-ink mb-1">No events scheduled</h3>
+            <p className="text-body-sm text-ink/70">Check back later or organize your own campus event!</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

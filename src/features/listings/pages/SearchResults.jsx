@@ -1,10 +1,13 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, X, ChevronDown } from 'lucide-react';
+import { SlidersHorizontal, X, ChevronDown, School, Globe } from 'lucide-react';
 import { useListings } from '@/features/listings/hooks/useListings';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useDebounce } from '@/hooks/useDebounce';
 import ProductCard from '@/features/listings/components/ProductCard';
+import EmptyIllustration from '@/components/ui/EmptyIllustration';
 import { CATEGORIES } from '@/utils/types';
+import { TEXTBOOK_BRANCHES, TEXTBOOK_SEMESTERS } from '@/features/listings/constants/campusOptions';
 import { haversineKm } from '@/utils/geo';
 import { useGeolocation } from '@/hooks/useGeolocation';
 
@@ -21,11 +24,16 @@ const SORT_OPTIONS = [
 export default function SearchResults() {
   const { location } = useGeolocation();
   const { listings } = useListings();
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const canFilterCampus = Boolean(user?.college);
+  const [scope, setScope] = useState(canFilterCampus ? 'campus' : 'all');
   const [search, setSearch] = useState(searchParams.get('q') || '');
   const debouncedSearch = useDebounce(search, 400);
   const [category, setCategory] = useState(searchParams.get('category') || '');
+  const [branch, setBranch] = useState(searchParams.get('branch') || '');
+  const [semester, setSemester] = useState(searchParams.get('semester') || '');
   const [maxPrice, setMaxPrice] = useState(Number(searchParams.get('maxPrice')) || 100000);
   const [maxDistance, setMaxDistance] = useState(Number(searchParams.get('maxDistance')) || 10);
   const [conditions, setConditions] = useState([]);
@@ -54,6 +62,8 @@ export default function SearchResults() {
 
   const clearFilters = () => {
     setCategory('');
+    setBranch('');
+    setSemester('');
     setMaxPrice(100000);
     setMaxDistance(10);
     setConditions([]);
@@ -62,6 +72,10 @@ export default function SearchResults() {
 
   const filtered = useMemo(() => {
     let result = listings.filter((l) => l.status !== 'sold');
+
+    if (scope === 'campus' && canFilterCampus) {
+      result = result.filter((l) => l.sellerCollege === user.college);
+    }
 
     if (debouncedSearch) {
       const q = debouncedSearch.toLowerCase();
@@ -75,6 +89,14 @@ export default function SearchResults() {
 
     if (category) {
       result = result.filter((l) => l.category === category);
+    }
+
+    if (category === 'Textbooks' && branch) {
+      result = result.filter((l) => l.branch === branch);
+    }
+
+    if (category === 'Textbooks' && semester) {
+      result = result.filter((l) => l.semester === semester);
     }
 
     result = result.filter((l) => l.price <= maxPrice);
@@ -110,7 +132,7 @@ export default function SearchResults() {
     }
 
     return result;
-  }, [listings, debouncedSearch, category, maxPrice, maxDistance, conditions, sort]);
+  }, [listings, scope, canFilterCampus, user?.college, debouncedSearch, category, branch, semester, maxPrice, maxDistance, conditions, sort]);
 
   const activeFilters = [];
   if (debouncedSearch) activeFilters.push({ label: `"${debouncedSearch}"`, onClear: () => setSearch('') });
@@ -146,6 +168,47 @@ export default function SearchResults() {
           ))}
         </div>
       </div>
+
+      {/* Textbook-only filters */}
+      {category === 'Textbooks' && (
+        <div className="space-y-3 p-3 rounded-[10px] bg-mint/25 border border-ink/25">
+          <h3 className="font-mono text-[11px] font-medium text-ink uppercase tracking-wider">
+            Textbook Filters
+          </h3>
+          <div>
+            <label htmlFor="filter-branch" className="text-body-xs font-semibold text-ink mb-1 block">
+              Branch
+            </label>
+            <select
+              id="filter-branch"
+              value={branch}
+              onChange={(e) => setBranch(e.target.value)}
+              className="input-base !py-1.5 text-body-xs"
+            >
+              <option value="">All branches</option>
+              {TEXTBOOK_BRANCHES.map((b) => (
+                <option key={b} value={b}>{b}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="filter-semester" className="text-body-xs font-semibold text-ink mb-1 block">
+              Semester
+            </label>
+            <select
+              id="filter-semester"
+              value={semester}
+              onChange={(e) => setSemester(e.target.value)}
+              className="input-base !py-1.5 text-body-xs"
+            >
+              <option value="">All semesters</option>
+              {TEXTBOOK_SEMESTERS.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
 
       {/* Price Range */}
       <div>
@@ -209,11 +272,35 @@ export default function SearchResults() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 sm:py-8">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-ink">
           {filtered.length} {filtered.length === 1 ? 'result' : 'results'}
         </h1>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          {canFilterCampus && (
+            <div className="inline-flex items-center p-1 rounded-full bg-bg border-[1.5px] border-ink">
+              <button
+                type="button"
+                onClick={() => setScope('campus')}
+                className={`inline-flex items-center gap-1 px-3 py-1 rounded-full font-mono text-[11px] font-medium transition-colors ${
+                  scope === 'campus' ? 'bg-fill text-bg' : 'text-ink hover:bg-mint/30'
+                }`}
+              >
+                <School className="w-3.5 h-3.5" strokeWidth={1.75} />
+                My Campus
+              </button>
+              <button
+                type="button"
+                onClick={() => setScope('all')}
+                className={`inline-flex items-center gap-1 px-3 py-1 rounded-full font-mono text-[11px] font-medium transition-colors ${
+                  scope === 'all' ? 'bg-fill text-bg' : 'text-ink hover:bg-mint/30'
+                }`}
+              >
+                <Globe className="w-3.5 h-3.5" strokeWidth={1.75} />
+                All India
+              </button>
+            </div>
+          )}
           <button
             onClick={() => setShowFiltersMobile(true)}
             className="md:hidden btn-ghost !py-2 text-body-sm border border-ink/20"
@@ -267,12 +354,20 @@ export default function SearchResults() {
         {/* Results grid */}
         <div className="flex-1">
           {filtered.length === 0 ? (
-            <div className="card p-12 text-center border border-ink/20">
-              <p className="text-body-lg text-ink font-semibold mb-1">No results found</p>
-              <p className="text-body-sm text-ink/70 mb-6">Try adjusting your filters or search terms</p>
-              <button onClick={clearFilters} className="btn-secondary">
-                Clear Filters
-              </button>
+            <div className="card p-12 text-center">
+              <EmptyIllustration type="listings" className="w-32 h-24 mb-4" />
+              <p className="font-display text-xl text-ink font-bold mb-1">No results found</p>
+              <p className="text-body-sm text-ink/70 mb-6">Try adjusting your filters, switching to All India, or broadening your search.</p>
+              <div className="flex flex-wrap gap-3 justify-center">
+                {scope === 'campus' && canFilterCampus && (
+                  <button type="button" onClick={() => setScope('all')} className="btn-primary rounded-full">
+                    Show All India
+                  </button>
+                )}
+                <button type="button" onClick={clearFilters} className="btn-secondary rounded-full">
+                  Clear Filters
+                </button>
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">

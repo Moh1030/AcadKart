@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
+import { Flag } from 'lucide-react';
 import { useListings } from '@/features/listings/hooks/useListings';
 import { REPORT_REASONS } from '@/features/reports/constants/reportReasons';
 import { motion } from 'framer-motion';
@@ -14,6 +14,7 @@ import BuyerActionsPanel from '@/features/listings/components/ProductDetail/Buye
 import SimilarItems from '@/features/listings/components/ProductDetail/SimilarItems';
 import DeleteConfirmModal from '@/features/listings/components/ProductDetail/DeleteConfirmModal';
 import ReportListingModal from '@/features/reports/components/ReportListingModal';
+import MakeOfferModal from '@/features/chat/components/MakeOfferModal';
 import DetailNavigation from '@/features/listings/components/ProductDetail/DetailNavigation';
 import useProductDetail from '@/features/listings/hooks/useProductDetail';
 import useReportListing from '@/features/listings/hooks/useReportListing';
@@ -45,7 +46,11 @@ export default function ProductDetail() {
     deleting,
     showDeleteModal,
     setShowDeleteModal,
+    showOfferModal,
+    setShowOfferModal,
+    sendingOffer,
     handleChat,
+    handleMakeOffer,
     handleMarkSold,
     handleMarkActive,
     handleDelete,
@@ -126,17 +131,25 @@ export default function ProductDetail() {
               wished={wished}
               starting={starting}
               onChatClick={handleChat}
+              onOfferClick={() => {
+                if (!user) {
+                  navigate('/login');
+                  return;
+                }
+                setShowOfferModal(true);
+              }}
               onWishlistClick={() => toggleWishlist(listing.id)}
             />
           )}
 
           {!isOwner && (
             <button
+              type="button"
               onClick={handleOpenReportModal}
               disabled={checkingReportStatus || alreadyReported}
-              className="flex items-center gap-1.5 text-body-xs text-ink/50 hover:text-ink transition-colors pt-4 disabled:opacity-50 disabled:hover:text-ink cursor-pointer"
+              className="flex items-center gap-1.5 font-mono text-xs text-ink/60 hover:text-ink transition-colors pt-2 disabled:opacity-50 cursor-pointer"
             >
-              <ChevronLeft className="w-4 h-4 rotate-180" />
+              <Flag className="w-3.5 h-3.5" strokeWidth={1.75} />
               {alreadyReported ? 'Reported — under review' : checkingReportStatus ? 'Checking...' : 'Report this listing'}
             </button>
           )}
@@ -146,6 +159,15 @@ export default function ProductDetail() {
       <SimilarItems similar={similar} />
 
       <DeleteConfirmModal isOpen={showDeleteModal} onClose={() => setShowDeleteModal(false)} onConfirm={handleDelete} deleting={deleting} title={listing.title} />
+
+      <MakeOfferModal
+        isOpen={showOfferModal}
+        onClose={() => setShowOfferModal(false)}
+        listingTitle={listing.title}
+        listingPrice={listing.price}
+        onSubmit={handleMakeOffer}
+        submitting={sendingOffer}
+      />
 
       <ReportListingModal
         isOpen={showReportModal}

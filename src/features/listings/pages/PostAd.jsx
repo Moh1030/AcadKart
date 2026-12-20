@@ -1,6 +1,7 @@
-import { ChevronDown, MapPin, LocateFixed } from 'lucide-react';
+import { ChevronDown, MapPin, LocateFixed, AlertTriangle, BookOpen, ShieldCheck } from 'lucide-react';
 import ImageUpload from '@/features/listings/components/ImageUpload';
 import { CATEGORIES } from '@/utils/types';
+import { MEETUP_SPOTS, TEXTBOOK_BRANCHES, TEXTBOOK_SEMESTERS } from '@/features/listings/constants/campusOptions';
 import { PageHeader } from '@/components/layout/Breadcrumbs';
 import { usePostAdForm } from '@/features/listings/hooks/usePostAdForm';
 
@@ -23,11 +24,20 @@ export default function PostAd() {
     setDescription,
     location,
     setLocation,
+    meetupSpot,
+    setMeetupSpot,
+    customMeetupSpot,
+    setCustomMeetupSpot,
+    branch,
+    setBranch,
+    semester,
+    setSemester,
     submitting,
     error,
     detecting,
     handleDetectLocation,
     handleSubmit,
+    navigate,
   } = usePostAdForm();
 
   return (
@@ -110,6 +120,56 @@ export default function PostAd() {
             </div>
           </div>
         </div>
+
+        {/* Textbook-specific optional fields */}
+        {category === 'Textbooks' && (
+          <div className="card p-5 sm:p-6 bg-mint/20 space-y-4">
+            <p className="font-mono text-xs uppercase tracking-wider text-ink flex items-center gap-2 font-medium">
+              <BookOpen className="w-4 h-4" strokeWidth={1.75} />
+              Textbook Details (Optional)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="tb-branch" className="text-body-xs font-semibold text-ink mb-1.5 block">
+                  Branch
+                </label>
+                <div className="relative">
+                  <select
+                    id="tb-branch"
+                    value={branch}
+                    onChange={(e) => setBranch(e.target.value)}
+                    className="input-base appearance-none pr-10 cursor-pointer"
+                  >
+                    <option value="">Any branch</option>
+                    {TEXTBOOK_BRANCHES.map((b) => (
+                      <option key={b} value={b}>{b}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-ink/55 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="tb-sem" className="text-body-xs font-semibold text-ink mb-1.5 block">
+                  Semester
+                </label>
+                <div className="relative">
+                  <select
+                    id="tb-sem"
+                    value={semester}
+                    onChange={(e) => setSemester(e.target.value)}
+                    className="input-base appearance-none pr-10 cursor-pointer"
+                  >
+                    <option value="">Any semester</option>
+                    {TEXTBOOK_SEMESTERS.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-ink/55 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Price */}
         <div className="card p-5 sm:p-6 border border-ink/20 rounded-2xl shadow-sm">
@@ -215,11 +275,46 @@ export default function PostAd() {
               />
             </div>
           </div>
+          {/* Optional Safe Meetup Spot */}
+          <div className="pt-4 border-t-[1.5px] border-dashed border-ink/25 space-y-3">
+            <label htmlFor="ad-meetup" className="text-body-sm font-semibold text-ink flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-ink" strokeWidth={1.75} />
+              Preferred Campus Meetup Spot (Optional)
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="relative">
+                <select
+                  id="ad-meetup"
+                  value={meetupSpot}
+                  onChange={(e) => setMeetupSpot(e.target.value)}
+                  className="input-base appearance-none pr-10 cursor-pointer"
+                >
+                  <option value="">No preference</option>
+                  {MEETUP_SPOTS.map((spot) => (
+                    <option key={spot} value={spot}>{spot}</option>
+                  ))}
+                </select>
+                <ChevronDown className="w-4 h-4 text-ink/55 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+              {meetupSpot === 'Other' && (
+                <input
+                  type="text"
+                  value={customMeetupSpot}
+                  onChange={(e) => setCustomMeetupSpot(e.target.value)}
+                  maxLength={40}
+                  placeholder="Specify spot (max 40 chars)"
+                  aria-label="Custom meetup spot"
+                  className="input-base"
+                />
+              )}
+            </div>
+          </div>
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-xl bg-plum/12 border border-ink text-ink text-body-sm font-semibold">
-            {error}
+          <div className="banner-error" role="alert">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={2} />
+            <span>Couldn&apos;t save ad — {error}</span>
           </div>
         )}
 
@@ -240,7 +335,7 @@ export default function PostAd() {
           </button>
           <button
             type="button"
-            onClick={() => window.history.back()}
+            onClick={() => navigate(-1)}
             disabled={submitting}
             className="btn-secondary py-3 px-6"
           >

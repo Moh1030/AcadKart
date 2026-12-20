@@ -77,6 +77,42 @@ export async function sendMessage(conversationId, senderId, senderName, text, re
 }
 
 /**
+ * Sends a structured offer message in a conversation.
+ */
+export async function sendOfferMessageDoc(conversationId, senderId, amount, recipientId, isBuyer) {
+  const numAmount = Number(amount);
+  const text = `Offer: ₹${numAmount.toLocaleString('en-IN')}`;
+  await addDoc(collection(db, 'conversations', conversationId, 'messages'), {
+    conversationId,
+    senderId,
+    type: 'offer',
+    amount: numAmount,
+    text,
+    createdAt: Date.now(),
+    seen: false,
+  });
+
+  await updateDoc(doc(db, 'conversations', conversationId), {
+    lastMessage: text,
+    lastMessageAt: Date.now(),
+    lastMessageSenderId: senderId,
+    hiddenFor: arrayRemove(recipientId),
+    ...(isBuyer
+      ? { unreadSeller: increment(1) }
+      : { unreadBuyer: increment(1) }),
+  });
+}
+
+/**
+ * Allows the seller (receiver) to accept or decline an offer message.
+ */
+export async function respondToOfferDoc(conversationId, messageId, offerStatus) {
+  await updateDoc(doc(db, 'conversations', conversationId, 'messages', messageId), {
+    offerStatus,
+  });
+}
+
+/**
  * Marks conversation read and commits unseen messages seen updates.
  */
 export async function markConversationRead(conversationId, userId, isBuyer, unseenMessages) {

@@ -19,6 +19,8 @@ export default function useChatPage() {
     activeConversationId,
     setActiveConversationId,
     sendMessage,
+    sendOfferMessage,
+    respondToOffer,
     markConversationRead,
     markConversationUnread,
     hideConversation,
@@ -30,6 +32,8 @@ export default function useChatPage() {
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState('');
   const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [offerOpen, setOfferOpen] = useState(false);
+  const [offerSubmitting, setOfferSubmitting] = useState(false);
   const [otherVerified, setOtherVerified] = useState({});
   const messagesEndRef = useRef(null);
   const menuRef = useRef(null);
@@ -92,6 +96,30 @@ export default function useChatPage() {
     return () => document.removeEventListener('mousedown', handler);
   }, [menuOpen]);
 
+  const handleSendOffer = async (amount) => {
+    if (!activeConversationId) return;
+    setOfferSubmitting(true);
+    try {
+      await sendOfferMessage(activeConversationId, amount);
+      showToast('Offer sent!', 'success');
+      setOfferOpen(false);
+    } catch {
+      showToast("Couldn't send offer — please try again.", 'error');
+    } finally {
+      setOfferSubmitting(false);
+    }
+  };
+
+  const handleRespondOffer = async (messageId, status) => {
+    if (!activeConversationId) return;
+    try {
+      await respondToOffer(activeConversationId, messageId, status);
+      showToast(status === 'accepted' ? 'Offer accepted!' : 'Offer declined', 'success');
+    } catch {
+      showToast("Couldn't update offer status.", 'error');
+    }
+  };
+
   const handleSend = (e) => {
     e.preventDefault();
     if (!input.trim() || !activeConversationId) return;
@@ -148,9 +176,14 @@ export default function useChatPage() {
     reportReason,
     setReportReason,
     reportSubmitting,
+    offerOpen,
+    setOfferOpen,
+    offerSubmitting,
     messagesEndRef,
     menuRef,
     handleSend,
+    handleSendOffer,
+    handleRespondOffer,
     handleMarkUnread,
     handleDeleteChat,
     handleReportSubmit,

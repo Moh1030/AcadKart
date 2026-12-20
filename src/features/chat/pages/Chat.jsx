@@ -9,6 +9,7 @@ import ChatHeader from '@/features/chat/components/ChatHeader';
 import MessageThread from '@/features/chat/components/MessageThread';
 import MessageInput from '@/features/chat/components/MessageInput';
 import ReportUserModal from '@/features/reports/components/ReportUserModal';
+import MakeOfferModal from '@/features/chat/components/MakeOfferModal';
 import EmptyState from '@/features/chat/components/EmptyState';
 import useChatPage from '@/features/chat/hooks/useChatPage';
 
@@ -36,9 +37,14 @@ export default function Chat() {
     reportReason,
     setReportReason,
     reportSubmitting,
+    offerOpen,
+    setOfferOpen,
+    offerSubmitting,
     messagesEndRef,
     menuRef,
     handleSend,
+    handleSendOffer,
+    handleRespondOffer,
     handleMarkUnread,
     handleDeleteChat,
     handleReportSubmit,
@@ -102,12 +108,19 @@ export default function Chat() {
                 activeMessages={activeMessages}
                 messagesEndRef={messagesEndRef}
                 userId={user.id}
+                isSeller={activeConv.sellerId === user.id}
+                onRespondOffer={handleRespondOffer}
               />
 
               <MessageInput
                 onSubmit={handleSend}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
+                onOfferClick={
+                  activeConv.buyerId === user.id && !String(activeConv.listingId || '').startsWith('req_')
+                    ? () => setOfferOpen(true)
+                    : undefined
+                }
               />
             </>
           ) : (
@@ -128,6 +141,17 @@ export default function Chat() {
         reportSubmitting={reportSubmitting}
         onSubmit={handleReportSubmit}
       />
+
+      {activeConv && (
+        <MakeOfferModal
+          isOpen={offerOpen}
+          onClose={() => setOfferOpen(false)}
+          listingTitle={activeConv.listingTitle}
+          listingPrice={activeConv.listingPrice}
+          onSubmit={handleSendOffer}
+          submitting={offerSubmitting}
+        />
+      )}
     </motion.div>
   );
 }

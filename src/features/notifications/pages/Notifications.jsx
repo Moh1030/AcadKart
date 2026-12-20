@@ -4,6 +4,7 @@ import { formatTimeAgo } from '@/utils/format';
 import { PageHeader } from '@/components/layout/Breadcrumbs';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useNotifications } from '@/features/notifications/hooks/useNotifications';
+import EmptyIllustration from '@/components/ui/EmptyIllustration';
 
 import { useEffect } from 'react';
 
@@ -82,9 +83,10 @@ export default function Notifications() {
       <PageHeader title="Notifications" subtitle={`${unread.length} unread`} />
 
       {notifications.length === 0 ? (
-        <div className="card p-12 text-center bg-bg border border-ink/20 rounded-2xl shadow-xs">
-          <BellOff className="w-12 h-12 text-ink/50 mx-auto mb-3" />
-          <p className="text-body-md font-semibold text-ink/70">You're all caught up!</p>
+        <div className="card p-12 text-center">
+          <EmptyIllustration type="notifications" className="w-28 h-24 mb-3" />
+          <p className="font-display font-bold text-body-lg text-ink">You&apos;re all caught up!</p>
+          <p className="text-body-xs text-ink/65 mt-1">New messages, offers, and RSVPs will appear here.</p>
         </div>
       ) : (
         <>

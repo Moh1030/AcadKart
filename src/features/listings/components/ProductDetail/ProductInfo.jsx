@@ -1,28 +1,59 @@
-import { Heart, Share2, MapPin, Eye, Clock } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Heart, Share2, MapPin, Eye, Clock, ShieldCheck, BookOpen } from 'lucide-react';
 import ConditionBadge from '@/features/listings/components/ConditionBadge';
 import { formatPrice, formatTimeAgo } from '@/utils/format';
 import { formatDistance } from '@/utils/geo';
+import { useToast } from '@/hooks/useToast';
 import ClickSpark from '@/components/reactbits/ClickSpark/ClickSpark';
 
-
-/**
- * Renders the product title, price, wish/share buttons, condition, description, and key statistics.
- * @param {object} props
- * @param {object} props.listing - Listing object
- * @param {boolean} props.wished - Whether the item is wished by current user
- * @param {function} props.toggleWishlist - Wishlist toggle handler
- * @param {number} props.distance - Distance in km
- */
 export default function ProductInfo({ listing, wished, toggleWishlist, distance }) {
+  const { showToast } = useToast();
+
+  const handleShare = async () => {
+    const shareUrl = window.location.href;
+    const shareData = {
+      title: listing.title,
+      text: `${listing.title} — ${formatPrice(listing.price)} on Acadkart`,
+      url: shareUrl,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast('Listing link copied to clipboard!', 'success');
+      } else {
+        showToast('Copy this link from your address bar.', 'info');
+      }
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        showToast("Couldn't share link — try copying the URL.", 'error');
+      }
+    }
+  };
+
   return (
     <>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <ConditionBadge
-            condition={listing.condition}
-            className="chip chip-default mb-3 !py-1 bg-ink/5 border-none text-ink/70 text-body-xs font-semibold"
-          />
-          <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-ink leading-tight">
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <ConditionBadge
+              condition={listing.condition}
+              className="chip chip-default !py-1 font-mono text-[11px] uppercase"
+            />
+            {listing.branch && (
+              <span className="chip bg-mint text-plum border-plum !py-1 font-mono text-[11px]">
+                <BookOpen className="w-3 h-3" strokeWidth={1.75} />
+                {listing.branch}
+              </span>
+            )}
+            {listing.semester && (
+              <span className="chip bg-mint/40 text-ink border-ink/40 !py-1 font-mono text-[11px]">
+                {listing.semester}
+              </span>
+            )}
+          </div>
+          <h1 className="font-display text-3xl lg:text-4xl font-extrabold tracking-tight text-ink leading-tight">
             {listing.title}
           </h1>
         </div>
@@ -37,39 +68,60 @@ export default function ProductInfo({ listing, wished, toggleWishlist, distance 
               <Heart className={`w-5 h-5 ${wished ? 'fill-plum text-plum' : ''}`} strokeWidth={1.75} />
             </button>
           </ClickSpark>
-          <button className="p-3 rounded-2xl bg-bg border border-ink/20 shadow-sm text-ink/70 hover:text-ink transition-colors">
-            <Share2 className="w-5 h-5" />
+          <button
+            type="button"
+            aria-label="Share listing"
+            onClick={handleShare}
+            className="p-3 rounded-[10px] bg-bg border-[1.5px] border-ink shadow-hard-sm text-ink hover:bg-mint/35 transition-colors"
+          >
+            <Share2 className="w-5 h-5" strokeWidth={1.75} />
           </button>
         </div>
       </div>
 
       <div className="flex items-baseline gap-3">
-        <span className="text-3xl font-extrabold text-ink">{formatPrice(listing.price)}</span>
+        <span className="price-tag !text-2xl !pl-5 !pr-4 !py-1">{formatPrice(listing.price)}</span>
         {listing.originalPrice && listing.originalPrice > listing.price && (
-          <span className="text-body-lg text-ink/50 line-through">
+          <span className="font-mono text-body-lg text-ink/50 line-through">
             {formatPrice(listing.originalPrice)}
           </span>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 text-body-sm text-ink/70 py-4 border-y border-ink/20">
+      <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-ink/70 py-4 border-y-[1.5px] border-dashed border-ink/30">
         <span className="flex items-center gap-1.5">
-          <MapPin className="w-4 h-4 text-ink/50" />
+          <MapPin className="w-4 h-4 text-ink/60" strokeWidth={1.75} />
           {formatDistance(distance)}
         </span>
         <span className="flex items-center gap-1.5">
-          <Eye className="w-4 h-4 text-ink/50" />
-          {listing.views} views
+          <Eye className="w-4 h-4 text-ink/60" strokeWidth={1.75} />
+          {listing.views || 0} views
         </span>
         <span className="flex items-center gap-1.5">
-          <Clock className="w-4 h-4 text-ink/50" />
+          <Clock className="w-4 h-4 text-ink/60" strokeWidth={1.75} />
           {formatTimeAgo(listing.createdAt)}
         </span>
       </div>
 
+      {listing.meetupSpot && (
+        <div className="p-3.5 rounded-[10px] bg-mint/30 border-[1.5px] border-ink/40 flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2 font-mono text-xs text-ink font-medium">
+            <MapPin className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+            Meetup spot: <strong>{listing.meetupSpot}</strong>
+          </span>
+          <Link
+            to="/safety"
+            className="inline-flex items-center gap-1 font-mono text-[11px] text-ink underline underline-offset-4 hover:opacity-80"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.75} />
+            Meet in public, daytime
+          </Link>
+        </div>
+      )}
+
       <div className="space-y-2">
-        <h3 className="text-body-lg font-bold text-ink">Description</h3>
-        <p className="text-body-md text-ink/70 leading-relaxed whitespace-pre-line">
+        <h3 className="font-display text-body-lg font-bold text-ink">Description</h3>
+        <p className="text-body-sm text-ink/80 leading-relaxed whitespace-pre-line">
           {listing.description}
         </p>
       </div>

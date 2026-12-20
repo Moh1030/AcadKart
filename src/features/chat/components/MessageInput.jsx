@@ -1,28 +1,35 @@
-import { Send } from 'lucide-react';
+import { Send, Tag } from 'lucide-react';
 
-/**
- * Text message inputs and button trigger inside chat window.
- * @param {object} props
- * @param {function} props.onSubmit - Submission action handler
- * @param {string} props.value - Text message field string
- * @param {function} props.onChange - Field modification action handler
- */
-export default function MessageInput({ onSubmit, value, onChange }) {
+export default function MessageInput({ onSubmit, value, onChange, onOfferClick }) {
   return (
-    <form onSubmit={onSubmit} className="flex items-center gap-3 p-4 border-t border-ink/20 bg-bg">
+    <form onSubmit={onSubmit} className="flex items-center gap-2.5 p-4 border-t-[1.5px] border-ink/25 bg-bg">
+      {onOfferClick && (
+        <button
+          type="button"
+          onClick={onOfferClick}
+          aria-label="Make an offer"
+          title="Make an offer"
+          className="btn-secondary !p-2.5 !h-11 shrink-0"
+        >
+          <Tag className="w-4 h-4" strokeWidth={1.75} />
+          <span className="hidden sm:inline text-xs font-mono uppercase">Offer</span>
+        </button>
+      )}
       <input
         type="text"
         value={value}
         onChange={onChange}
         placeholder="Type a message..."
-        className="bg-ink/5 border border-ink/20 rounded-xl py-2.5 px-4 flex-1 outline-none text-body-sm text-ink focus:bg-bg focus:border-ink focus:ring-2 focus:ring-ink/25 transition-all"
+        aria-label="Message input"
+        className="input-base flex-1"
       />
       <button
         type="submit"
+        aria-label="Send message"
         disabled={!value.trim()}
-        className="btn-primary !p-3 !w-11 !h-11 rounded-xl disabled:opacity-40 shadow-xs shrink-0 flex items-center justify-center"
+        className="btn-primary !p-3 !w-11 !h-11 shrink-0"
       >
-        <Send className="w-4 h-4 text-cream" />
+        <Send className="w-4 h-4" strokeWidth={1.75} />
       </button>
     </form>
   );

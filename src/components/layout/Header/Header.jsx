@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Plus, Heart, MessageCircle } from 'lucide-react';
+import { Plus, Heart, MessageCircle, Search } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useChat } from '@/features/chat/hooks/useChat';
 import Logo from './Logo';
@@ -9,7 +9,7 @@ import ProfileMenu from './ProfileMenu';
 import NavLinks from './NavLinks';
 import Magnet from '@/components/reactbits/Magnet/Magnet';
 
-export default function Header() {
+export default function Header({ onOpenCommandPalette }) {
   const { user } = useAuth();
   const { totalUnread } = useChat();
 
@@ -27,6 +27,17 @@ export default function Header() {
 
         {/* Right: Actions Cluster */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              aria-label="Open quick search (Ctrl+K)"
+              title="Quick search (Ctrl+K)"
+              className="md:hidden p-2 rounded-full border border-transparent hover:border-ink hover:bg-mint/35 text-ink transition-colors flex items-center justify-center"
+            >
+              <Search className="w-4.5 h-4.5" strokeWidth={1.75} />
+            </button>
+          )}
           {!user ? (
             <div className="flex items-center gap-2">
               <Link

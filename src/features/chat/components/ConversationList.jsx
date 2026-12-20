@@ -1,5 +1,6 @@
 import ConversationListItem from './ConversationListItem';
 import AnimatedList from '@/components/reactbits/AnimatedList/AnimatedList';
+import EmptyIllustration from '@/components/ui/EmptyIllustration';
 
 /**
  * Renders the sidebar navigation showing all user conversations.
@@ -25,8 +26,9 @@ export default function ConversationList({
       <div className="flex-1 overflow-y-auto no-scrollbar">
         {conversations.length === 0 ? (
           <div className="p-8 text-center space-y-2">
-            <p className="text-body-sm font-semibold text-ink/70">No conversations yet</p>
-            <p className="text-body-xs text-ink/50">Start chatting from a listing page</p>
+            <EmptyIllustration type="chats" className="w-24 h-20 mb-2" />
+            <p className="font-display font-bold text-body-sm text-ink">No conversations yet</p>
+            <p className="text-body-xs text-ink/65">Start chatting from a listing page</p>
           </div>
         ) : (
           <AnimatedList
