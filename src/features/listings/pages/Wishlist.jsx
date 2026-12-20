@@ -15,8 +15,8 @@ export default function Wishlist() {
         <PageHeader title="My Wishlist" subtitle="Items you've saved for later" />
         <div className="card p-12 text-center">
           <EmptyIllustration type="wishlist" className="w-32 h-24 mb-4" />
-          <h2 className="font-display text-xl font-bold text-ink mb-1">Your wishlist is empty</h2>
-          <p className="text-body-sm text-ink/70 mb-6">
+          <h2 className="font-display text-xl font-bold text-plum mb-1">Your wishlist is empty</h2>
+          <p className="text-body-sm text-plum/70 mb-6">
             Tap the heart icon on any listing to track it and watch for price drops.
           </p>
           <Link to="/search" className="btn-primary rounded-full inline-flex items-center gap-2">
@@ -43,13 +43,13 @@ export default function Wishlist() {
       {(droppedSinceSave.length > 0 || soldItems.length > 0) && (
         <div className="flex flex-wrap gap-3 mb-6">
           {droppedSinceSave.length > 0 && (
-            <div className="badge bg-plum text-cream border-ink px-3 py-1.5 rounded-full font-mono">
+            <div className="badge bg-plum text-cream border-plum px-3 py-1.5 rounded-full font-mono">
               <TrendingDown className="w-3.5 h-3.5" strokeWidth={1.75} />
               {droppedSinceSave.length} dropped since saved
             </div>
           )}
           {soldItems.length > 0 && (
-            <div className="badge bg-ink/10 text-ink border-ink/30 px-3 py-1.5 rounded-full font-mono">
+            <div className="badge bg-plum/10 text-plum border-plum/30 px-3 py-1.5 rounded-full font-mono">
               <CheckCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
               {soldItems.length} sold
             </div>
@@ -67,7 +67,7 @@ export default function Wishlist() {
           return (
             <div key={listing.id} className="space-y-2">
               {drop > 0 && (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-plum text-cream border border-ink font-mono text-[10px] font-medium uppercase tracking-wide">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-plum text-cream border border-plum font-mono text-[10px] font-medium uppercase tracking-wide">
                   <TrendingDown className="w-3 h-3" strokeWidth={1.75} />
                   Dropped {formatPrice(drop)} since you saved
                 </div>

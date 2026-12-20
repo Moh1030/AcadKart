@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
 /**
- * ScrollVelocity — horizontal marquee strip that pauses on hover.
- * Renders as a clean scrollable row under prefers-reduced-motion.
+ * ScrollVelocity — solid plum marquee band with Instrument Serif italic cream text
+ * and small mint star separators. Pauses on hover; static under prefers-reduced-motion.
  */
 export default function ScrollVelocity({
   items = [],
   onItemClick,
-  duration = 28,
+  duration = 32,
   className = '',
 }) {
   const prefersReduced = useReducedMotion();
@@ -16,13 +16,13 @@ export default function ScrollVelocity({
 
   if (prefersReduced) {
     return (
-      <div className={`flex items-center gap-3 overflow-x-auto no-scrollbar py-2 ${className}`}>
+      <div className={`flex items-center gap-5 overflow-x-auto no-scrollbar py-2 px-4 ${className}`}>
         {items.map((item) => (
           <button
             key={item}
             type="button"
             onClick={() => onItemClick?.(item)}
-            className="chip chip-default font-display font-semibold shrink-0 cursor-pointer"
+            className="font-display italic text-3xl text-cream hover:underline underline-offset-4 shrink-0 cursor-pointer"
           >
             {item}
           </button>
@@ -32,21 +32,20 @@ export default function ScrollVelocity({
   }
 
   const renderTrack = (prefix) => (
-    <div className="flex items-center shrink-0 gap-6 pr-6">
+    <div className="flex items-center shrink-0 gap-8 pr-8">
       {items.map((item, i) => (
-        <div key={`${prefix}-${item}-${i}`} className="flex items-center gap-6 shrink-0">
+        <div key={`${prefix}-${item}-${i}`} className="flex items-center gap-8 shrink-0">
           <button
             type="button"
             onClick={() => onItemClick?.(item)}
-            className="font-display font-bold text-xl sm:text-2xl text-ink hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+            className="font-display italic text-3xl sm:text-4xl text-cream hover:opacity-80 cursor-pointer whitespace-nowrap"
           >
             {item}
           </button>
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
-            className="w-4 h-4 text-mint shrink-0 fill-mint stroke-plum"
-            strokeWidth="1.75"
+            className="w-4 h-4 shrink-0 fill-mint"
           >
             <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z" />
           </svg>
@@ -57,7 +56,7 @@ export default function ScrollVelocity({
 
   return (
     <div
-      className={`overflow-hidden w-full min-h-[52px] flex items-center ${className}`}
+      className={`overflow-hidden w-full min-h-[68px] flex items-center ${className}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >

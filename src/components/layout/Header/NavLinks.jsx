@@ -15,7 +15,7 @@ export default function NavLinks() {
       items={navItems}
       activeHref={location.pathname}
       baseColor="rgb(var(--plum))"
-      pillColor="rgb(var(--cream))"
+      pillColor="rgb(var(--mint))"
       hoveredPillTextColor="rgb(var(--cream))"
       pillTextColor="rgb(var(--plum))"
       initialLoadAnimation={false}

@@ -5,7 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
  * ClickSpark — tiny crisp radiating ticks on click (e.g. wishlist heart toggle).
  * Spark color defaults to current ink token (plum on light, cream on dark / or mint via CSS var).
  */
-export default function ClickSpark({ children, sparkColor = 'rgb(var(--accent))', className = '' }) {
+export default function ClickSpark({ children, sparkColor = 'rgb(var(--mint))', className = '' }) {
   const prefersReduced = useReducedMotion();
   const [bursts, setBursts] = useState([]);
 

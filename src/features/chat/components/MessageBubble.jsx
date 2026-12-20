@@ -13,7 +13,7 @@ export default function MessageBubble({ msg, isMe, isSeller = false, onRespondOf
 
     return (
       <div className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-        <div className="max-w-[80%] w-64 bg-bg text-ink border-[1.5px] border-ink shadow-hard-sm rounded-[12px] ticket-notch overflow-hidden text-left">
+        <div className="max-w-[80%] w-64 bg-cream text-plum border-[1.5px] border-plum shadow-hard-sm rounded-[12px] ticket-notch overflow-hidden text-left">
           <div className="px-3.5 py-2 bg-mint text-plum border-b-[1.5px] border-dashed border-plum flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em]">
               <Tag className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -32,7 +32,7 @@ export default function MessageBubble({ msg, isMe, isSeller = false, onRespondOf
             )}
           </div>
           <div className="p-3.5 space-y-2.5">
-            <p className="font-mono text-2xl font-medium text-ink leading-none">
+            <p className="font-mono text-2xl font-medium text-plum leading-none">
               {formatPrice(Number(msg.amount || 0))}
             </p>
             {canRespond && (
@@ -55,7 +55,7 @@ export default function MessageBubble({ msg, isMe, isSeller = false, onRespondOf
                 </button>
               </div>
             )}
-            <div className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-wider text-ink/55">
+            <div className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-wider text-plum/55">
               <span>{formatTime(msg.createdAt)}</span>
               {isMe && <span>· {msg.seen ? 'Seen' : 'Sent'}</span>}
             </div>
@@ -70,14 +70,14 @@ export default function MessageBubble({ msg, isMe, isSeller = false, onRespondOf
       <div
         className={`max-w-[70%] px-4 py-3 rounded-[12px] border-[1.5px] ${
           isMe
-            ? 'bg-fill text-bg border-ink shadow-hard-sm'
-            : 'bg-bg text-ink border-ink/35'
+            ? 'bg-plum text-cream border-plum shadow-hard-sm'
+            : 'bg-cream text-plum border-plum/35'
         }`}
       >
         <p className="text-body-sm leading-relaxed break-words">{msg.text}</p>
         <div
           className={`flex items-center gap-1 mt-1 font-mono text-[9px] uppercase tracking-wider ${
-            isMe ? 'opacity-75' : 'text-ink/55'
+            isMe ? 'opacity-75' : 'text-plum/55'
           }`}
         >
           <span>{formatTime(msg.createdAt)}</span>

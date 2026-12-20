@@ -77,7 +77,7 @@ export default function Home() {
     .slice(0, 4);
 
   return (
-    <div className="bg-bg min-h-screen">
+    <div className="bg-cream min-h-screen">
       {/* Hero Section */}
       <HomeHero
         user={user}
@@ -94,9 +94,9 @@ export default function Home() {
       {/* Recently Viewed (hidden when empty) */}
       {recentlyViewed.length > 0 && (
         <AnimatedSection className="max-w-7xl mx-auto px-4 md:px-6 pt-10 pb-2">
-          <div className="flex items-center gap-2.5 mb-6 border-b-[1.5px] border-dashed border-ink/30 pb-3">
-            <Clock className="w-4 h-4 text-ink shrink-0" strokeWidth={1.75} />
-            <h2 className="font-display text-xl md:text-2xl font-extrabold text-ink">
+          <div className="flex items-center gap-2.5 mb-6 border-b-[1.5px] border-dashed border-plum/30 pb-3">
+            <Clock className="w-4 h-4 text-plum shrink-0" strokeWidth={1.75} />
+            <h2 className="font-display text-xl md:text-2xl font-extrabold text-plum">
               Recently Viewed
             </h2>
           </div>
@@ -110,12 +110,12 @@ export default function Home() {
 
       {/* Recently Listed */}
       <AnimatedSection id="recent-listings" className="max-w-7xl mx-auto px-4 md:px-6 py-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 border-b-[1.5px] border-dashed border-ink/30 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 border-b-[1.5px] border-dashed border-plum/30 pb-4">
           <div className="text-left">
-            <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-ink">
+            <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-plum">
               Fresh on the Board
             </h2>
-            <p className="text-body-sm text-ink/70 mt-1">
+            <p className="text-body-sm text-plum/70 mt-1">
               {scope === 'campus' && canFilterCampus
                 ? `Pinned by students at ${user.college}`
                 : 'Recently pinned items from students across India'}
@@ -126,7 +126,7 @@ export default function Home() {
               <div
                 role="tablist"
                 aria-label="Listing scope"
-                className="inline-flex items-center p-1 rounded-full bg-bg border-[1.5px] border-ink"
+                className="inline-flex items-center p-1 rounded-full bg-cream border-[1.5px] border-plum"
               >
                 <button
                   type="button"
@@ -134,7 +134,7 @@ export default function Home() {
                   aria-selected={scope === 'campus'}
                   onClick={() => setScope('campus')}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full font-mono text-[11px] font-medium transition-colors ${
-                    scope === 'campus' ? 'bg-fill text-bg' : 'text-ink hover:bg-mint/30'
+                    scope === 'campus' ? 'bg-plum text-cream' : 'text-plum hover:bg-mint/30'
                   }`}
                 >
                   <School className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -146,7 +146,7 @@ export default function Home() {
                   aria-selected={scope === 'all'}
                   onClick={() => setScope('all')}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full font-mono text-[11px] font-medium transition-colors ${
-                    scope === 'all' ? 'bg-fill text-bg' : 'text-ink hover:bg-mint/30'
+                    scope === 'all' ? 'bg-plum text-cream' : 'text-plum hover:bg-mint/30'
                   }`}
                 >
                   <Globe className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -157,7 +157,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => navigate('/search')}
-              className="font-mono text-xs uppercase tracking-wider font-medium text-ink hover:underline underline-offset-4 transition-colors flex items-center gap-1.5 shrink-0"
+              className="font-mono text-xs uppercase tracking-wider font-medium text-plum hover:underline underline-offset-4 transition-colors flex items-center gap-1.5 shrink-0"
             >
               View All <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
             </button>
@@ -169,10 +169,10 @@ export default function Home() {
         ) : recentListings.length === 0 ? (
           <div className="card p-12 text-center">
             <EmptyIllustration type="listings" className="w-32 h-24 mb-4" />
-            <h3 className="font-display text-xl font-bold text-ink mb-1">
+            <h3 className="font-display text-xl font-bold text-plum mb-1">
               {scope === 'campus' ? 'No listings from your campus yet' : 'No active listings yet'}
             </h3>
-            <p className="text-body-sm text-ink/70 mb-5">
+            <p className="text-body-sm text-plum/70 mb-5">
               {scope === 'campus'
                 ? 'Switch to All India or be the first to pin something on your campus.'
                 : 'Pin the first item for students to discover.'}
@@ -208,15 +208,15 @@ export default function Home() {
       {/* Featured Listings */}
       {featuredListings.length > 0 && (
         <AnimatedSection className="max-w-7xl mx-auto px-4 md:px-6 py-10">
-          <div className="flex items-center gap-3 mb-8 border-b-[1.5px] border-dashed border-ink/30 pb-4">
+          <div className="flex items-center gap-3 mb-8 border-b-[1.5px] border-dashed border-plum/30 pb-4">
             <div className="w-9 h-9 rounded-[10px] bg-mint text-plum border-[1.5px] border-plum flex items-center justify-center shrink-0">
               <TrendingUp className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div className="text-left">
-              <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-ink">
+              <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-plum">
                 Featured Listings
               </h2>
-              <p className="text-body-sm text-ink/70 mt-0.5">Handpicked items for campus life</p>
+              <p className="text-body-sm text-plum/70 mt-0.5">Handpicked items for campus life</p>
             </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
@@ -230,17 +230,17 @@ export default function Home() {
       {/* Trending */}
       {trendingListings.length > 0 && (
         <AnimatedSection className="max-w-7xl mx-auto px-4 md:px-6 py-10 pb-16">
-          <div className="flex items-end justify-between gap-4 mb-8 border-b-[1.5px] border-dashed border-ink/30 pb-4">
+          <div className="flex items-end justify-between gap-4 mb-8 border-b-[1.5px] border-dashed border-plum/30 pb-4">
             <div className="text-left">
-              <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-ink">
+              <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-plum">
                 Most Viewed
               </h2>
-              <p className="text-body-sm text-ink/70 mt-1">Listings getting attention right now</p>
+              <p className="text-body-sm text-plum/70 mt-1">Listings getting attention right now</p>
             </div>
             <button
               type="button"
               onClick={() => navigate('/search?sort=views')}
-              className="font-mono text-xs uppercase tracking-wider font-medium text-ink hover:underline underline-offset-4 transition-colors flex items-center gap-1.5 shrink-0"
+              className="font-mono text-xs uppercase tracking-wider font-medium text-plum hover:underline underline-offset-4 transition-colors flex items-center gap-1.5 shrink-0"
             >
               View All <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
             </button>

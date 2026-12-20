@@ -50,16 +50,16 @@ export default function Login() {
               <Store className="w-6 h-6 text-cream" />
             </div>
           </Link>
-          <h1 className="font-display text-3xl font-bold text-ink mb-1">Welcome back</h1>
-          <p className="text-body-sm text-ink/70">Sign in to your Acadkart account</p>
+          <h1 className="font-display text-3xl font-bold text-plum mb-1">Welcome back</h1>
+          <p className="text-body-sm text-plum/70">Sign in to your Acadkart account</p>
         </div>
 
-        <div className="card p-6 sm:p-8 border border-ink/20 rounded-2xl shadow-sm bg-bg">
+        <div className="card p-6 sm:p-8 border border-plum/20 rounded-2xl shadow-sm">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-body-sm font-semibold text-ink mb-1.5 block">Email</label>
+              <label className="text-body-sm font-semibold text-plum mb-1.5 block">Email</label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-ink/50 pointer-events-none" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-plum/50 pointer-events-none" />
                 <input
                   type="email"
                   value={email}
@@ -72,13 +72,13 @@ export default function Login() {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-body-sm font-semibold text-ink">Password</label>
-                <button type="button" className="text-body-sm text-ink font-semibold hover:underline">
+                <label className="text-body-sm font-semibold text-plum">Password</label>
+                <button type="button" className="text-body-sm text-plum font-semibold hover:underline">
                   Forgot password?
                 </button>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-ink/50 pointer-events-none" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-plum/50 pointer-events-none" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
@@ -89,7 +89,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink/50 hover:text-ink"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-plum/50 hover:text-plum"
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
@@ -97,8 +97,8 @@ export default function Login() {
             </div>
 
             {error && (
-              <div className="p-3.5 rounded-xl bg-plum/12 border border-ink">
-                <p className="text-body-sm text-ink font-semibold">{error}</p>
+              <div className="p-3.5 rounded-xl bg-plum/12 border border-plum">
+                <p className="text-body-sm text-plum font-semibold">{error}</p>
               </div>
             )}
 
@@ -108,10 +108,10 @@ export default function Login() {
             </button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-ink/20 text-center">
-            <p className="text-body-sm text-ink/70">
+          <div className="mt-6 pt-4 border-t border-plum/20 text-center">
+            <p className="text-body-sm text-plum/70">
               New to Acadkart?{' '}
-              <Link to="/signup" className="text-ink font-semibold hover:underline">
+              <Link to="/signup" className="text-plum font-semibold hover:underline">
                 Create an account
               </Link>
             </p>

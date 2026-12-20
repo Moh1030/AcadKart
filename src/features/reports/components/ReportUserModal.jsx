@@ -27,7 +27,7 @@ export default function ReportUserModal({
       onClose={onClose}
       title={otherParty ? `Report ${otherParty.name}` : 'Report user'}
     >
-      <p className="text-body-sm text-ink/70 mb-3 text-left">
+      <p className="text-body-sm text-plum/70 mb-3 text-left">
         Tell us what happened. Our team will review this conversation and take action if needed.
       </p>
       <textarea
@@ -35,7 +35,7 @@ export default function ReportUserModal({
         onChange={(e) => setReportReason(e.target.value)}
         rows={4}
         placeholder="Describe the issue..."
-        className="w-full bg-ink/5 border border-ink/20 rounded-2xl p-4 text-body-sm text-ink outline-none focus:bg-bg focus:border-ink transition-all resize-none"
+        className="w-full bg-plum/5 border border-plum/20 rounded-2xl p-4 text-body-sm text-plum outline-none focus:bg-cream focus:border-plum transition-all resize-none"
       />
       <div className="flex gap-3 mt-5">
         <button

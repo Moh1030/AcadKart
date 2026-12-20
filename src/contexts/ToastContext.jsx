@@ -17,10 +17,9 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      {/* Toast container at top-right */}
       <div
         aria-live="polite"
-        className="fixed top-20 right-4 z-[70] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"
+        className="fixed top-24 right-4 z-[70] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"
       >
         {toasts.map((t) => {
           const isSuccess = t.type === 'success';
@@ -30,12 +29,12 @@ export function ToastProvider({ children }) {
             <div
               key={t.id}
               role={isError ? 'alert' : 'status'}
-              className={`pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-[10px] border-[1.5px] shadow-hard-sm text-body-sm font-medium ${
+              className={`pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-[10px] border-[1.5px] border-plum shadow-hard-sm text-body-sm font-semibold ${
                 isSuccess
-                  ? 'bg-mint text-plum border-plum'
+                  ? 'bg-mint text-plum'
                   : isError
-                  ? 'bg-plum text-cream border-ink'
-                  : 'bg-bg text-ink border-ink'
+                  ? 'bg-plum text-cream'
+                  : 'bg-mint/40 text-plum'
               }`}
             >
               <span className="flex items-center gap-2">

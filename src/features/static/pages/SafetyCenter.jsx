@@ -56,14 +56,14 @@ export default function SafetyCenter() {
       />
 
       {/* Hero banner */}
-      <div className="card p-6 mb-8 bg-mint/30 border border-ink/40 rounded-2xl shadow-xs">
+      <div className="card p-6 mb-8 bg-mint/30 border border-plum/40 rounded-2xl shadow-xs">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-[10px] bg-fill text-bg border-[1.5px] border-ink flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-[10px] bg-plum text-cream border-[1.5px] border-plum flex items-center justify-center shrink-0">
             <Shield className="w-6 h-6" strokeWidth={1.75} />
           </div>
           <div>
-            <h2 className="font-display text-body-lg font-bold text-ink mb-1">Your safety is our priority</h2>
-            <p className="text-body-sm text-ink/70 leading-relaxed">
+            <h2 className="font-display text-body-lg font-bold text-plum mb-1">Your safety is our priority</h2>
+            <p className="text-body-sm text-plum/70 leading-relaxed">
               Acadkart is designed for verified college students only. Follow these guidelines to ensure safe and pleasant transactions.
             </p>
           </div>
@@ -73,7 +73,7 @@ export default function SafetyCenter() {
       <Suspense fallback={null}>
         <ScrollReveal>
           <section className="mb-8">
-            <h2 className="font-display text-2xl font-bold text-ink mb-4">Safety Tips for Meetups</h2>
+            <h2 className="font-display text-2xl font-bold text-plum mb-4">Safety Tips for Meetups</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {safetyTips.map((tip) => (
                 <div key={tip.title} className="card p-5 flex items-start gap-3">
@@ -81,8 +81,8 @@ export default function SafetyCenter() {
                     <tip.icon className="w-5 h-5" strokeWidth={1.75} />
                   </div>
                   <div>
-                    <h3 className="font-display text-body-sm font-bold text-ink mb-1">{tip.title}</h3>
-                    <p className="text-body-xs text-ink/75 leading-relaxed">{tip.desc}</p>
+                    <h3 className="font-display text-body-sm font-bold text-plum mb-1">{tip.title}</h3>
+                    <p className="text-body-xs text-plum/75 leading-relaxed">{tip.desc}</p>
                   </div>
                 </div>
               ))}
@@ -93,17 +93,17 @@ export default function SafetyCenter() {
 
       {/* Reporting flow */}
       <section className="mb-8">
-        <h2 className="font-display text-2xl font-bold text-ink mb-4">How to Report a Problem</h2>
-        <div className="card p-6 bg-bg border border-ink/20 rounded-2xl shadow-xs">
+        <h2 className="font-display text-2xl font-bold text-plum mb-4">How to Report a Problem</h2>
+        <div className="card p-6 border border-plum/20 rounded-2xl shadow-xs">
           <div className="space-y-4">
             {reportingSteps.map((rs) => (
               <div key={rs.step} className="flex items-start gap-4">
-                <div className="w-8 h-8 rounded-full bg-fill text-bg flex items-center justify-center text-body-xs font-bold shrink-0">
+                <div className="w-8 h-8 rounded-full bg-plum text-cream flex items-center justify-center text-body-xs font-bold shrink-0">
                   {rs.step}
                 </div>
                 <div>
-                  <h3 className="font-display text-body-sm font-bold text-ink">{rs.title}</h3>
-                  <p className="text-body-xs text-ink/70 leading-relaxed">{rs.desc}</p>
+                  <h3 className="font-display text-body-sm font-bold text-plum">{rs.title}</h3>
+                  <p className="text-body-xs text-plum/70 leading-relaxed">{rs.desc}</p>
                 </div>
               </div>
             ))}
@@ -113,8 +113,8 @@ export default function SafetyCenter() {
 
       {/* Red flags */}
       <section className="mb-8">
-        <h2 className="font-display text-2xl font-bold text-ink mb-4">Watch Out For These Red Flags</h2>
-        <div className="card p-5 bg-plum/12 border border-ink rounded-2xl shadow-xs">
+        <h2 className="font-display text-2xl font-bold text-plum mb-4">Watch Out For These Red Flags</h2>
+        <div className="card p-5 bg-plum/12 border border-plum rounded-2xl shadow-xs">
           <ul className="space-y-2.5">
             {[
               'Requests to pay via wire transfer, gift cards, or crypto',
@@ -125,8 +125,8 @@ export default function SafetyCenter() {
               'Requests for personal financial information',
             ].map((flag) => (
               <li key={flag} className="flex items-start gap-2.5">
-                <AlertTriangle className="w-4 h-4 text-ink shrink-0 mt-0.5" />
-                <span className="text-body-xs font-medium text-ink">{flag}</span>
+                <AlertTriangle className="w-4 h-4 text-plum shrink-0 mt-0.5" />
+                <span className="text-body-xs font-medium text-plum">{flag}</span>
               </li>
             ))}
           </ul>
@@ -135,10 +135,10 @@ export default function SafetyCenter() {
 
       {/* Contact */}
       <section>
-        <div className="card p-8 text-center bg-bg border border-ink/20 rounded-2xl shadow-xs">
-          <MessageSquare className="w-10 h-10 text-ink mx-auto mb-3" />
-          <h2 className="font-display text-body-lg font-bold text-ink mb-1">Need to report something urgent?</h2>
-          <p className="text-body-sm text-ink/70 mb-6">
+        <div className="card p-8 text-center border border-plum/20 rounded-2xl shadow-xs">
+          <MessageSquare className="w-10 h-10 text-plum mx-auto mb-3" />
+          <h2 className="font-display text-body-lg font-bold text-plum mb-1">Need to report something urgent?</h2>
+          <p className="text-body-sm text-plum/70 mb-6">
             Our safety team is available 24/7 to help with any concerns
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">

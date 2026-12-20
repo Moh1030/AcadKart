@@ -19,16 +19,16 @@ export default function ConversationList({
   showThread,
 }) {
   return (
-    <div className={`${showThread ? 'hidden md:flex' : 'flex'} w-full md:w-80 lg:w-96 flex-col border-r border-ink/20 bg-bg`}>
-      <div className="p-5 border-b border-ink/20 bg-bg">
-        <h1 className="font-display text-xl font-bold text-ink tracking-tight">Messages</h1>
+    <div className={`${showThread ? 'hidden md:flex' : 'flex'} w-full md:w-80 lg:w-96 flex-col border-r border-plum/20 bg-cream`}>
+      <div className="p-5 border-b border-plum/20 bg-cream">
+        <h1 className="font-display text-xl font-bold text-plum tracking-tight">Messages</h1>
       </div>
       <div className="flex-1 overflow-y-auto no-scrollbar">
         {conversations.length === 0 ? (
           <div className="p-8 text-center space-y-2">
             <EmptyIllustration type="chats" className="w-24 h-20 mb-2" />
-            <p className="font-display font-bold text-body-sm text-ink">No conversations yet</p>
-            <p className="text-body-xs text-ink/65">Start chatting from a listing page</p>
+            <p className="font-display font-bold text-body-sm text-plum">No conversations yet</p>
+            <p className="text-body-xs text-plum/65">Start chatting from a listing page</p>
           </div>
         ) : (
           <AnimatedList

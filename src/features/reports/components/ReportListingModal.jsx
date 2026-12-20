@@ -30,7 +30,7 @@ export default function ReportListingModal({
   return (
     <Modal open={isOpen} onClose={onClose} title="Report this listing">
       <div className="max-h-[75vh] overflow-y-auto no-scrollbar space-y-4 text-left pr-0.5">
-        <p className="text-body-sm text-ink/70">
+        <p className="text-body-sm text-plum/70">
           Let us know what's wrong with "{title}". Reports are reviewed by our team.
         </p>
 
@@ -39,7 +39,7 @@ export default function ReportListingModal({
             <label
               key={reason}
               className={`flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition-colors ${
-                reportReason === reason ? 'border-ink/40 bg-mint/30' : 'border-ink/20 hover:bg-ink/10'
+                reportReason === reason ? 'border-plum/40 bg-mint/30' : 'border-plum/20 hover:bg-plum/10'
               }`}
             >
               <input
@@ -48,16 +48,16 @@ export default function ReportListingModal({
                 value={reason}
                 checked={reportReason === reason}
                 onChange={() => setReportReason(reason)}
-                className="accent-ink"
+                className="accent-plum"
               />
-              <span className="text-body-sm text-ink font-medium">{reason}</span>
+              <span className="text-body-sm text-plum font-medium">{reason}</span>
             </label>
           ))}
         </div>
 
         <div>
-          <label className="text-body-sm text-ink/70 mb-1 block">
-            Additional details {reportReason === 'Other' && <span className="text-ink">*</span>}
+          <label className="text-body-sm text-plum/70 mb-1 block">
+            Additional details {reportReason === 'Other' && <span className="text-plum">*</span>}
           </label>
           <textarea
             value={reportDetails}
@@ -69,7 +69,7 @@ export default function ReportListingModal({
           />
         </div>
 
-        <div className="flex gap-3 pt-1 sticky bottom-0 bg-bg">
+        <div className="flex gap-3 pt-1 sticky bottom-0 bg-cream">
           <button
             onClick={onClose}
             className="btn-secondary flex-1"

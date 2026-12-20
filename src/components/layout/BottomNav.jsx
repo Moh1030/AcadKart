@@ -20,7 +20,7 @@ export default function BottomNav() {
   };
 
   return (
-    <nav aria-label="Mobile navigation" className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-bg border-t-[1.5px] border-ink pb-[env(safe-area-inset-bottom)]">
+    <nav aria-label="Mobile navigation" className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-cream border-t-[1.5px] border-plum pb-[env(safe-area-inset-bottom)]">
       <div className="flex items-center justify-around h-16 px-1">
         {items.map(({ to, icon: Icon, label, badge, isCenter }) => {
           const active = isActive(to);
@@ -32,10 +32,10 @@ export default function BottomNav() {
                 aria-label="Sell an item"
                 className="relative -mt-6 flex flex-col items-center gap-0.5 group"
               >
-                <span className="w-12 h-12 rounded-full bg-fill text-bg border-[1.5px] border-ink shadow-hard-sm flex items-center justify-center transition-transform duration-150 group-active:translate-x-0.5 group-active:translate-y-0.5">
+                <span className="w-12 h-12 rounded-full bg-plum text-cream border-[1.5px] border-plum shadow-hard-sm flex items-center justify-center transition-transform duration-150 group-active:scale-95">
                   <Icon className="w-6 h-6" strokeWidth={2.25} />
                 </span>
-                <span className="font-mono text-[10px] font-medium uppercase tracking-wide text-ink">{label}</span>
+                <span className="font-mono text-[10px] font-medium uppercase tracking-wide text-plum">{label}</span>
               </Link>
             );
           }
@@ -44,8 +44,8 @@ export default function BottomNav() {
               key={to}
               to={to}
               aria-label={label}
-              className={`flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-lg transition-colors ${
-                active ? 'text-ink bg-mint/45 font-bold' : 'text-ink/70 hover:text-ink'
+              className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-full transition-colors ${
+                active ? 'bg-mint text-plum border border-plum font-bold' : 'text-plum/75 hover:text-plum'
               }`}
             >
               <div className="relative">

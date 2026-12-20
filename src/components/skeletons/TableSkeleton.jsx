@@ -1,7 +1,7 @@
 export default function TableSkeleton({ rows = 4, cols = 4 }) {
   return (
     <div className="card p-6 space-y-4">
-      <div className="flex gap-4 border-b-[1.5px] border-dashed border-ink/30 pb-3">
+      <div className="flex gap-4 border-b-[1.5px] border-dashed border-plum/30 pb-3">
         {Array.from({ length: cols }).map((_, i) => (
           <div key={i} className="h-5 flex-1 rounded-md animate-shimmer" />
         ))}

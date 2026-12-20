@@ -20,7 +20,7 @@ export default function Layout() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-bg flex flex-col">
+    <div className="min-h-screen bg-cream flex flex-col">
       <Header onOpenCommandPalette={() => setPaletteOpen(true)} />
       <main className="flex-1 pb-20 md:pb-0">
         <Outlet />

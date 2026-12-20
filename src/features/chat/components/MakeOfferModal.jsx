@@ -39,22 +39,22 @@ export default function MakeOfferModal({
   return (
     <Modal open={isOpen} onClose={onClose} title="Make an offer" maxWidth="max-w-md">
       <form onSubmit={handleSubmit} className="space-y-4 text-left">
-        <div className="p-3 rounded-[10px] border-[1.5px] border-dashed border-ink/35 bg-mint/20">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-ink/65">Listing</p>
-          <p className="font-display font-bold text-body-sm text-ink truncate">{listingTitle}</p>
+        <div className="p-3 rounded-[10px] border-[1.5px] border-dashed border-plum/35 bg-mint/20">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-plum/65">Listing</p>
+          <p className="font-display font-bold text-body-sm text-plum truncate">{listingTitle}</p>
           {typeof listingPrice === 'number' && listingPrice > 0 && (
-            <p className="font-mono text-xs text-ink/75 mt-1">
-              Asking price: <span className="font-medium text-ink">{formatPrice(listingPrice)}</span>
+            <p className="font-mono text-xs text-plum/75 mt-1">
+              Asking price: <span className="font-medium text-plum">{formatPrice(listingPrice)}</span>
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="offer-amount" className="font-mono text-xs uppercase tracking-wider text-ink block mb-1.5">
+          <label htmlFor="offer-amount" className="font-mono text-xs uppercase tracking-wider text-plum block mb-1.5">
             Your offer (₹)
           </label>
           <div className="relative">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-ink/60">₹</span>
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-plum/60">₹</span>
             <input
               id="offer-amount"
               type="number"

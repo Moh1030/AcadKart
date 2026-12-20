@@ -10,7 +10,7 @@ export default function CategoryChips() {
   const navigate = useNavigate();
 
   return (
-    <section className="border-b-[1.5px] border-ink bg-bg py-4 min-h-[72px] flex items-center">
+    <section className="border-b-[1.5px] border-plum bg-cream py-4 min-h-[72px] flex items-center">
       <Suspense
         fallback={
           <div className="max-w-7xl mx-auto px-4 md:px-6 flex items-center gap-3 overflow-x-auto no-scrollbar">

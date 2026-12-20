@@ -9,8 +9,8 @@ import Magnet from '@/components/reactbits/Magnet/Magnet';
 
 function ListingStackCard({ listing }) {
   return (
-    <div className="card ticket-notch w-full h-full flex flex-col bg-bg border-[1.5px] border-ink shadow-hard">
-      <div className="aspect-[4/3] w-full bg-ink/5 overflow-hidden shrink-0">
+    <div className="card ticket-notch w-full h-full flex flex-col border-[1.5px] border-plum shadow-hard">
+      <div className="aspect-[4/3] w-full bg-plum/5 overflow-hidden shrink-0">
         {listing.images?.[0] ? (
           <img
             src={listing.images[0]}
@@ -18,7 +18,7 @@ function ListingStackCard({ listing }) {
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-mint/25 font-mono text-xs uppercase text-ink/60">
+          <div className="w-full h-full flex items-center justify-center bg-mint/25 font-mono text-xs uppercase text-plum/60">
             Fresh Post
           </div>
         )}
@@ -27,11 +27,11 @@ function ListingStackCard({ listing }) {
       <div className="p-4 flex flex-col justify-between flex-1 text-left">
         <div className="flex items-center justify-between gap-2">
           <span className="price-tag">{formatPrice(listing.price)}</span>
-          <span className="font-mono text-[10px] uppercase tracking-wider text-ink/60 truncate">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-plum/60 truncate">
             {listing.category || 'Campus'}
           </span>
         </div>
-        <p className="font-display font-bold text-lg text-ink line-clamp-1">
+        <p className="font-display font-bold text-lg text-plum line-clamp-1">
           {listing.title}
         </p>
       </div>
@@ -47,20 +47,20 @@ export default function HomeHero({ activeListingsCount = 0, newestListings = [] 
   }));
 
   return (
-    <section className="bg-bg border-b-[1.5px] border-ink py-12 sm:py-16 lg:py-20 overflow-x-clip">
+    <section className="bg-cream border-b-[1.5px] border-plum py-12 sm:py-16 lg:py-20 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center w-full">
         {/* Left Column: Editorial Headline & CTAs */}
         <div className="lg:col-span-7 text-left">
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink/70 mb-4 flex items-center gap-2">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-plum/70 mb-4 flex items-center gap-2">
             <span className="inline-block w-2 h-2 rounded-full bg-mint border border-plum" />
             Campus Notice Board
           </p>
 
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-[62px] text-ink font-extrabold tracking-[-0.035em] leading-[1.02] mb-5 max-w-xl">
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-[62px] text-plum font-extrabold tracking-[-0.035em] leading-[1.02] mb-5 max-w-xl">
             <BlurText text="Buy & sell across your campus, no noise." />
           </h1>
 
-          <p className="text-body-lg text-ink/75 mb-8 max-w-lg leading-relaxed">
+          <p className="text-body-lg text-plum/75 mb-8 max-w-lg leading-relaxed">
             Textbooks, lab gear, cycles, and hostel essentials pinned by verified students near you.
           </p>
 
@@ -88,16 +88,16 @@ export default function HomeHero({ activeListingsCount = 0, newestListings = [] 
             </button>
           </div>
 
-          <div className="flex items-center gap-5 pt-5 border-t-[1.5px] border-dashed border-ink/30">
+          <div className="flex items-center gap-5 pt-5 border-t-[1.5px] border-dashed border-plum/30">
             <div>
-              <span className="font-mono font-medium text-ink text-2xl block leading-none min-w-[2ch]">
+              <span className="font-mono font-medium text-plum text-2xl block leading-none min-w-[2ch]">
                 <CountUp to={activeListingsCount} />
               </span>
-              <span className="font-mono text-[11px] uppercase tracking-wider text-ink/65 mt-1 block">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-plum/65 mt-1 block">
                 Active listings right now
               </span>
             </div>
-            <div className="w-px h-9 bg-ink/25" />
+            <div className="w-px h-9 bg-plum/25" />
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-mint text-plum border-[1.5px] border-plum font-mono text-[11px] font-medium uppercase tracking-wider">
               <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} />
               College ID verified
@@ -120,7 +120,7 @@ export default function HomeHero({ activeListingsCount = 0, newestListings = [] 
                 cards={stackCards}
                 onCardClick={(card) => navigate(`/listing/${card.id}`)}
               />
-              <p className="font-mono text-[10px] uppercase tracking-widest text-ink/60 text-center mt-5">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-plum/60 text-center mt-5">
                 Drag top card to flip stack
               </p>
             </div>
@@ -133,10 +133,10 @@ export default function HomeHero({ activeListingsCount = 0, newestListings = [] 
             </div>
           ) : (
             <div className="card max-w-sm w-full p-8 text-left ticket-notch">
-              <p className="font-mono text-xs uppercase tracking-widest text-ink/60 mb-2">
+              <p className="font-mono text-xs uppercase tracking-widest text-plum/60 mb-2">
                 Board empty
               </p>
-              <p className="font-display text-2xl font-bold text-ink leading-tight mb-4">
+              <p className="font-display text-2xl font-bold text-plum leading-tight mb-4">
                 Pin the first listing for your campus.
               </p>
               <button

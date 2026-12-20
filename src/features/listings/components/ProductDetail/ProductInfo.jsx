@@ -48,22 +48,22 @@ export default function ProductInfo({ listing, wished, toggleWishlist, distance 
               </span>
             )}
             {listing.semester && (
-              <span className="chip bg-mint/40 text-ink border-ink/40 !py-1 font-mono text-[11px]">
+              <span className="chip bg-mint/40 text-plum border-plum/40 !py-1 font-mono text-[11px]">
                 {listing.semester}
               </span>
             )}
           </div>
-          <h1 className="font-display text-3xl lg:text-4xl font-extrabold tracking-tight text-ink leading-tight">
+          <h1 className="font-display text-3xl lg:text-4xl font-extrabold tracking-tight text-plum leading-tight">
             {listing.title}
           </h1>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <ClickSpark sparkColor="rgb(var(--fill))">
+          <ClickSpark sparkColor="rgb(var(--plum))">
             <button
               type="button"
               aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
               onClick={() => toggleWishlist(listing.id)}
-              className="p-3 rounded-[10px] bg-bg border-[1.5px] border-ink shadow-hard-sm text-ink hover:bg-mint/35 transition-colors"
+              className="p-3 rounded-[10px] bg-cream border-[1.5px] border-plum shadow-hard-sm text-plum hover:bg-mint/35 transition-colors"
             >
               <Heart className={`w-5 h-5 ${wished ? 'fill-plum text-plum' : ''}`} strokeWidth={1.75} />
             </button>
@@ -72,7 +72,7 @@ export default function ProductInfo({ listing, wished, toggleWishlist, distance 
             type="button"
             aria-label="Share listing"
             onClick={handleShare}
-            className="p-3 rounded-[10px] bg-bg border-[1.5px] border-ink shadow-hard-sm text-ink hover:bg-mint/35 transition-colors"
+            className="p-3 rounded-[10px] bg-cream border-[1.5px] border-plum shadow-hard-sm text-plum hover:bg-mint/35 transition-colors"
           >
             <Share2 className="w-5 h-5" strokeWidth={1.75} />
           </button>
@@ -82,36 +82,36 @@ export default function ProductInfo({ listing, wished, toggleWishlist, distance 
       <div className="flex items-baseline gap-3">
         <span className="price-tag !text-2xl !pl-5 !pr-4 !py-1">{formatPrice(listing.price)}</span>
         {listing.originalPrice && listing.originalPrice > listing.price && (
-          <span className="font-mono text-body-lg text-ink/50 line-through">
+          <span className="font-mono text-body-lg text-plum/50 line-through">
             {formatPrice(listing.originalPrice)}
           </span>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-ink/70 py-4 border-y-[1.5px] border-dashed border-ink/30">
+      <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-plum/70 py-4 border-y-[1.5px] border-dashed border-plum/30">
         <span className="flex items-center gap-1.5">
-          <MapPin className="w-4 h-4 text-ink/60" strokeWidth={1.75} />
+          <MapPin className="w-4 h-4 text-plum/60" strokeWidth={1.75} />
           {formatDistance(distance)}
         </span>
         <span className="flex items-center gap-1.5">
-          <Eye className="w-4 h-4 text-ink/60" strokeWidth={1.75} />
+          <Eye className="w-4 h-4 text-plum/60" strokeWidth={1.75} />
           {listing.views || 0} views
         </span>
         <span className="flex items-center gap-1.5">
-          <Clock className="w-4 h-4 text-ink/60" strokeWidth={1.75} />
+          <Clock className="w-4 h-4 text-plum/60" strokeWidth={1.75} />
           {formatTimeAgo(listing.createdAt)}
         </span>
       </div>
 
       {listing.meetupSpot && (
-        <div className="p-3.5 rounded-[10px] bg-mint/30 border-[1.5px] border-ink/40 flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 font-mono text-xs text-ink font-medium">
+        <div className="p-3.5 rounded-[10px] bg-mint/30 border-[1.5px] border-plum/40 flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2 font-mono text-xs text-plum font-medium">
             <MapPin className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             Meetup spot: <strong>{listing.meetupSpot}</strong>
           </span>
           <Link
             to="/safety"
-            className="inline-flex items-center gap-1 font-mono text-[11px] text-ink underline underline-offset-4 hover:opacity-80"
+            className="inline-flex items-center gap-1 font-mono text-[11px] text-plum underline underline-offset-4 hover:opacity-80"
           >
             <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.75} />
             Meet in public, daytime
@@ -120,8 +120,8 @@ export default function ProductInfo({ listing, wished, toggleWishlist, distance 
       )}
 
       <div className="space-y-2">
-        <h3 className="font-display text-body-lg font-bold text-ink">Description</h3>
-        <p className="text-body-sm text-ink/80 leading-relaxed whitespace-pre-line">
+        <h3 className="font-display text-body-lg font-bold text-plum">Description</h3>
+        <p className="text-body-sm text-plum/80 leading-relaxed whitespace-pre-line">
           {listing.description}
         </p>
       </div>

@@ -18,13 +18,13 @@ import { motion } from 'framer-motion';
 
 function EventSkeleton() {
   return (
-    <div className="card overflow-hidden flex flex-col h-full bg-bg border border-ink/20 p-4 space-y-4">
-      <div className="aspect-[16/9] w-full rounded-2xl bg-ink/12 animate-shimmer" />
-      <div className="h-6 w-3/4 rounded-lg bg-ink/12 animate-shimmer" />
-      <div className="h-4 w-5/6 rounded-lg bg-ink/12 animate-shimmer" />
+    <div className="card overflow-hidden flex flex-col h-full border border-plum/20 p-4 space-y-4">
+      <div className="aspect-[16/9] w-full rounded-2xl bg-plum/12 animate-shimmer" />
+      <div className="h-6 w-3/4 rounded-lg bg-plum/12 animate-shimmer" />
+      <div className="h-4 w-5/6 rounded-lg bg-plum/12 animate-shimmer" />
       <div className="space-y-2 pt-2">
-        <div className="h-4 w-1/2 rounded bg-ink/12 animate-shimmer" />
-        <div className="h-4 w-1/2 rounded bg-ink/12 animate-shimmer" />
+        <div className="h-4 w-1/2 rounded bg-plum/12 animate-shimmer" />
+        <div className="h-4 w-1/2 rounded bg-plum/12 animate-shimmer" />
       </div>
     </div>
   );
@@ -150,11 +150,11 @@ export default function Events() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8 text-left">
         <PageHeader title="Acadkart Events" subtitle="Connect with students through activities, workshops, and meets" />
         
-        <div className="bg-ink/5 p-1 rounded-2xl flex gap-1 shrink-0 self-start sm:self-center">
+        <div className="bg-plum/5 p-1 rounded-2xl flex gap-1 shrink-0 self-start sm:self-center">
           <button
             onClick={() => setActiveTab('browse')}
             className={`px-4 py-2 text-body-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'browse' ? 'bg-bg text-ink shadow-xs' : 'text-ink/70 hover:text-ink'
+              activeTab === 'browse' ? 'bg-cream text-plum shadow-xs' : 'text-plum/70 hover:text-plum'
             }`}
           >
             Browse Events
@@ -163,7 +163,7 @@ export default function Events() {
             <button
               onClick={() => setActiveTab('add')}
               className={`px-4 py-2 text-body-sm font-semibold rounded-xl transition-all ${
-                activeTab === 'add' ? 'bg-bg text-ink shadow-xs' : 'text-ink/70 hover:text-ink'
+                activeTab === 'add' ? 'bg-cream text-plum shadow-xs' : 'text-plum/70 hover:text-plum'
               }`}
             >
               Add Event
@@ -181,8 +181,8 @@ export default function Events() {
         ) : events.length === 0 ? (
           <div className="card p-12 text-center">
             <EmptyIllustration type="events" className="w-32 h-24 mb-4" />
-            <h3 className="font-display text-xl font-bold text-ink mb-1">No events scheduled</h3>
-            <p className="text-body-sm text-ink/70">Check back later or organize your own campus event!</p>
+            <h3 className="font-display text-xl font-bold text-plum mb-1">No events scheduled</h3>
+            <p className="text-body-sm text-plum/70">Check back later or organize your own campus event!</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -192,43 +192,43 @@ export default function Events() {
                 <motion.div
                   key={ev.id}
                   whileHover={{ y: -4 }}
-                  className="card bg-bg border border-ink/20 rounded-2xl flex flex-col h-full hover:shadow-hard-sm transition-all text-left overflow-hidden"
+                  className="card border border-plum/20 rounded-2xl flex flex-col h-full hover:shadow-hard-sm transition-all text-left overflow-hidden"
                 >
-                  <div className="aspect-[16/9] bg-ink/5 relative overflow-hidden">
+                  <div className="aspect-[16/9] bg-plum/5 relative overflow-hidden">
                     <LazyImage src={ev.imageUrl} alt={ev.title} className="w-full h-full object-cover" />
-                    <div className="absolute top-3 right-3 bg-bg border border-ink/20 px-3 py-1 rounded-full text-[11px] font-bold text-ink">
+                    <div className="absolute top-3 right-3 bg-cream border border-plum/20 px-3 py-1 rounded-full text-[11px] font-bold text-plum">
                       {ev.organizedBy}
                     </div>
                   </div>
                   
                   <div className="p-6 flex-1 flex flex-col justify-between">
                     <div>
-                      <h3 className="font-display text-xl font-bold text-ink leading-tight mb-2">
+                      <h3 className="font-display text-xl font-bold text-plum leading-tight mb-2">
                         {ev.title}
                       </h3>
-                      <p className="text-body-sm text-ink/70 line-clamp-3 mb-6">
+                      <p className="text-body-sm text-plum/70 line-clamp-3 mb-6">
                         {ev.description}
                       </p>
                     </div>
                     
-                    <div className="space-y-3 mb-6 pt-4 border-t border-ink/20 text-body-sm text-ink/70">
+                    <div className="space-y-3 mb-6 pt-4 border-t border-plum/20 text-body-sm text-plum/70">
                       <div className="flex items-center gap-2.5">
-                        <Calendar className="w-4 h-4 text-ink shrink-0" />
+                        <Calendar className="w-4 h-4 text-plum shrink-0" />
                         <span>{ev.date}</span>
                       </div>
                       <div className="flex items-center gap-2.5">
-                        <Clock className="w-4 h-4 text-ink shrink-0" />
+                        <Clock className="w-4 h-4 text-plum shrink-0" />
                         <span>{ev.time}</span>
                       </div>
                       <div className="flex items-center gap-2.5">
-                        <MapPin className="w-4 h-4 text-ink shrink-0" />
+                        <MapPin className="w-4 h-4 text-plum shrink-0" />
                         <span className="truncate">{ev.location}</span>
                       </div>
                     </div>
                     
-                    <div className="flex items-center justify-between pt-4 border-t border-ink/20">
-                      <div className="flex items-center gap-1.5 text-body-sm text-ink/70 font-medium">
-                        <Users className="w-4 h-4 text-ink/50" />
+                    <div className="flex items-center justify-between pt-4 border-t border-plum/20">
+                      <div className="flex items-center gap-1.5 text-body-sm text-plum/70 font-medium">
+                        <Users className="w-4 h-4 text-plum/50" />
                         <span>{ev.attendees.length} attending</span>
                       </div>
                       
@@ -236,8 +236,8 @@ export default function Events() {
                         onClick={() => handleRsvp(ev)}
                         className={`flex items-center gap-1.5 px-4 py-2 text-body-sm font-semibold rounded-xl transition-all ${
                           isGoing 
-                            ? 'bg-ink/5 text-ink hover:bg-ink/10' 
-                            : 'bg-fill text-bg hover:bg-plum/90 shadow-xs'
+                            ? 'bg-plum/5 text-plum hover:bg-plum/10' 
+                            : 'bg-plum text-cream hover:bg-plum/90 shadow-xs'
                         }`}
                       >
                         {isGoing ? (
@@ -257,11 +257,11 @@ export default function Events() {
           </div>
         )
       ) : (
-        <form onSubmit={handleSubmit} className="card p-8 bg-bg border border-ink/20 rounded-2xl space-y-5 max-w-xl mx-auto text-left shadow-xs">
-          <h2 className="font-display text-2xl font-bold text-ink mb-2">Organize Acadkart Event</h2>
+        <form onSubmit={handleSubmit} className="card p-8 border border-plum/20 rounded-2xl space-y-5 max-w-xl mx-auto text-left shadow-xs">
+          <h2 className="font-display text-2xl font-bold text-plum mb-2">Organize Acadkart Event</h2>
           
           <div className="space-y-1.5">
-            <label className="text-body-sm font-semibold text-ink">Event Title *</label>
+            <label className="text-body-sm font-semibold text-plum">Event Title *</label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -272,7 +272,7 @@ export default function Events() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-body-sm font-semibold text-ink">Organized By *</label>
+            <label className="text-body-sm font-semibold text-plum">Organized By *</label>
             <input
               value={organizedBy}
               onChange={(e) => setOrganizedBy(e.target.value)}
@@ -284,7 +284,7 @@ export default function Events() {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-body-sm font-semibold text-ink">Date *</label>
+              <label className="text-body-sm font-semibold text-plum">Date *</label>
               <input
                 type="date"
                 value={date}
@@ -294,7 +294,7 @@ export default function Events() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-body-sm font-semibold text-ink">Time *</label>
+              <label className="text-body-sm font-semibold text-plum">Time *</label>
               <input
                 type="time"
                 value={time}
@@ -306,7 +306,7 @@ export default function Events() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-body-sm font-semibold text-ink">Location *</label>
+            <label className="text-body-sm font-semibold text-plum">Location *</label>
             <input
               value={location}
               onChange={(e) => setLocation(e.target.value)}
@@ -317,7 +317,7 @@ export default function Events() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-body-sm font-semibold text-ink">Description *</label>
+            <label className="text-body-sm font-semibold text-plum">Description *</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -329,7 +329,7 @@ export default function Events() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-body-sm font-semibold text-ink">Event Poster Image</label>
+            <label className="text-body-sm font-semibold text-plum">Event Poster Image</label>
             <div className="relative">
               <input
                 type="file"
@@ -340,15 +340,15 @@ export default function Events() {
               />
               <label
                 htmlFor="event-image-upload"
-                className="border-2 border-dashed border-ink/20 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer hover:border-ink hover:bg-ink/10 transition-all"
+                className="border-2 border-dashed border-plum/20 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer hover:border-plum hover:bg-plum/10 transition-all"
               >
                 {imagePreview ? (
                   <img src={imagePreview} alt="Preview" className="max-h-40 rounded-xl object-cover" />
                 ) : (
                   <>
-                    <ImageIcon className="w-8 h-8 text-ink/50 mb-2" />
-                    <span className="text-body-sm font-semibold text-ink">Upload Image Poster</span>
-                    <span className="text-[10px] text-ink/50 mt-1">JPG, PNG up to 5MB</span>
+                    <ImageIcon className="w-8 h-8 text-plum/50 mb-2" />
+                    <span className="text-body-sm font-semibold text-plum">Upload Image Poster</span>
+                    <span className="text-[10px] text-plum/50 mt-1">JPG, PNG up to 5MB</span>
                   </>
                 )}
               </label>

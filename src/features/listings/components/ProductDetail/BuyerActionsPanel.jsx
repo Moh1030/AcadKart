@@ -12,8 +12,8 @@ export default function BuyerActionsPanel({
 }) {
   if (isSold) {
     return (
-      <div className="card p-6 bg-ink/5 text-center">
-        <p className="font-display font-bold text-body-lg text-ink">This item has been sold</p>
+      <div className="card p-6 bg-plum/5 text-center">
+        <p className="font-display font-bold text-body-lg text-plum">This item has been sold</p>
         <Link to={`/search?category=${encodeURIComponent(listing.category)}`} className="btn-secondary mt-3 rounded-full">
           Browse similar items
         </Link>

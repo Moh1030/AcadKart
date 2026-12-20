@@ -7,25 +7,11 @@ import {
   Heart,
   Calendar,
   FileText,
-  Moon,
-  Sun,
   ArrowRight,
   X,
 } from 'lucide-react';
 import { useListings } from '@/features/listings/hooks/useListings';
 import { formatPrice } from '@/utils/format';
-
-function toggleDocumentTheme() {
-  const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-  const next = current === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  try {
-    localStorage.setItem('acadkart-theme', next);
-  } catch {
-    // ignore storage errors
-  }
-  return next;
-}
 
 export default function CommandPalette({ open, onClose }) {
   const navigate = useNavigate();
@@ -43,10 +29,6 @@ export default function CommandPalette({ open, onClose }) {
     }
   }, [open]);
 
-  const isDark =
-    typeof document !== 'undefined' &&
-    document.documentElement.getAttribute('data-theme') === 'dark';
-
   const quickActions = useMemo(
     () => [
       { id: 'act-sell', label: 'Post an Ad', hint: '/sell', icon: Plus, run: () => navigate('/sell') },
@@ -54,15 +36,8 @@ export default function CommandPalette({ open, onClose }) {
       { id: 'act-wish', label: 'My Wishlist', hint: '/wishlist', icon: Heart, run: () => navigate('/wishlist') },
       { id: 'act-events', label: 'Campus Events', hint: '/events', icon: Calendar, run: () => navigate('/events') },
       { id: 'act-req', label: 'Item Requests', hint: '/requirements', icon: FileText, run: () => navigate('/requirements') },
-      {
-        id: 'act-theme',
-        label: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
-        hint: 'Theme',
-        icon: isDark ? Sun : Moon,
-        run: () => toggleDocumentTheme(),
-      },
     ],
-    [navigate, isDark]
+    [navigate]
   );
 
   const results = useMemo(() => {
@@ -143,23 +118,23 @@ export default function CommandPalette({ open, onClose }) {
       <div className="absolute inset-0 bg-plum/60" onClick={onClose} />
       <div
         ref={dialogRef}
-        className="relative z-10 w-full max-w-lg bg-bg border-[1.5px] border-ink rounded-[14px] shadow-hard-lg overflow-hidden text-left"
+        className="relative z-10 w-full max-w-lg bg-cream border-[1.5px] border-plum rounded-[14px] shadow-hard-lg overflow-hidden text-left"
       >
-        <div className="flex items-center gap-2.5 px-4 py-3 border-b-[1.5px] border-dashed border-ink/30">
-          <Search className="w-4 h-4 text-ink/65 shrink-0" strokeWidth={1.75} />
+        <div className="flex items-center gap-2.5 px-4 py-3 border-b-[1.5px] border-dashed border-plum/30">
+          <Search className="w-4 h-4 text-plum/65 shrink-0" strokeWidth={1.75} />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search listings or jump to a page..."
-            className="flex-1 bg-transparent text-ink text-body-sm outline-none placeholder:text-ink/50"
+            className="flex-1 bg-transparent text-plum text-body-sm outline-none placeholder:text-plum/50"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close command palette"
-            className="p-1 rounded-md text-ink/65 hover:text-ink hover:bg-mint/35"
+            className="p-1 rounded-md text-plum/65 hover:text-plum hover:bg-mint/35"
           >
             <X className="w-4 h-4" strokeWidth={1.75} />
           </button>
@@ -167,7 +142,7 @@ export default function CommandPalette({ open, onClose }) {
 
         <ul className="max-h-80 overflow-y-auto p-2 space-y-1">
           {results.length === 0 ? (
-            <li className="py-8 text-center font-mono text-xs uppercase tracking-wider text-ink/60">
+            <li className="py-8 text-center font-mono text-xs uppercase tracking-wider text-plum/60">
               No matching listings or commands
             </li>
           ) : (
@@ -186,7 +161,7 @@ export default function CommandPalette({ open, onClose }) {
                     className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
                       selected
                         ? 'bg-mint text-plum border border-plum font-semibold'
-                        : 'text-ink border border-transparent hover:bg-mint/30'
+                        : 'text-plum border border-transparent hover:bg-mint/30'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
@@ -204,7 +179,7 @@ export default function CommandPalette({ open, onClose }) {
           )}
         </ul>
 
-        <div className="px-4 py-2 border-t-[1.5px] border-dashed border-ink/25 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-ink/60">
+        <div className="px-4 py-2 border-t-[1.5px] border-dashed border-plum/25 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-plum/60">
           <span>↑↓ Navigate · Enter Select</span>
           <span>Esc Close</span>
         </div>

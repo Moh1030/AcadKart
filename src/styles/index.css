@@ -3,66 +3,50 @@
 @tailwind utilities;
 
 :root {
-  /* Core 3-color palette — RGB channels for Tailwind opacity utilities */
-  --plum: 89 60 143;     /* #593c8f */
-  --mint: 168 213 186;   /* #a8d5ba */
-  --cream: 250 246 238;  /* #faf6ee */
-
-  /* Semantic light theme tokens */
-  --bg: var(--cream);
-  --ink: var(--plum);
-  --accent: var(--mint);
-  --fill: var(--plum);
-  --fill-ink: var(--cream);
-  --shadow-color: var(--plum);
-}
-
-[data-theme="dark"] {
-  /* Dark shade of plum strictly derived from the palette */
-  --bg: 36 24 57;
-  --ink: var(--cream);
-  --accent: var(--mint);
-  --fill: var(--mint);
-  --fill-ink: var(--plum);
-  --shadow-color: var(--mint);
+  /* Strict 3-color palette — RGB channels for Tailwind opacity utilities */
+  --plum: 89 60 143;     /* #593c8f — text, borders, primary buttons, nav, dark bands */
+  --mint: 168 213 186;   /* #a8d5ba — surfaces, cards, accents, highlights, hover sweeps */
+  --cream: 250 246 238;  /* #faf6ee — PAGE background ONLY + text/icons on plum */
 }
 
 @layer base {
   * {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    border-color: rgb(var(--ink) / 0.2);
+    border-color: rgb(var(--plum) / 0.2);
   }
 
   html {
-    background-color: rgb(var(--bg));
-    color: rgb(var(--ink));
+    background-color: rgb(var(--cream));
+    color: rgb(var(--plum));
   }
 
   body {
-    font-family: 'DM Sans', system-ui, sans-serif;
-    background-color: rgb(var(--bg));
-    color: rgb(var(--ink));
+    font-family: 'Manrope', system-ui, sans-serif;
+    background-color: rgb(var(--cream));
+    color: rgb(var(--plum));
     position: relative;
     min-height: 100vh;
+    font-size: 16px;
+    line-height: 1.6;
   }
 
-  /* Subtle tactile paper-grain overlay */
+  /* Subtle paper-grain texture (~4% opacity) */
   body::before {
     content: '';
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 60;
-    opacity: 0.05;
+    opacity: 0.04;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
     background-repeat: repeat;
     background-size: 180px 180px;
   }
 
-  h1, h2, h3, h4, .font-display {
-    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-    letter-spacing: -0.025em;
+  h1, h2, .font-display {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
   }
 
   .font-mono {
@@ -70,7 +54,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid rgb(var(--ink));
+    outline: 2px solid rgb(var(--plum));
     outline-offset: 2px;
   }
 
@@ -81,88 +65,218 @@
 }
 
 @layer components {
+  /* Eyebrow label */
+  .eyebrow {
+    font-family: 'Manrope', system-ui, sans-serif;
+    @apply text-[12px] font-bold uppercase tracking-[0.14em] text-plum/70;
+  }
+
+  /* Skewed mint highlighter swash behind one italic Instrument Serif word */
+  .highlighter {
+    position: relative;
+    display: inline-block;
+    font-style: italic;
+    color: rgb(var(--plum));
+    padding: 0 0.14em;
+    z-index: 0;
+  }
+
+  .highlighter::before {
+    content: '';
+    position: absolute;
+    inset: 0.08em -0.04em 0.04em -0.04em;
+    background-color: rgb(var(--mint));
+    transform: skewX(-6deg);
+    z-index: -1;
+    border-radius: 3px;
+  }
+
+  /* Inputs — transparent (shows cream canvas), 1.5px plum border, mint focus fill */
   .input-base {
-    @apply w-full bg-bg text-ink text-body-sm px-3.5 py-2.5 rounded-lg outline-none transition-colors duration-150 border-[1.5px] border-ink/35 focus:border-ink focus:ring-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink;
+    @apply w-full bg-transparent text-plum text-body-sm px-3.5 py-2.5 rounded-[10px] outline-none transition-colors duration-200 border-[1.5px] border-plum/50 focus:border-plum focus:bg-mint/25;
   }
 
   .input-base::placeholder {
-    @apply text-ink/45;
+    @apply text-plum/50;
+  }
+
+  /* ── Premium Button System ────────────────────────────────────────── */
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    font-family: 'Manrope', system-ui, sans-serif;
+    @apply inline-flex items-center justify-center gap-2.5 h-[52px] px-7 rounded-full font-bold text-[15px] tracking-[-0.01em] transition-transform duration-150 cursor-pointer disabled:pointer-events-none active:scale-[0.98];
   }
 
   .btn-primary {
-    background-color: rgb(var(--fill));
-    color: rgb(var(--fill-ink));
-    border: 1.5px solid rgb(var(--ink));
-    box-shadow: 3px 3px 0 rgb(var(--shadow-color));
-    @apply inline-flex items-center justify-center gap-2 font-semibold rounded-[10px] px-5 py-2.5 text-body-sm transition-transform duration-150 cursor-pointer disabled:opacity-50 disabled:pointer-events-none;
+    background-color: rgb(var(--plum));
+    color: rgb(var(--cream));
+    border: 1.5px solid rgb(var(--plum));
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: rgb(var(--mint));
+    transform: translateY(100%);
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: -1;
+  }
+
+  .btn-primary:hover:not(:disabled)::before {
+    transform: translateY(0);
   }
 
   .btn-primary:hover:not(:disabled) {
-    transform: translate(1.5px, 1.5px);
-    box-shadow: 1.5px 1.5px 0 rgb(var(--shadow-color));
+    color: rgb(var(--plum));
   }
 
-  .btn-primary:active:not(:disabled) {
-    transform: translate(3px, 3px);
-    box-shadow: 0 0 0 rgb(var(--shadow-color));
+  .btn-primary:disabled {
+    background-color: rgb(var(--plum) / 0.4);
+    border-color: rgb(var(--plum) / 0.4);
+    color: rgb(var(--cream));
+  }
+
+  .btn-primary-inverted {
+    background-color: rgb(var(--mint));
+    color: rgb(var(--plum));
+    border: 1.5px solid rgb(var(--mint));
+  }
+
+  .btn-primary-inverted::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: rgb(var(--cream));
+    transform: translateY(100%);
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: -1;
+  }
+
+  .btn-primary-inverted:hover:not(:disabled)::before {
+    transform: translateY(0);
   }
 
   .btn-secondary {
-    background-color: rgb(var(--bg));
-    color: rgb(var(--ink));
-    border: 1.5px solid rgb(var(--ink));
-    box-shadow: 3px 3px 0 rgb(var(--ink));
-    @apply inline-flex items-center justify-center gap-2 font-semibold rounded-[10px] px-5 py-2.5 text-body-sm transition-transform duration-150 cursor-pointer disabled:opacity-50 disabled:pointer-events-none;
+    background-color: transparent;
+    color: rgb(var(--plum));
+    border: 1.5px solid rgb(var(--plum));
   }
 
-  .btn-secondary:hover:not(:disabled) {
-    transform: translate(1.5px, 1.5px);
-    box-shadow: 1.5px 1.5px 0 rgb(var(--ink));
-    background-color: rgb(var(--mint) / 0.25);
+  .btn-secondary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: rgb(var(--mint));
+    transform: translateY(100%);
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: -1;
   }
 
-  .btn-secondary:active:not(:disabled) {
-    transform: translate(3px, 3px);
-    box-shadow: 0 0 0 rgb(var(--ink));
+  .btn-secondary:hover:not(:disabled)::before {
+    transform: translateY(0);
+  }
+
+  .btn-secondary:disabled {
+    opacity: 0.45;
   }
 
   .btn-danger {
     background-color: rgb(var(--plum));
     color: rgb(var(--cream));
-    border: 1.5px solid rgb(var(--ink));
-    box-shadow: 3px 3px 0 rgb(var(--shadow-color));
-    @apply inline-flex items-center justify-center gap-2 font-semibold rounded-[10px] px-5 py-2.5 text-body-sm transition-transform duration-150 cursor-pointer disabled:opacity-50 disabled:pointer-events-none;
+    border: 1.5px solid rgb(var(--plum));
   }
 
   .btn-danger:hover:not(:disabled) {
-    transform: translate(1.5px, 1.5px);
-    box-shadow: 1.5px 1.5px 0 rgb(var(--shadow-color));
+    background-color: rgb(var(--plum) / 0.88);
+  }
+
+  .btn-danger:disabled {
+    opacity: 0.45;
+  }
+
+  .btn-sm {
+    @apply h-[40px] px-5 text-[13px];
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 bg-transparent text-ink/75 hover:text-ink font-semibold px-3.5 py-2 text-body-sm transition-colors duration-150 hover:bg-ink/10 rounded-lg cursor-pointer;
+    font-family: 'Manrope', system-ui, sans-serif;
+    @apply inline-flex items-center justify-center gap-2 bg-transparent text-plum font-bold px-3.5 py-2 text-body-sm transition-colors duration-150 hover:bg-mint/40 rounded-full cursor-pointer;
   }
 
+  /* Tertiary / editorial link with left-to-right underline draw */
+  .btn-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: rgb(var(--plum));
+    font-weight: 700;
+    font-size: 14px;
+    padding-bottom: 2px;
+    cursor: pointer;
+  }
+
+  .btn-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background-color: rgb(var(--plum));
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .btn-link svg {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-link:hover svg {
+    transform: translateX(3px);
+  }
+
+  /* Circular 44px icon button */
+  .btn-icon {
+    @apply inline-flex items-center justify-center w-11 h-11 rounded-full bg-transparent text-plum border-[1.5px] border-plum transition-colors duration-200 hover:bg-mint cursor-pointer shrink-0;
+  }
+
+  /* Chips — fully rounded pills */
   .chip {
-    @apply inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-label-bold whitespace-nowrap transition-all duration-150 border-[1.5px];
+    @apply inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-bold tracking-wide whitespace-nowrap transition-colors duration-150 border-[1.5px];
   }
 
   .chip-default {
-    @apply bg-bg border-ink/30 text-ink hover:border-ink hover:bg-mint/30;
+    @apply bg-mint/25 border-plum/40 text-plum hover:border-plum hover:bg-mint;
   }
 
   .chip-active {
-    background-color: rgb(var(--fill));
-    color: rgb(var(--fill-ink));
-    border-color: rgb(var(--ink));
-    box-shadow: 2px 2px 0 rgb(var(--shadow-color));
+    @apply bg-plum text-cream border-plum;
   }
 
+  /* Cards — mint/30 surface over cream canvas, 1.5px plum border, hard offset shadow */
   .card {
-    background-color: rgb(var(--bg));
-    border: 1.5px solid rgb(var(--ink));
-    box-shadow: 4px 4px 0 rgb(var(--ink));
+    background-color: rgb(var(--mint) / 0.3);
+    border: 1.5px solid rgb(var(--plum));
+    box-shadow: 4px 4px 0 rgb(var(--plum) / 0.9);
     @apply rounded-[14px] overflow-hidden transition-transform duration-150;
+  }
+
+  .card-solid {
+    background-color: rgb(var(--mint));
+    border: 1.5px solid rgb(var(--plum));
+    box-shadow: 4px 4px 0 rgb(var(--plum) / 0.9);
+    @apply rounded-[14px] overflow-hidden;
   }
 
   .card-hover {
@@ -171,23 +285,24 @@
 
   .card-hover:hover {
     transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 rgb(var(--ink));
+    box-shadow: 2px 2px 0 rgb(var(--plum) / 0.9);
   }
 
   .card-hover:active {
     transform: translate(4px, 4px);
-    box-shadow: 0 0 0 rgb(var(--ink));
+    box-shadow: 0 0 0 rgb(var(--plum) / 0.9);
   }
 
-  /* Notched top-right ticket punch silhouette for notice-board cards */
+  /* Notched top-right ticket punch corner */
   .ticket-notch {
     clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   }
 
   .perforation {
-    border-top: 1.5px dashed rgb(var(--ink) / 0.35);
+    border-top: 1.5px dashed rgb(var(--plum) / 0.4);
   }
 
+  /* Tag-shaped DM Mono price label */
   .price-tag {
     font-family: 'DM Mono', ui-monospace, monospace;
     background-color: rgb(var(--mint));
@@ -197,6 +312,7 @@
     @apply inline-flex items-center pl-3.5 pr-2.5 py-0.5 text-sm font-medium tracking-tight;
   }
 
+  /* Rotated mint SOLD rubber stamp */
   .stamp-sold {
     background-color: rgb(var(--mint));
     color: rgb(var(--plum));
@@ -207,42 +323,38 @@
   }
 
   .badge {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border border-ink/25;
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border-[1.5px] border-plum;
   }
 
   .badge-verified {
     background-color: rgb(var(--mint));
     color: rgb(var(--plum));
-    border: 1.5px solid rgb(var(--plum));
   }
 
   .banner-error {
     background-color: rgb(var(--plum));
     color: rgb(var(--cream));
-    border: 1.5px solid rgb(var(--ink));
-    box-shadow: 3px 3px 0 rgb(var(--ink));
-    @apply flex items-start gap-2.5 px-4 py-3 rounded-[10px] text-body-sm font-medium;
+    border: 1.5px solid rgb(var(--plum));
+    box-shadow: 3px 3px 0 rgb(var(--plum) / 0.4);
+    @apply flex items-start gap-2.5 px-4 py-3 rounded-[10px] text-body-sm font-semibold;
   }
 
   .banner-success {
     background-color: rgb(var(--mint));
     color: rgb(var(--plum));
     border: 1.5px solid rgb(var(--plum));
-    box-shadow: 3px 3px 0 rgb(var(--plum));
-    @apply flex items-start gap-2.5 px-4 py-3 rounded-[10px] text-body-sm font-medium;
+    box-shadow: 3px 3px 0 rgb(var(--plum) / 0.9);
+    @apply flex items-start gap-2.5 px-4 py-3 rounded-[10px] text-body-sm font-semibold;
   }
 }
 
-/* Shimmer animation for skeletons — strictly plum opacity, no gray */
+/* Skeleton shimmer — strictly plum opacity (plum/10 -> plum/5) */
 @keyframes shimmer {
-  0% {
-    background-color: rgb(var(--ink) / 0.10);
+  0%, 100% {
+    background-color: rgb(var(--plum) / 0.1);
   }
   50% {
-    background-color: rgb(var(--ink) / 0.05);
-  }
-  100% {
-    background-color: rgb(var(--ink) / 0.10);
+    background-color: rgb(var(--plum) / 0.05);
   }
 }
 
@@ -250,26 +362,25 @@
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
-/* Scrollbar customization — plum tinted */
+/* Scrollbar — plum tinted */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgb(var(--bg));
+  background: rgb(var(--cream));
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgb(var(--ink) / 0.28);
+  background: rgb(var(--plum) / 0.35);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--ink) / 0.5);
+  background: rgb(var(--plum) / 0.6);
 }
 
-/* Hide scrollbar */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

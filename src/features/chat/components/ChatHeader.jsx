@@ -29,12 +29,12 @@ export default function ChatHeader({
   onReportClick,
 }) {
   return (
-    <div className="flex items-center gap-3 p-4 border-b border-ink/20 bg-bg shadow-xs w-full">
+    <div className="flex items-center gap-3 p-4 border-b border-plum/20 bg-cream shadow-xs w-full">
       <button
         type="button"
         aria-label="Back to conversations"
         onClick={onBack}
-        className="md:hidden p-2 rounded-lg hover:bg-ink/10 text-ink"
+        className="md:hidden p-2 rounded-lg hover:bg-plum/10 text-plum"
       >
         <ArrowLeft className="w-5 h-5" strokeWidth={1.75} />
       </button>
@@ -46,16 +46,16 @@ export default function ChatHeader({
           <img
             src={otherParty.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'}
             alt={otherParty.name}
-            className="w-10 h-10 rounded-full object-cover border border-ink/20 group-hover:opacity-80 transition-opacity"
+            className="w-10 h-10 rounded-full object-cover border border-plum/20 group-hover:opacity-80 transition-opacity"
           />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
-              <h2 className="text-body-md font-bold text-ink truncate group-hover:text-ink transition-colors">
+              <h2 className="text-body-md font-bold text-plum truncate group-hover:text-plum transition-colors">
                 {otherParty.name}
               </h2>
-              {isVerified && <BadgeCheck className="w-4 h-4 text-ink shrink-0" />}
+              {isVerified && <BadgeCheck className="w-4 h-4 text-plum shrink-0" />}
             </div>
-            <p className="font-mono text-[10px] text-ink/70 font-medium tracking-wide uppercase">Active now</p>
+            <p className="font-mono text-[10px] text-plum/70 font-medium tracking-wide uppercase">Active now</p>
           </div>
         </Link>
       )}
@@ -64,7 +64,7 @@ export default function ChatHeader({
           type="button"
           aria-label="Conversation options"
           onClick={onMenuToggle}
-          className="p-2 rounded-lg hover:bg-ink/10 text-ink/70"
+          className="p-2 rounded-lg hover:bg-plum/10 text-plum/70"
         >
           <MoreVertical className="w-5 h-5" strokeWidth={1.75} />
         </button>

@@ -62,22 +62,22 @@ export default function Careers() {
       />
 
       {/* Intro */}
-      <div className="card p-6 mb-8 bg-mint/30 border border-ink/40 rounded-2xl shadow-xs">
-        <p className="text-body-sm text-ink/70 leading-relaxed">
+      <div className="card p-6 mb-8 bg-mint/30 border border-plum/40 rounded-2xl shadow-xs">
+        <p className="text-body-sm text-plum/70 leading-relaxed">
           We're a small team on a big mission: to make college commerce safe, local, and student-friendly. If you're passionate about building products that make a real difference in students' lives, we'd love to hear from you.
         </p>
       </div>
 
       {/* Perks */}
       <section className="mb-8">
-        <h2 className="font-display text-2xl font-bold text-ink mb-4">Why Join Us</h2>
+        <h2 className="font-display text-2xl font-bold text-plum mb-4">Why Join Us</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           {perks.map((perk) => (
-            <div key={perk.title} className="card p-5 flex items-start gap-3 bg-bg border border-ink/20 rounded-2xl shadow-xs">
+            <div key={perk.title} className="card p-5 flex items-start gap-3 border border-plum/20 rounded-2xl shadow-xs">
               <span className="text-2xl shrink-0">{perk.icon}</span>
               <div>
-                <h3 className="font-display text-body-sm font-bold text-ink">{perk.title}</h3>
-                <p className="text-body-xs text-ink/70 mt-0.5">{perk.desc}</p>
+                <h3 className="font-display text-body-sm font-bold text-plum">{perk.title}</h3>
+                <p className="text-body-xs text-plum/70 mt-0.5">{perk.desc}</p>
               </div>
             </div>
           ))}
@@ -86,31 +86,31 @@ export default function Careers() {
 
       {/* Open roles */}
       <section className="mb-8">
-        <h2 className="font-display text-2xl font-bold text-ink mb-4">Open Positions</h2>
+        <h2 className="font-display text-2xl font-bold text-plum mb-4">Open Positions</h2>
         <div className="space-y-4">
           {roles.map((role) => (
-            <div key={role.title} className="card p-6 bg-bg border border-ink/20 rounded-2xl shadow-xs hover:shadow-hard-sm transition-all">
+            <div key={role.title} className="card p-6 border border-plum/20 rounded-2xl shadow-xs hover:shadow-hard-sm transition-all">
               <div className="flex flex-col sm:flex-row sm:items-start gap-4">
                 <div className="w-10 h-10 rounded-xl bg-mint/30 flex items-center justify-center shrink-0">
-                  <Briefcase className="w-5 h-5 text-ink" />
+                  <Briefcase className="w-5 h-5 text-plum" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-display text-body-md font-bold text-ink">{role.title}</h3>
-                  <div className="flex flex-wrap items-center gap-3 mt-1 text-body-xs text-ink/70">
-                    <span className="badge bg-ink/5 text-ink font-semibold">{role.department}</span>
+                  <h3 className="font-display text-body-md font-bold text-plum">{role.title}</h3>
+                  <div className="flex flex-wrap items-center gap-3 mt-1 text-body-xs text-plum/70">
+                    <span className="badge bg-plum/5 text-plum font-semibold">{role.department}</span>
                     <span className="flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-ink/50" />
+                      <MapPin className="w-3.5 h-3.5 text-plum/50" />
                       {role.location}
                     </span>
                     <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-ink/50" />
+                      <Clock className="w-3.5 h-3.5 text-plum/50" />
                       {role.type}
                     </span>
                   </div>
-                  <p className="text-body-xs text-ink/70 mt-2.5 leading-relaxed">{role.desc}</p>
+                  <p className="text-body-xs text-plum/70 mt-2.5 leading-relaxed">{role.desc}</p>
                   <div className="flex flex-wrap gap-1.5 mt-3">
                     {role.tags.map((tag) => (
-                      <span key={tag} className="px-2.5 py-0.5 rounded-full bg-mint/30 text-ink border border-ink/40 text-[10px] font-bold">{tag}</span>
+                      <span key={tag} className="px-2.5 py-0.5 rounded-full bg-mint/30 text-plum border border-plum/40 text-[10px] font-bold">{tag}</span>
                     ))}
                   </div>
                 </div>
@@ -124,9 +124,9 @@ export default function Careers() {
       </section>
 
       {/* General application */}
-      <div className="card p-8 text-center bg-bg border border-ink/20 rounded-2xl shadow-xs">
-        <h2 className="font-display text-body-lg font-bold text-ink mb-1">Don't see your role?</h2>
-        <p className="text-body-sm text-ink/70 mb-6">
+      <div className="card p-8 text-center border border-plum/20 rounded-2xl shadow-xs">
+        <h2 className="font-display text-body-lg font-bold text-plum mb-1">Don't see your role?</h2>
+        <p className="text-body-sm text-plum/70 mb-6">
           Send us your resume and we'll reach out when something opens up
         </p>
         <button className="btn-primary rounded-xl px-6">Send Open Application</button>

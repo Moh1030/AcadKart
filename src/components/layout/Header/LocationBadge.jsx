@@ -57,16 +57,16 @@ export default function LocationBadge() {
     <button
       type="button"
       onClick={handleDetectHeaderLocation}
-      className="flex items-center gap-1.5 text-ink/75 hover:text-ink transition-colors shrink-0 max-w-[120px] sm:max-w-[155px] text-left outline-none group"
+      className="flex items-center gap-1.5 text-plum/75 hover:text-plum transition-colors shrink-0 max-w-[120px] sm:max-w-[155px] text-left outline-none group"
       title="Click to detect live location"
       aria-label="Detect live location"
     >
-      <MapPin className="w-4 h-4 text-ink shrink-0" strokeWidth={1.75} />
+      <MapPin className="w-4 h-4 text-plum shrink-0" strokeWidth={1.75} />
       <div className="min-w-0 leading-tight">
-        <span className="hidden sm:block font-mono text-[9px] text-ink/55 uppercase tracking-wider">
+        <span className="hidden sm:block font-mono text-[9px] text-plum/55 uppercase tracking-wider">
           Location
         </span>
-        <span className="font-semibold truncate text-[11px] text-ink block sm:inline">
+        <span className="font-semibold truncate text-[11px] text-plum block sm:inline">
           <span className="hidden sm:inline">{locationLabel}</span>
           <span className="sm:hidden">{locationShortLabel}</span>
         </span>

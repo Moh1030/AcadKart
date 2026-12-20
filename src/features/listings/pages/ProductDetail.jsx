@@ -90,7 +90,7 @@ export default function ProductDetail() {
   if (!listing) {
     return (
       <div className="max-w-7xl mx-auto px-6 py-20 text-center">
-        <h1 className="text-3xl font-bold text-ink mb-4">Listing not found</h1>
+        <h1 className="text-3xl font-bold text-plum mb-4">Listing not found</h1>
         <button onClick={() => navigate('/')} className="btn-secondary">Back to Home</button>
       </div>
     );
@@ -147,7 +147,7 @@ export default function ProductDetail() {
               type="button"
               onClick={handleOpenReportModal}
               disabled={checkingReportStatus || alreadyReported}
-              className="flex items-center gap-1.5 font-mono text-xs text-ink/60 hover:text-ink transition-colors pt-2 disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-1.5 font-mono text-xs text-plum/60 hover:text-plum transition-colors pt-2 disabled:opacity-50 cursor-pointer"
             >
               <Flag className="w-3.5 h-3.5" strokeWidth={1.75} />
               {alreadyReported ? 'Reported — under review' : checkingReportStatus ? 'Checking...' : 'Report this listing'}

@@ -35,8 +35,8 @@ export default function TrustBanner() {
                 <Icon className="w-5 h-5" strokeWidth={1.75} />
               </div>
               <div>
-                <h3 className="font-display text-body-lg font-bold text-ink mb-1">{title}</h3>
-                <p className="text-body-sm text-ink/75 leading-relaxed">{desc}</p>
+                <h3 className="font-display text-body-lg font-bold text-plum mb-1">{title}</h3>
+                <p className="text-body-sm text-plum/75 leading-relaxed">{desc}</p>
               </div>
             </div>
           );

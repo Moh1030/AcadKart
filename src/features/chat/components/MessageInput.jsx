@@ -2,7 +2,7 @@ import { Send, Tag } from 'lucide-react';
 
 export default function MessageInput({ onSubmit, value, onChange, onOfferClick }) {
   return (
-    <form onSubmit={onSubmit} className="flex items-center gap-2.5 p-4 border-t-[1.5px] border-ink/25 bg-bg">
+    <form onSubmit={onSubmit} className="flex items-center gap-2.5 p-4 border-t-[1.5px] border-plum/25 bg-cream">
       {onOfferClick && (
         <button
           type="button"

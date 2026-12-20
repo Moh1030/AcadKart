@@ -21,10 +21,10 @@ export default function OwnerActionsPanel({
   onDeleteClick,
 }) {
   return (
-    <div className="card p-5 bg-mint/30 border-ink/40 space-y-4 pt-4 text-left">
+    <div className="card p-5 bg-mint/30 border-plum/40 space-y-4 pt-4 text-left">
       <div>
-        <p className="text-body-md font-semibold text-ink">This is your listing</p>
-        <p className="text-body-sm text-ink/70 mt-0.5">
+        <p className="text-body-md font-semibold text-plum">This is your listing</p>
+        <p className="text-body-sm text-plum/70 mt-0.5">
           {isSold ? "You've marked this item as sold." : 'Buyers will see a chat option here instead of this panel.'}
         </p>
       </div>
