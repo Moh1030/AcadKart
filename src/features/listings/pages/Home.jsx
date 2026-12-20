@@ -1,17 +1,26 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TrendingUp, ArrowRight, School, Globe, Clock } from 'lucide-react';
+import { ArrowRight, School, Globe, Clock } from 'lucide-react';
 import { useListings } from '@/features/listings/hooks/useListings';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { subscribeToCampusListings } from '@/features/listings/services/listings.service';
 import { getRecentlyViewed } from '@/utils/recentlyViewed';
+import { CATEGORIES } from '@/utils/types';
 import ProductCard from '@/features/listings/components/ProductCard';
-import AnimatedSection from '@/components/ui/AnimatedSection';
 import { CardSkeletonGrid } from '@/components/skeletons/CardSkeleton';
 import EmptyIllustration from '@/components/ui/EmptyIllustration';
 import HomeHero from '@/features/listings/components/Home/HomeHero';
 import CategoryChips from '@/features/listings/components/Home/CategoryChips';
+import HowItWorks from '@/features/listings/components/Home/HowItWorks';
 import TrustBanner from '@/features/listings/components/Home/TrustBanner';
+import ClosingCTA from '@/features/listings/components/Home/ClosingCTA';
+
+const FlowingMenu = lazy(() =>
+  import('@/components/reactbits/FlowingMenu/FlowingMenu')
+);
+const ScrollReveal = lazy(() =>
+  import('@/components/reactbits/ScrollReveal/ScrollReveal')
+);
 
 export default function Home() {
   const { listings, loading, getListing, ensureListing } = useListings();
@@ -46,7 +55,6 @@ export default function Home() {
     return () => unsub();
   }, [scope, user?.college]);
 
-  // Recently viewed IDs from localStorage
   const recentIds = useMemo(() => getRecentlyViewed(user?.id), [user?.id]);
 
   useEffect(() => {
@@ -60,44 +68,58 @@ export default function Home() {
     [recentIds, getListing]
   );
 
+  const allActiveListings = useMemo(
+    () =>
+      listings
+        .filter((l) => !l.status || l.status === 'active')
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)),
+    [listings]
+  );
+
+  const categoryMenuItems = useMemo(
+    () =>
+      CATEGORIES.map((cat) => {
+        const matches = allActiveListings.filter((l) => l.category === cat);
+        const thumbnails = matches
+          .map((l) => (Array.isArray(l.images) ? l.images[0] : ''))
+          .filter(Boolean)
+          .slice(0, 3);
+        return { label: cat, count: matches.length, thumbnails };
+      }),
+    [allActiveListings]
+  );
+
   const sourceListings =
     scope === 'campus' && canFilterCampus && !campusIndexFailed
       ? campusListings
       : listings;
 
-  const isLoading = scope === 'campus' && canFilterCampus && !campusIndexFailed ? campusLoading : loading;
+  const isLoading =
+    scope === 'campus' && canFilterCampus && !campusIndexFailed ? campusLoading : loading;
 
   const activeListings = sourceListings.filter((l) => !l.status || l.status === 'active');
   const recentListings = [...activeListings]
     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
     .slice(0, 8);
-  const featuredListings = activeListings.filter((l) => l.featured).slice(0, 4);
-  const trendingListings = [...activeListings]
-    .sort((a, b) => (b.views || 0) - (a.views || 0))
-    .slice(0, 4);
 
   return (
     <div className="bg-cream min-h-screen">
-      {/* Hero Section */}
+      {/* 1. Hero (cream canvas) */}
       <HomeHero
-        user={user}
-        activeListingsCount={listings.filter((l) => !l.status || l.status === 'active').length}
-        newestListings={listings
-          .filter((l) => !l.status || l.status === 'active')
-          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-          .slice(0, 4)}
+        activeListingsCount={allActiveListings.length}
+        newestListings={allActiveListings.slice(0, 4)}
       />
 
-      {/* Horizontal Category Marquee */}
+      {/* 2. Marquee band (solid plum) */}
       <CategoryChips />
 
       {/* Recently Viewed (hidden when empty) */}
       {recentlyViewed.length > 0 && (
-        <AnimatedSection className="max-w-7xl mx-auto px-4 md:px-6 pt-10 pb-2">
-          <div className="flex items-center gap-2.5 mb-6 border-b-[1.5px] border-dashed border-plum/30 pb-3">
+        <section className="max-w-7xl mx-auto px-4 md:px-6 pt-12">
+          <div className="flex items-center gap-2.5 mb-6 border-b-[1.5px] border-dashed border-plum/35 pb-3 text-left">
             <Clock className="w-4 h-4 text-plum shrink-0" strokeWidth={1.75} />
-            <h2 className="font-display text-xl md:text-2xl font-extrabold text-plum">
-              Recently Viewed
+            <h2 className="font-display text-3xl text-plum leading-none">
+              Recently viewed
             </h2>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
@@ -105,36 +127,64 @@ export default function Home() {
               <ProductCard key={`rv-${listing.id}`} listing={listing} />
             ))}
           </div>
-        </AnimatedSection>
+        </section>
       )}
 
-      {/* Recently Listed */}
-      <AnimatedSection id="recent-listings" className="max-w-7xl mx-auto px-4 md:px-6 py-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 border-b-[1.5px] border-dashed border-plum/30 pb-4">
-          <div className="text-left">
-            <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-plum">
-              Fresh on the Board
+      {/* 3. Categories FlowingMenu (cream canvas) */}
+      <section className="max-w-7xl mx-auto px-4 md:px-6 py-16 sm:py-20 text-left">
+        <div className="flex items-end justify-between gap-4 mb-8">
+          <div>
+            <p className="eyebrow mb-2">Browse by aisle</p>
+            <h2 className="font-display text-[clamp(2.25rem,5vw,4rem)] leading-[1] tracking-[-0.025em] text-plum">
+              Pick a <span className="highlighter">category</span>
             </h2>
-            <p className="text-body-sm text-plum/70 mt-1">
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/search')}
+            className="btn-link shrink-0"
+          >
+            All listings
+            <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+          </button>
+        </div>
+
+        <Suspense fallback={<div className="min-h-[240px]" />}>
+          <FlowingMenu
+            items={categoryMenuItems}
+            onItemClick={(cat) => navigate(`/search?category=${encodeURIComponent(cat)}`)}
+          />
+        </Suspense>
+      </section>
+
+      {/* 4. Recently listed near you (cream canvas) */}
+      <section id="recent-listings" className="max-w-7xl mx-auto px-4 md:px-6 pb-20">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 border-b-[1.5px] border-dashed border-plum/35 pb-5">
+          <div className="text-left">
+            <p className="eyebrow mb-2">Fresh pins</p>
+            <h2 className="font-display text-[clamp(2.25rem,5vw,4rem)] leading-[1] tracking-[-0.025em] text-plum">
+              Recently listed <span className="italic">near you</span>
+            </h2>
+            <p className="text-[15px] text-plum/75 mt-2">
               {scope === 'campus' && canFilterCampus
                 ? `Pinned by students at ${user.college}`
-                : 'Recently pinned items from students across India'}
+                : 'Pinned by verified students across India'}
             </p>
           </div>
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-4 flex-wrap">
             {canFilterCampus && (
               <div
                 role="tablist"
                 aria-label="Listing scope"
-                className="inline-flex items-center p-1 rounded-full bg-cream border-[1.5px] border-plum"
+                className="inline-flex items-center p-1 rounded-full bg-mint/30 border-[1.5px] border-plum"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={scope === 'campus'}
                   onClick={() => setScope('campus')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full font-mono text-[11px] font-medium transition-colors ${
-                    scope === 'campus' ? 'bg-plum text-cream' : 'text-plum hover:bg-mint/30'
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-[11px] font-medium transition-colors ${
+                    scope === 'campus' ? 'bg-plum text-cream' : 'text-plum hover:bg-mint'
                   }`}
                 >
                   <School className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -145,8 +195,8 @@ export default function Home() {
                   role="tab"
                   aria-selected={scope === 'all'}
                   onClick={() => setScope('all')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full font-mono text-[11px] font-medium transition-colors ${
-                    scope === 'all' ? 'bg-plum text-cream' : 'text-plum hover:bg-mint/30'
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-[11px] font-medium transition-colors ${
+                    scope === 'all' ? 'bg-plum text-cream' : 'text-plum hover:bg-mint'
                   }`}
                 >
                   <Globe className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -157,9 +207,10 @@ export default function Home() {
             <button
               type="button"
               onClick={() => navigate('/search')}
-              className="font-mono text-xs uppercase tracking-wider font-medium text-plum hover:underline underline-offset-4 transition-colors flex items-center gap-1.5 shrink-0"
+              className="btn-link shrink-0"
             >
-              View All <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+              View all
+              <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -169,12 +220,12 @@ export default function Home() {
         ) : recentListings.length === 0 ? (
           <div className="card p-12 text-center">
             <EmptyIllustration type="listings" className="w-32 h-24 mb-4" />
-            <h3 className="font-display text-xl font-bold text-plum mb-1">
+            <h3 className="font-display text-3xl text-plum mb-1">
               {scope === 'campus' ? 'No listings from your campus yet' : 'No active listings yet'}
             </h3>
-            <p className="text-body-sm text-plum/70 mb-5">
+            <p className="text-[15px] text-plum/75 mb-6">
               {scope === 'campus'
-                ? 'Switch to All India or be the first to pin something on your campus.'
+                ? 'Switch to All India or pin the first item on your campus.'
                 : 'Pin the first item for students to discover.'}
             </p>
             <div className="flex flex-wrap gap-3 justify-center">
@@ -182,7 +233,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setScope('all')}
-                  className="btn-secondary rounded-full"
+                  className="btn-secondary btn-sm"
                 >
                   Browse All India
                 </button>
@@ -190,71 +241,33 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => navigate('/sell')}
-                className="btn-primary rounded-full"
+                className="btn-primary btn-sm"
               >
                 Post an Ad
               </button>
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
-            {recentListings.map((listing) => (
-              <ProductCard key={listing.id} listing={listing} />
-            ))}
-          </div>
+          <Suspense fallback={<CardSkeletonGrid count={recentListings.length} />}>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
+              {recentListings.map((listing, idx) => (
+                <ScrollReveal key={listing.id} delay={Math.min(idx * 0.04, 0.24)}>
+                  <ProductCard listing={listing} />
+                </ScrollReveal>
+              ))}
+            </div>
+          </Suspense>
         )}
-      </AnimatedSection>
+      </section>
 
-      {/* Featured Listings */}
-      {featuredListings.length > 0 && (
-        <AnimatedSection className="max-w-7xl mx-auto px-4 md:px-6 py-10">
-          <div className="flex items-center gap-3 mb-8 border-b-[1.5px] border-dashed border-plum/30 pb-4">
-            <div className="w-9 h-9 rounded-[10px] bg-mint text-plum border-[1.5px] border-plum flex items-center justify-center shrink-0">
-              <TrendingUp className="w-5 h-5" strokeWidth={1.75} />
-            </div>
-            <div className="text-left">
-              <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-plum">
-                Featured Listings
-              </h2>
-              <p className="text-body-sm text-plum/70 mt-0.5">Handpicked items for campus life</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
-            {featuredListings.map((listing) => (
-              <ProductCard key={listing.id} listing={listing} />
-            ))}
-          </div>
-        </AnimatedSection>
-      )}
+      {/* 5. How it works (solid mint band) */}
+      <HowItWorks />
 
-      {/* Trending */}
-      {trendingListings.length > 0 && (
-        <AnimatedSection className="max-w-7xl mx-auto px-4 md:px-6 py-10 pb-16">
-          <div className="flex items-end justify-between gap-4 mb-8 border-b-[1.5px] border-dashed border-plum/30 pb-4">
-            <div className="text-left">
-              <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-plum">
-                Most Viewed
-              </h2>
-              <p className="text-body-sm text-plum/70 mt-1">Listings getting attention right now</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('/search?sort=views')}
-              className="font-mono text-xs uppercase tracking-wider font-medium text-plum hover:underline underline-offset-4 transition-colors flex items-center gap-1.5 shrink-0"
-            >
-              View All <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
-            </button>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
-            {trendingListings.map((listing) => (
-              <ProductCard key={listing.id} listing={listing} />
-            ))}
-          </div>
-        </AnimatedSection>
-      )}
-
-      {/* Trust Banner */}
+      {/* 6. Trust bento (cream canvas) */}
       <TrustBanner />
+
+      {/* 7. Closing CTA (solid plum band) */}
+      <ClosingCTA />
     </div>
   );
 }
