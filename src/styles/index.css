@@ -4,18 +4,31 @@
 
 :root {
   /* Strict 3-color palette — RGB channels for Tailwind opacity utilities */
-  --plum: 89 60 143;     /* #593c8f — text, borders, primary buttons, nav, dark bands */
-  --mint: 168 213 186;   /* #a8d5ba — surfaces, cards, accents, highlights, hover sweeps */
+  --plum: 89 60 143;     /* #593c8f — text, borders, primary fills, dark bands */
+  --mint: 168 213 186;   /* #a8d5ba — surfaces, cards, accents, hover sweeps */
   --cream: 250 246 238;  /* #faf6ee — PAGE background ONLY + text/icons on plum */
 
-  /* Fluid layout tokens */
-  --gutter: clamp(1rem, 4vw, 4.5rem);
-  --page-max: 1760px;
+  /* Robust padding-based layout tokens */
+  --gutter: clamp(1rem, 4vw, 4rem);
+  --page-max: 1600px;
   --header-h: 4.5rem;
+
+  /* 8pt spacing scale (larger values fluid via clamp) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: clamp(2rem, 3vw, 3rem);
+  --space-8: clamp(2.5rem, 4.5vw, 4rem);
+  --space-9: clamp(3.5rem, 6.5vw, 6rem);
+  --space-10: clamp(4rem, 8vw, 8rem);
 }
 
 @layer base {
-  * {
+  *, *::before, *::after {
+    box-sizing: border-box;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     border-color: rgb(var(--plum) / 0.2);
@@ -24,41 +37,33 @@
   html {
     background-color: rgb(var(--cream));
     color: rgb(var(--plum));
-    font-size: clamp(16px, 0.9vw + 4px, 20px);
-    overflow-x: clip;
+    font-size: 16px;
   }
 
   body {
-    font-family: 'Manrope', system-ui, sans-serif;
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
     background-color: rgb(var(--cream));
     color: rgb(var(--plum));
-    position: relative;
+    margin: 0;
     min-height: 100vh;
     font-size: 1rem;
     line-height: 1.6;
-    overflow-x: clip;
   }
 
-  /* Subtle paper-grain texture (~4% opacity) */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 60;
-    opacity: 0.04;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    background-size: 180px 180px;
-  }
-
-  h1, h2, .font-display {
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-weight: 400;
+  h1, h2, h3, .font-display {
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    font-weight: 600;
+    font-style: normal;
   }
 
   .font-mono {
-    font-family: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
+    font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  .font-wordmark {
+    font-family: 'Manrope', system-ui, sans-serif;
+    font-weight: 800;
+    font-style: normal;
   }
 
   :focus-visible {
@@ -73,74 +78,80 @@
 }
 
 @layer components {
-  /* Fluid page & reading containers — shared across header, footer, and all sections */
+  /* Robust padding-based container — never collapses even with w-full */
   .page-container {
-    width: min(100% - 2 * var(--gutter), var(--page-max));
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--page-max);
     margin-inline: auto;
+    padding-inline: var(--gutter);
   }
 
   .reading-container {
-    width: min(100% - 2 * var(--gutter), clamp(34rem, 52vw, 64rem));
+    box-sizing: border-box;
+    width: 100%;
+    max-width: clamp(34rem, 52vw, 60rem);
     margin-inline: auto;
+    padding-inline: var(--gutter);
   }
 
-  /* Fluid auto-fill product grid */
+  .section-pad {
+    padding-block: var(--space-10);
+  }
+
   .product-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(clamp(10rem, 15vw, 17rem), 1fr));
-    gap: clamp(0.75rem, 1.6vw, 1.75rem);
+    grid-template-columns: repeat(auto-fill, minmax(clamp(10.5rem, 16vw, 17rem), 1fr));
+    gap: clamp(0.75rem, 1.6vw, 1.5rem);
   }
 
-  /* Eyebrow label */
+  /* Eyebrow label — Geist Mono uppercase */
   .eyebrow {
-    font-family: 'Manrope', system-ui, sans-serif;
-    @apply text-[12px] font-bold uppercase tracking-[0.14em] text-plum/70;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    @apply text-[12px] font-medium uppercase tracking-[0.12em] text-plum/70;
   }
 
-  /* Skewed mint highlighter swash behind one italic Instrument Serif word */
-  .highlighter {
+  /* Flat mint highlight bar behind a single hero keyword (NO italic, NO skew) */
+  .highlight-bar {
     position: relative;
     display: inline-block;
-    font-style: italic;
-    color: rgb(var(--plum));
-    padding: 0 0.14em;
+    padding-inline: 0.14em;
     z-index: 0;
   }
 
-  .highlighter::before {
+  .highlight-bar::before {
     content: '';
     position: absolute;
-    inset: 0.08em -0.04em 0.04em -0.04em;
+    inset: 0.12em -0.02em 0.04em -0.02em;
     background-color: rgb(var(--mint));
-    transform: skewX(-6deg);
+    border-radius: 6px;
     z-index: -1;
-    border-radius: 3px;
   }
 
-  /* Inputs — transparent (shows cream canvas), 1.5px plum border, mint focus fill */
+  /* Inputs — transparent on cream, 1px plum/30 hairline, mint focus fill */
   .input-base {
-    @apply w-full bg-transparent text-plum text-body-sm px-3.5 py-2.5 rounded-[10px] outline-none transition-colors duration-200 border-[1.5px] border-plum/50 focus:border-plum focus:bg-mint/25;
+    @apply w-full bg-transparent text-plum text-body-sm px-3.5 py-2.5 rounded-[10px] outline-none transition-colors duration-200 border border-plum/30 focus:border-plum focus:bg-mint/25;
   }
 
   .input-base::placeholder {
     @apply text-plum/50;
   }
 
-  /* ── Premium Button System ────────────────────────────────────────── */
+  /* ── Minimal Premium Button System (44px default / 36px sm) ───────── */
   .btn-primary,
   .btn-secondary,
   .btn-danger {
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    font-family: 'Manrope', system-ui, sans-serif;
-    @apply inline-flex items-center justify-center gap-2.5 h-[52px] px-7 rounded-full font-bold text-[15px] tracking-[-0.01em] transition-transform duration-150 cursor-pointer disabled:pointer-events-none active:scale-[0.98];
+    font-family: 'Geist', system-ui, sans-serif;
+    @apply inline-flex items-center justify-center gap-2 h-[44px] px-5 rounded-full font-semibold text-[14px] tracking-[-0.01em] transition-transform duration-150 cursor-pointer disabled:pointer-events-none active:scale-[0.98];
   }
 
   .btn-primary {
     background-color: rgb(var(--plum));
     color: rgb(var(--cream));
-    border: 1.5px solid rgb(var(--plum));
+    border: 1px solid rgb(var(--plum));
   }
 
   .btn-primary::before {
@@ -149,7 +160,7 @@
     inset: 0;
     background-color: rgb(var(--mint));
     transform: translateY(100%);
-    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
     z-index: -1;
   }
 
@@ -170,7 +181,7 @@
   .btn-primary-inverted {
     background-color: rgb(var(--mint));
     color: rgb(var(--plum));
-    border: 1.5px solid rgb(var(--mint));
+    border: 1px solid rgb(var(--mint));
   }
 
   .btn-primary-inverted::before {
@@ -179,7 +190,7 @@
     inset: 0;
     background-color: rgb(var(--cream));
     transform: translateY(100%);
-    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
     z-index: -1;
   }
 
@@ -190,7 +201,7 @@
   .btn-secondary {
     background-color: transparent;
     color: rgb(var(--plum));
-    border: 1.5px solid rgb(var(--plum));
+    border: 1px solid rgb(var(--plum) / 0.4);
   }
 
   .btn-secondary::before {
@@ -199,7 +210,7 @@
     inset: 0;
     background-color: rgb(var(--mint));
     transform: translateY(100%);
-    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
     z-index: -1;
   }
 
@@ -207,41 +218,36 @@
     transform: translateY(0);
   }
 
-  .btn-secondary:disabled {
-    opacity: 0.45;
+  .btn-secondary:hover:not(:disabled) {
+    border-color: rgb(var(--plum));
   }
 
   .btn-danger {
     background-color: rgb(var(--plum));
     color: rgb(var(--cream));
-    border: 1.5px solid rgb(var(--plum));
+    border: 1px solid rgb(var(--plum));
   }
 
   .btn-danger:hover:not(:disabled) {
     background-color: rgb(var(--plum) / 0.88);
   }
 
-  .btn-danger:disabled {
-    opacity: 0.45;
-  }
-
   .btn-sm {
-    @apply h-[40px] px-5 text-[13px];
+    @apply h-[36px] px-4 text-[13px];
   }
 
   .btn-ghost {
-    font-family: 'Manrope', system-ui, sans-serif;
-    @apply inline-flex items-center justify-center gap-2 bg-transparent text-plum font-bold px-3.5 py-2 text-body-sm transition-colors duration-150 hover:bg-mint/40 rounded-full cursor-pointer;
+    font-family: 'Geist', system-ui, sans-serif;
+    @apply inline-flex items-center justify-center gap-2 bg-transparent text-plum font-medium px-3 py-1.5 text-body-sm transition-colors duration-150 hover:bg-mint/35 rounded-full cursor-pointer;
   }
 
-  /* Tertiary / editorial link with left-to-right underline draw */
   .btn-link {
     position: relative;
     display: inline-flex;
     align-items: center;
     gap: 6px;
     color: rgb(var(--plum));
-    font-weight: 700;
+    font-weight: 500;
     font-size: 14px;
     padding-bottom: 2px;
     cursor: pointer;
@@ -253,11 +259,11 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: 1.5px;
+    height: 1px;
     background-color: rgb(var(--plum));
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .btn-link:hover::after {
@@ -265,43 +271,40 @@
   }
 
   .btn-link svg {
-    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .btn-link:hover svg {
     transform: translateX(3px);
   }
 
-  /* Circular 44px icon button */
   .btn-icon {
-    @apply inline-flex items-center justify-center w-11 h-11 rounded-full bg-transparent text-plum border-[1.5px] border-plum transition-colors duration-200 hover:bg-mint cursor-pointer shrink-0;
+    @apply inline-flex items-center justify-center w-10 h-10 rounded-full bg-transparent text-plum border border-plum/25 transition-colors duration-150 hover:bg-mint/45 hover:border-plum/50 cursor-pointer shrink-0;
   }
 
-  /* Chips — fully rounded pills */
+  /* Chips */
   .chip {
-    @apply inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-bold tracking-wide whitespace-nowrap transition-colors duration-150 border-[1.5px];
+    @apply inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-medium whitespace-nowrap transition-colors duration-150 border;
   }
 
   .chip-default {
-    @apply bg-mint/25 border-plum/40 text-plum hover:border-plum hover:bg-mint;
+    @apply bg-transparent border-plum/25 text-plum hover:bg-mint/40 hover:border-plum/50;
   }
 
   .chip-active {
     @apply bg-plum text-cream border-plum;
   }
 
-  /* Cards — mint/30 surface over cream canvas, 1.5px plum border, hard offset shadow */
+  /* Cards — minimal flat mint/25 surface, 1px plum/25 hairline, 2px hover lift */
   .card {
-    background-color: rgb(var(--mint) / 0.3);
-    border: 1.5px solid rgb(var(--plum));
-    box-shadow: 4px 4px 0 rgb(var(--plum) / 0.9);
-    @apply rounded-[14px] overflow-hidden transition-transform duration-150;
+    background-color: rgb(var(--mint) / 0.25);
+    border: 1px solid rgb(var(--plum) / 0.25);
+    @apply rounded-[14px] overflow-hidden transition-transform duration-200;
   }
 
   .card-solid {
     background-color: rgb(var(--mint));
-    border: 1.5px solid rgb(var(--plum));
-    box-shadow: 4px 4px 0 rgb(var(--plum) / 0.9);
+    border: 1px solid rgb(var(--plum) / 0.25);
     @apply rounded-[14px] overflow-hidden;
   }
 
@@ -310,111 +313,67 @@
   }
 
   .card-hover:hover {
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 rgb(var(--plum) / 0.9);
+    transform: translateY(-2px);
+    border-color: rgb(var(--plum) / 0.5);
   }
 
-  .card-hover:active {
-    transform: translate(4px, 4px);
-    box-shadow: 0 0 0 rgb(var(--plum) / 0.9);
-  }
-
-  /* Notched top-right ticket punch corner */
-  .ticket-notch {
-    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
-  }
-
-  .perforation {
-    border-top: 1.5px dashed rgb(var(--plum) / 0.4);
-  }
-
-  /* Tag-shaped DM Mono price label */
-  .price-tag {
-    font-family: 'DM Mono', ui-monospace, monospace;
-    background-color: rgb(var(--mint));
-    color: rgb(var(--plum));
-    border: 1.5px solid rgb(var(--plum));
-    clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
-    @apply inline-flex items-center pl-3.5 pr-2.5 py-0.5 text-sm font-medium tracking-tight;
-  }
-
-  /* Rotated mint SOLD rubber stamp */
+  /* Sold / Rented out rubber stamp */
   .stamp-sold {
     background-color: rgb(var(--mint));
     color: rgb(var(--plum));
-    border: 2px solid rgb(var(--plum));
-    font-family: 'DM Mono', ui-monospace, monospace;
-    transform: rotate(-10deg);
-    @apply inline-block px-3 py-1 text-xs font-medium uppercase tracking-[0.18em];
+    border: 1.5px solid rgb(var(--plum));
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    transform: rotate(-8deg);
+    @apply inline-block px-3 py-1 rounded-[6px] text-[11px] font-semibold uppercase tracking-[0.14em];
+  }
+
+  .price-tag {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    @apply text-plum font-semibold tracking-tight;
   }
 
   .badge {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border-[1.5px] border-plum;
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium uppercase tracking-wider border border-plum/30;
   }
 
   .badge-verified {
     background-color: rgb(var(--mint));
     color: rgb(var(--plum));
+    border-color: rgb(var(--plum) / 0.35);
   }
 
   .banner-error {
     background-color: rgb(var(--plum));
     color: rgb(var(--cream));
-    border: 1.5px solid rgb(var(--plum));
-    box-shadow: 3px 3px 0 rgb(var(--plum) / 0.4);
-    @apply flex items-start gap-2.5 px-4 py-3 rounded-[10px] text-body-sm font-semibold;
+    @apply flex items-start gap-2.5 px-4 py-3 rounded-[10px] text-body-sm font-medium;
   }
 
   .banner-success {
     background-color: rgb(var(--mint));
     color: rgb(var(--plum));
-    border: 1.5px solid rgb(var(--plum));
-    box-shadow: 3px 3px 0 rgb(var(--plum) / 0.9);
-    @apply flex items-start gap-2.5 px-4 py-3 rounded-[10px] text-body-sm font-semibold;
+    border: 1px solid rgb(var(--plum) / 0.3);
+    @apply flex items-start gap-2.5 px-4 py-3 rounded-[10px] text-body-sm font-medium;
   }
 }
 
-/* Skeleton shimmer — strictly plum opacity (plum/10 -> plum/5) */
+/* Skeleton shimmer — strictly plum opacity */
 @keyframes shimmer {
-  0%, 100% {
-    background-color: rgb(var(--plum) / 0.1);
-  }
-  50% {
-    background-color: rgb(var(--plum) / 0.05);
-  }
+  0%, 100% { background-color: rgb(var(--plum) / 0.09); }
+  50% { background-color: rgb(var(--plum) / 0.04); }
 }
 
 .animate-shimmer {
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
-/* Scrollbar — plum tinted */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgb(var(--cream)); }
+::-webkit-scrollbar-thumb { background: rgb(var(--plum) / 0.25); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--plum) / 0.5); }
 
-::-webkit-scrollbar-track {
-  background: rgb(var(--cream));
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgb(var(--plum) / 0.35);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--plum) / 0.6);
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

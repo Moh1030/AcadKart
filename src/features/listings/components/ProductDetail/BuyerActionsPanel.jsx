@@ -25,7 +25,11 @@ export default function BuyerActionsPanel({
     <div className="flex flex-col sm:flex-row gap-3 pt-2 text-left">
       <button type="button" onClick={onChatClick} disabled={starting} className="btn-primary flex-1 rounded-full">
         <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
-        {starting ? 'Starting chat...' : 'Chat with Seller'}
+        {starting
+          ? 'Starting chat...'
+          : listing.listingType === 'rent'
+          ? 'Chat to rent'
+          : 'Chat with Seller'}
       </button>
       {onOfferClick && (
         <button type="button" onClick={onOfferClick} disabled={starting} className="btn-secondary rounded-full">

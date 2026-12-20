@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Store } from 'lucide-react';
+import { BRAND } from '@/config/brand';
 
 export function BrandTile({ size = 'md', className = '' }) {
   const dims = size === 'lg' ? 'w-12 h-12' : 'w-9 h-9';
@@ -21,12 +22,12 @@ export function BrandWordmark({
 }) {
   return (
     <span
-      className={`font-sans font-extrabold not-italic leading-none inline-flex items-baseline ${
+      className={`font-wordmark not-italic leading-none inline-flex items-baseline ${
         tight ? 'tracking-[-0.06em]' : 'tracking-[-0.045em]'
       } ${onPlum ? 'text-cream' : 'text-plum'} ${className}`}
       style={sizeStyle}
     >
-      Acadkart
+      {BRAND.name}
       <span
         aria-hidden="true"
         className="inline-block rounded-full bg-mint border-[1.5px] border-plum shrink-0 ml-[0.06em]"

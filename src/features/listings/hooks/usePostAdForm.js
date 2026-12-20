@@ -47,6 +47,9 @@ export function usePostAdForm() {
   const [images, setImages] = useState([]);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
+  const [listingType, setListingType] = useState('sale');
+  const [rentPeriod, setRentPeriod] = useState('week');
+  const [deposit, setDeposit] = useState('');
   const [price, setPrice] = useState('');
   const [condition, setCondition] = useState('Good');
   const [description, setDescription] = useState('');
@@ -66,6 +69,9 @@ export function usePostAdForm() {
       setImages(existingListing.images || []);
       setTitle(existingListing.title);
       setCategory(existingListing.category);
+      setListingType(existingListing.listingType === 'rent' ? 'rent' : 'sale');
+      if (existingListing.rentPeriod) setRentPeriod(existingListing.rentPeriod);
+      if (typeof existingListing.deposit === 'number') setDeposit(String(existingListing.deposit));
       setPrice(String(existingListing.price));
       setCondition(existingListing.condition);
       setDescription(existingListing.description);
@@ -159,7 +165,17 @@ export function usePostAdForm() {
           ? customMeetupSpot.trim().slice(0, 40)
           : meetupSpot;
 
+      const rentFields =
+        listingType === 'rent'
+          ? {
+              listingType: 'rent',
+              rentPeriod,
+              ...(deposit !== '' && Number(deposit) >= 0 ? { deposit: Number(deposit) } : {}),
+            }
+          : { listingType: 'sale' };
+
       const extraFields = {
+        ...rentFields,
         ...(finalMeetupSpot ? { meetupSpot: finalMeetupSpot } : {}),
         ...(category === 'Textbooks' && branch ? { branch } : {}),
         ...(category === 'Textbooks' && semester ? { semester } : {}),
@@ -216,6 +232,12 @@ export function usePostAdForm() {
     setTitle,
     category,
     setCategory,
+    listingType,
+    setListingType,
+    rentPeriod,
+    setRentPeriod,
+    deposit,
+    setDeposit,
     price,
     setPrice,
     condition,

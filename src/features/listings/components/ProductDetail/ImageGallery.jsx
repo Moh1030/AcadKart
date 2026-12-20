@@ -23,7 +23,7 @@ export default function ImageGallery({ images, activeImage, setActiveImage, isSo
             className={`w-full h-full object-cover transition-opacity duration-500 ${isSold ? 'grayscale opacity-70' : ''}`}
           />
         </div>
-        <ListingStatusBadge status={listing.status} size="md" />
+        <ListingStatusBadge status={listing.status} listingType={listing.listingType} size="md" />
         <PriceDropBadge listing={listing} isSold={isSold} className="absolute top-4 left-4 px-3 py-1.5" />
       </div>
       {images.length > 1 && (

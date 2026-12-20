@@ -16,6 +16,12 @@ export default function PostAd() {
     setTitle,
     category,
     setCategory,
+    listingType,
+    setListingType,
+    rentPeriod,
+    setRentPeriod,
+    deposit,
+    setDeposit,
     price,
     setPrice,
     condition,
@@ -48,6 +54,39 @@ export default function PostAd() {
       />
 
       <form onSubmit={handleSubmit} className="space-y-6 text-left">
+        {/* Listing type segmented control: Sell | Rent out */}
+        <div className="card p-5 sm:p-6">
+          <span className="text-body-sm font-semibold text-plum mb-3 block">
+            I want to
+          </span>
+          <div
+            role="tablist"
+            aria-label="Listing type"
+            className="inline-flex items-center p-1 rounded-full border border-plum/25 bg-cream"
+          >
+            {[
+              { key: 'sale', label: 'Sell' },
+              { key: 'rent', label: 'Rent out' },
+            ].map((opt) => {
+              const selected = listingType === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setListingType(opt.key)}
+                  className={`px-6 py-2 rounded-full text-sm font-semibold transition-colors ${
+                    selected ? 'bg-plum text-cream' : 'text-plum hover:bg-mint/40'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Photos */}
         <div className="card p-5 sm:p-6 border border-plum/20 rounded-2xl shadow-sm">
           <label className="text-body-sm font-semibold text-plum mb-3 block">
@@ -171,25 +210,73 @@ export default function PostAd() {
           </div>
         )}
 
-        {/* Price */}
-        <div className="card p-5 sm:p-6 border border-plum/20 rounded-2xl shadow-sm">
-          <label htmlFor="ad-price" className="text-body-sm font-semibold text-plum mb-2 block">
-            Price (₹) <span className="text-plum">*</span>
-          </label>
-          <div className="relative">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-body-sm font-bold text-plum/50">
-              ₹
-            </span>
-            <input
-              id="ad-price"
-              type="number"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              placeholder="0"
-              min="0"
-              max="1000000"
-              className="input-base pl-8"
-            />
+        {/* Price (+ Rent period & deposit when Rent out) */}
+        <div className="card p-5 sm:p-6 space-y-4">
+          <div className={`grid grid-cols-1 ${listingType === 'rent' ? 'sm:grid-cols-3' : ''} gap-4`}>
+            <div>
+              <label htmlFor="ad-price" className="text-body-sm font-semibold text-plum mb-2 block">
+                {listingType === 'rent' ? `Rent per ${rentPeriod} (₹)` : 'Price (₹)'}{' '}
+                <span className="text-plum">*</span>
+              </label>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-mono text-sm text-plum/60">
+                  ₹
+                </span>
+                <input
+                  id="ad-price"
+                  type="number"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  placeholder="0"
+                  min="0"
+                  max="1000000"
+                  className="input-base pl-8 font-mono"
+                />
+              </div>
+            </div>
+
+            {listingType === 'rent' && (
+              <>
+                <div>
+                  <label htmlFor="ad-period" className="text-body-sm font-semibold text-plum mb-2 block">
+                    Period <span className="text-plum">*</span>
+                  </label>
+                  <div className="relative">
+                    <select
+                      id="ad-period"
+                      value={rentPeriod}
+                      onChange={(e) => setRentPeriod(e.target.value)}
+                      className="input-base appearance-none pr-10 cursor-pointer"
+                    >
+                      <option value="day">Per day</option>
+                      <option value="week">Per week</option>
+                      <option value="month">Per month</option>
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-plum/60 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="ad-deposit" className="text-body-sm font-semibold text-plum mb-2 block">
+                    Deposit (₹, optional)
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 font-mono text-sm text-plum/60">
+                      ₹
+                    </span>
+                    <input
+                      id="ad-deposit"
+                      type="number"
+                      value={deposit}
+                      onChange={(e) => setDeposit(e.target.value)}
+                      placeholder="0"
+                      min="0"
+                      max="100000"
+                      className="input-base pl-8 font-mono"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
 

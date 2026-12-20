@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Info, Shield, HelpCircle, BookOpen, Users, Briefcase, Calendar } from 'lucide-react';
 import { BrandTile, BrandWordmark } from '@/components/layout/Header/Logo';
+import { BRAND } from '@/config/brand';
 
 export default function Footer() {
   const sections = [
@@ -75,7 +76,7 @@ export default function Footer() {
           </div>
           <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <p className="font-mono text-xs text-cream/75">
-              © 2026 Acadkart. Designed and conceptualized by Mohit Kumar Agarwal, Kolkata.
+              © 2026 {BRAND.name}. Designed and conceptualized by Mohit Kumar Agarwal, Kolkata.
             </p>
             <div className="flex items-center gap-6 font-mono text-xs text-cream/85">
               <Link to="/community-rules" className="hover:underline underline-offset-4">Terms</Link>

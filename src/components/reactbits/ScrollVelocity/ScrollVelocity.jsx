@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
 /**
- * ScrollVelocity — solid plum marquee band with Instrument Serif italic cream text
+ * ScrollVelocity — solid plum marquee band with Instrument Serif not-italic cream text
  * and small mint star separators. Pauses on hover; static under prefers-reduced-motion.
  */
 export default function ScrollVelocity({
@@ -22,7 +22,7 @@ export default function ScrollVelocity({
             key={item}
             type="button"
             onClick={() => onItemClick?.(item)}
-            className="font-display italic text-3xl text-cream hover:underline underline-offset-4 shrink-0 cursor-pointer"
+            className="font-display not-italic text-3xl text-cream hover:underline underline-offset-4 shrink-0 cursor-pointer"
           >
             {item}
           </button>
@@ -38,7 +38,7 @@ export default function ScrollVelocity({
           <button
             type="button"
             onClick={() => onItemClick?.(item)}
-            className="font-display italic text-3xl sm:text-4xl text-cream hover:opacity-80 cursor-pointer whitespace-nowrap"
+            className="font-display not-italic text-3xl sm:text-4xl text-cream hover:opacity-80 cursor-pointer whitespace-nowrap"
           >
             {item}
           </button>

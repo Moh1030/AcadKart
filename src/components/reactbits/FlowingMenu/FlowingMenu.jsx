@@ -49,7 +49,7 @@ export default function FlowingMenu({ items = [], onItemClick }) {
                 </span>
                 <span
                   className={`font-display text-[clamp(2rem,4vw,3.25rem)] leading-none text-plum tracking-[-0.02em] transition-all duration-200 ${
-                    isHovered ? 'italic translate-x-2' : ''
+                    isHovered ? 'not-italic translate-x-2' : ''
                   }`}
                 >
                   {item.label}

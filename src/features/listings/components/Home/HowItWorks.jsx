@@ -31,7 +31,7 @@ export default function HowItWorks() {
       <div className="page-container text-left">
         <p className="eyebrow mb-3">How it works</p>
         <h2 className="font-display text-[clamp(2.25rem,5vw,4rem)] leading-[1] tracking-[-0.025em] text-plum mb-12 max-w-2xl">
-          Three simple steps from dorm shelf to <span className="italic">sold</span>.
+          Three simple steps from dorm shelf to <span className="not-italic">sold</span>.
         </h2>
 
         <Suspense fallback={null}>

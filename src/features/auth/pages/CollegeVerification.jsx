@@ -5,6 +5,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { PageHeader } from '@/components/layout/Breadcrumbs';
 import { useToast } from '@/hooks/useToast';
 import { sendVerificationEmail, checkEmailVerified, submitCollegeId, subscribeToVerificationRequest } from '@/features/auth/services/verification.service';
+import { BRAND } from '@/config/brand';
 
 
 export default function CollegeVerification() {
@@ -215,7 +216,7 @@ export default function CollegeVerification() {
               <div className="text-left">
                 <p className="text-body-sm font-bold text-plum">Why verify?</p>
                 <p className="text-body-xs text-plum/70 mt-0.5 leading-relaxed">
-                  Verification builds trust on Acadkart. Verified sellers get more views, faster sales, and can participate in chat.
+                  Verification builds trust on {BRAND.name}. Verified sellers get more views, faster sales, and can participate in chat.
                 </p>
               </div>
             </div>

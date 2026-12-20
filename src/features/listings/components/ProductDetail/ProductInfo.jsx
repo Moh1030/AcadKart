@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Heart, Share2, MapPin, Eye, Clock, ShieldCheck, BookOpen } from 'lucide-react';
 import ConditionBadge from '@/features/listings/components/ConditionBadge';
-import { formatPrice, formatTimeAgo } from '@/utils/format';
+import { formatListingPrice, formatPrice, formatTimeAgo } from '@/utils/format';
 import { formatDistance } from '@/utils/geo';
 import { useToast } from '@/hooks/useToast';
 import ClickSpark from '@/components/reactbits/ClickSpark/ClickSpark';
+import { BRAND } from '@/config/brand';
 
 export default function ProductInfo({ listing, wished, toggleWishlist, distance }) {
   const { showToast } = useToast();
@@ -13,7 +14,7 @@ export default function ProductInfo({ listing, wished, toggleWishlist, distance 
     const shareUrl = window.location.href;
     const shareData = {
       title: listing.title,
-      text: `${listing.title} — ${formatPrice(listing.price)} on Acadkart`,
+      text: `${listing.title} — ${formatListingPrice(listing)} on ${BRAND.name}`,
       url: shareUrl,
     };
     try {
@@ -79,9 +80,19 @@ export default function ProductInfo({ listing, wished, toggleWishlist, distance 
         </div>
       </div>
 
-      <div className="flex items-baseline gap-3">
-        <span className="price-tag !text-2xl !pl-5 !pr-4 !py-1">{formatPrice(listing.price)}</span>
-        {listing.originalPrice && listing.originalPrice > listing.price && (
+      <div className="flex flex-wrap items-baseline gap-3">
+        <span className="price-tag text-3xl font-semibold">{formatListingPrice(listing)}</span>
+        {listing.listingType === 'rent' && (
+          <span className="px-2.5 py-0.5 rounded-full bg-plum text-cream font-mono text-[11px] uppercase tracking-wider">
+            For rent
+          </span>
+        )}
+        {listing.listingType === 'rent' && typeof listing.deposit === 'number' && listing.deposit > 0 && (
+          <span className="font-mono text-sm text-plum/75">
+            Deposit {formatPrice(listing.deposit)}
+          </span>
+        )}
+        {listing.listingType !== 'rent' && listing.originalPrice && listing.originalPrice > listing.price && (
           <span className="font-mono text-body-lg text-plum/50 line-through">
             {formatPrice(listing.originalPrice)}
           </span>

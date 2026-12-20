@@ -4,6 +4,7 @@ import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { BrandTile, BrandWordmark } from '@/components/layout/Header/Logo';
+import { BRAND } from '@/config/brand';
 
 
 export default function Login() {
@@ -51,7 +52,7 @@ export default function Login() {
             <BrandWordmark className="text-3xl" />
           </Link>
           <h1 className="font-display text-3xl font-bold text-plum mb-1">Welcome back</h1>
-          <p className="text-body-sm text-plum/70">Sign in to your Acadkart account</p>
+          <p className="text-body-sm text-plum/70">Sign in to your {BRAND.name} account</p>
         </div>
 
         <div className="card p-6 sm:p-8 border border-plum/20 rounded-2xl shadow-sm">
@@ -110,7 +111,7 @@ export default function Login() {
 
           <div className="mt-6 pt-4 border-t border-plum/20 text-center">
             <p className="text-body-sm text-plum/70">
-              New to Acadkart?{' '}
+              New to {BRAND.name}?{' '}
               <Link to="/signup" className="text-plum font-semibold hover:underline">
                 Create an account
               </Link>

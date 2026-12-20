@@ -18,7 +18,7 @@ function labelFromAddress(area, city, state) {
   return parts.length > 0 ? parts.join(', ') : 'Location unavailable';
 }
 
-export default function LocationBadge() {
+export default function LocationBadge({ className = '' }) {
   const { showToast } = useToast();
   const { location: geoLoc, isRealLocation } = useGeolocation();
   const [headerLoc, setHeaderLoc] = useState(null);
@@ -40,8 +40,7 @@ export default function LocationBadge() {
     }
   }, [isRealLocation, geoLoc, headerLoc, resolvingLoc]);
 
-  const locationLabel = headerLoc ? headerLoc.label : 'Set your location';
-  const locationShortLabel = headerLoc ? (headerLoc.shortLabel || headerLoc.label) : 'Set location';
+  const locationLabel = headerLoc ? headerLoc.shortLabel || headerLoc.label : 'Set location';
 
   const handleDetectHeaderLocation = async () => {
     showToast('Detecting your location...', 'info');
@@ -49,12 +48,7 @@ export default function LocationBadge() {
       const loc = await detectUserLocation();
       const label = labelFromAddress(loc.area, loc.city, loc.state);
       const shortLabel = loc.area || loc.city || 'Location';
-      setHeaderLoc({
-        lat: loc.lat,
-        lng: loc.lng,
-        label,
-        shortLabel,
-      });
+      setHeaderLoc({ lat: loc.lat, lng: loc.lng, label, shortLabel });
       showToast(`Location updated to ${label}!`, 'success');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to detect location.';
@@ -66,20 +60,12 @@ export default function LocationBadge() {
     <button
       type="button"
       onClick={handleDetectHeaderLocation}
-      className="flex items-center gap-1.5 text-plum/75 hover:text-plum transition-colors shrink-0 max-w-[120px] sm:max-w-[155px] text-left outline-none group"
-      title="Click to detect live location"
+      title={headerLoc ? headerLoc.label : 'Click to detect live location'}
       aria-label="Detect live location"
+      className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-plum/25 text-xs font-medium text-plum hover:bg-mint/35 transition-colors whitespace-nowrap shrink-0 max-w-[16ch] ${className}`}
     >
-      <MapPin className="w-4 h-4 text-plum shrink-0" strokeWidth={1.75} />
-      <div className="min-w-0 leading-tight">
-        <span className="hidden sm:block font-mono text-[9px] text-plum/55 uppercase tracking-wider">
-          Location
-        </span>
-        <span className="font-semibold truncate text-[11px] text-plum block sm:inline">
-          <span className="hidden sm:inline">{locationLabel}</span>
-          <span className="sm:hidden">{locationShortLabel}</span>
-        </span>
-      </div>
+      <MapPin className="w-3.5 h-3.5 text-plum shrink-0" strokeWidth={1.75} />
+      <span className="truncate">{locationLabel}</span>
     </button>
   );
 }

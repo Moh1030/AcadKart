@@ -4,6 +4,7 @@ import { Mail, Lock, User, School, ArrowRight, Phone, CreditCard, Ticket } from 
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { BrandTile, BrandWordmark } from '@/components/layout/Header/Logo';
+import { BRAND } from '@/config/brand';
 import { sendVerificationEmail } from '@/features/auth/services/verification.service';
 import { getStates, getCities, searchColleges } from '@/utils/colleges';
 
@@ -136,7 +137,7 @@ export default function SignUp() {
             <BrandTile size="lg" className="shadow-hard-sm" />
             <BrandWordmark className="text-3xl" />
           </Link>
-          <h1 className="text-headline-lg text-on-surface mb-1">Join Acadkart</h1>
+          <h1 className="text-headline-lg text-plum mb-1">Join {BRAND.name}</h1>
           <p className="text-body-lg text-on-surface-variant">Create your account to start buying & selling</p>
         </div>
 

@@ -7,7 +7,7 @@ const ScrollVelocity = lazy(() =>
 );
 
 /**
- * Marquee Band (Section 2) — solid plum background, Instrument Serif italic cream text, mint stars.
+ * Marquee Band (Section 2) — solid plum background, Instrument Serif not-italic cream text, mint stars.
  */
 export default function CategoryChips() {
   const navigate = useNavigate();
@@ -21,7 +21,7 @@ export default function CategoryChips() {
         fallback={
           <div className="page-container flex items-center gap-6 overflow-x-auto no-scrollbar">
             {CATEGORIES.map((cat) => (
-              <span key={cat} className="font-display italic text-3xl text-cream shrink-0">
+              <span key={cat} className="font-display not-italic text-3xl text-cream shrink-0">
                 {cat}
               </span>
             ))}
