@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Store, Info, Shield, HelpCircle, BookOpen, Users, Briefcase } from 'lucide-react';
+import { Info, Shield, HelpCircle, BookOpen, Users, Briefcase, Store } from 'lucide-react';
+import { BrandTile, BrandWordmark } from '@/components/layout/Header/Logo';
 
 export default function Footer() {
   const sections = [
@@ -33,10 +34,8 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="col-span-2 md:col-span-1">
             <Link to="/" className="inline-flex items-center gap-2.5 mb-4">
-              <div className="w-9 h-9 rounded-[10px] bg-mint text-plum border-[1.5px] border-mint flex items-center justify-center">
-                <Store className="w-5 h-5" strokeWidth={1.75} />
-              </div>
-              <span className="font-display text-2xl italic text-cream tracking-tight">Acadkart</span>
+              <BrandTile />
+              <BrandWordmark onPlum className="text-2xl" />
             </Link>
             <p className="text-body-sm text-cream/80 max-w-xs leading-relaxed">
               The peer-to-peer notice board for verified college students. Buy, sell, and swap safely on your campus.
@@ -65,10 +64,14 @@ export default function Footer() {
           ))}
         </div>
 
-        {/* Oversized editorial Instrument Serif wordmark (~12vw) */}
+        {/* Oversized bold Manrope wordmark */}
         <div className="mt-12 pt-8 border-t-[1.5px] border-dashed border-cream/30">
-          <div className="font-display italic font-normal text-cream tracking-[-0.04em] leading-[0.88] text-[clamp(3.75rem,12vw,11rem)] select-none overflow-hidden">
-            Acadkart
+          <div className="select-none overflow-hidden py-2">
+            <BrandWordmark
+              onPlum
+              tight
+              sizeStyle={{ fontSize: 'clamp(4rem, 16vw, 18rem)' }}
+            />
           </div>
           <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <p className="font-mono text-xs text-cream/75">

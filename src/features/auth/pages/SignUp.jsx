@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Store, Mail, Lock, User, School, ArrowRight, Phone, CreditCard, Ticket } from 'lucide-react';
+import { Mail, Lock, User, School, ArrowRight, Phone, CreditCard, Ticket } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
+import { BrandTile, BrandWordmark } from '@/components/layout/Header/Logo';
 import { sendVerificationEmail } from '@/features/auth/services/verification.service';
 import { getStates, getCities, searchColleges } from '@/utils/colleges';
 
@@ -131,10 +132,9 @@ export default function SignUp() {
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 mb-4">
-            <div className="w-12 h-12 rounded-btn bg-primary flex items-center justify-center">
-              <Store className="w-6 h-6 text-on-primary" />
-            </div>
+          <Link to="/" className="inline-flex items-center gap-2.5 mb-5">
+            <BrandTile size="lg" className="shadow-hard-sm" />
+            <BrandWordmark className="text-3xl" />
           </Link>
           <h1 className="text-headline-lg text-on-surface mb-1">Join Acadkart</h1>
           <p className="text-body-lg text-on-surface-variant">Create your account to start buying & selling</p>

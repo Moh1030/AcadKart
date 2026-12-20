@@ -1,5 +1,6 @@
 import React from 'react';
-import { Store, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
+import { BrandTile, BrandWordmark } from '@/components/layout/Header/Logo';
 
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -23,10 +24,9 @@ export default class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-6 text-center">
-          <div className="w-14 h-14 rounded-[12px] bg-plum border-[1.5px] border-plum shadow-hard flex items-center justify-center mb-6">
-            <Store className="w-7 h-7 text-cream" strokeWidth={1.75} />
-          </div>
-          <h1 className="font-display text-3xl font-extrabold text-plum mb-2">Something went wrong</h1>
+          <BrandTile size="lg" className="shadow-hard mb-3" />
+          <BrandWordmark className="text-2xl mb-6" />
+          <h1 className="font-display text-4xl text-plum mb-2">Something went wrong</h1>
           <p className="text-body-sm text-plum/70 max-w-md mb-8">
             An unexpected error occurred. Don't worry, your data is safe. Try refreshing the page to continue.
           </p>

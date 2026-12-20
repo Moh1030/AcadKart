@@ -3,13 +3,12 @@ import { motion, useReducedMotion } from 'framer-motion';
 
 /**
  * Stack — draggable/clickable swipeable card stack for newest campus listings.
- * Degrades to static first card when reduced motion is preferred or < 2 cards exist.
+ * Supports card.render(isTop) so back cards stay opaque blank mint with zero ghost text.
  */
 export default function Stack({ cards = [], onCardClick, className = '' }) {
   const prefersReduced = useReducedMotion();
   const [order, setOrder] = useState(cards.map((_, i) => i));
 
-  // Keep order synced if card count changes
   const activeOrder =
     order.length === cards.length ? order : cards.map((_, i) => i);
 
@@ -28,7 +27,7 @@ export default function Stack({ cards = [], onCardClick, className = '' }) {
   if (cards.length === 0) return null;
 
   return (
-    <div className={`relative w-full max-w-[330px] h-[340px] select-none ${className}`}>
+    <div className={`relative w-full h-full select-none ${className}`}>
       {activeOrder.map((cardIdx, stackPos) => {
         const card = cards[cardIdx];
         if (!card) return null;
@@ -49,25 +48,24 @@ export default function Stack({ cards = [], onCardClick, className = '' }) {
             }}
             onClick={() => {
               if (isTop && onCardClick) onCardClick(card);
-              else if (isTop) sendToBack(cardIdx);
             }}
             animate={
               prefersReduced
                 ? { x: 0, y: 0, scale: 1, rotate: 0, opacity: isTop ? 1 : 0 }
                 : {
                     scale: 1 - depth * 0.045,
-                    y: depth * 8,
-                    x: depth * 6,
+                    y: depth * 10,
+                    x: depth * 10,
                     rotate,
                     opacity: depth > 3 ? 0 : 1,
                   }
             }
             transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-            className="absolute inset-0 cursor-pointer"
+            className={`absolute inset-0 ${isTop ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'}`}
             style={{ zIndex: stackPos + 1 }}
             aria-hidden={!isTop}
           >
-            {card.content}
+            {typeof card.render === 'function' ? card.render(isTop) : card.content}
           </motion.div>
         );
       })}

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Store, Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
+import { BrandTile, BrandWordmark } from '@/components/layout/Header/Logo';
 
 
 export default function Login() {
@@ -45,10 +46,9 @@ export default function Login() {
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 mb-4">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-hard-sm">
-              <Store className="w-6 h-6 text-cream" />
-            </div>
+          <Link to="/" className="inline-flex items-center gap-2.5 mb-5">
+            <BrandTile size="lg" className="shadow-hard-sm" />
+            <BrandWordmark className="text-3xl" />
           </Link>
           <h1 className="font-display text-3xl font-bold text-plum mb-1">Welcome back</h1>
           <p className="text-body-sm text-plum/70">Sign in to your Acadkart account</p>
