@@ -11,7 +11,7 @@ export default function SimilarItems({ similar }) {
   return (
     <section className="mt-20 pt-12 border-t border-plum/20 text-left">
       <h2 className="text-3xl font-bold tracking-tight text-plum mb-6">Similar Items</h2>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+      <div className="product-grid">
         {similar.map((l) => (
           <ProductCard key={l.id} listing={l} />
         ))}

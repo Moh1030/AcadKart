@@ -28,7 +28,7 @@ const STEPS = [
 export default function HowItWorks() {
   return (
     <section className="bg-mint text-plum border-y-[1.5px] border-plum py-16 sm:py-24">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 text-left">
+      <div className="page-container text-left">
         <p className="eyebrow mb-3">How it works</p>
         <h2 className="font-display text-[clamp(2.25rem,5vw,4rem)] leading-[1] tracking-[-0.025em] text-plum mb-12 max-w-2xl">
           Three simple steps from dorm shelf to <span className="italic">sold</span>.

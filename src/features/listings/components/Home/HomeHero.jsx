@@ -57,7 +57,7 @@ export default function HomeHero({ activeListingsCount = 0, newestListings = [] 
 
   return (
     <section className="bg-cream py-12 sm:py-16 lg:py-20 overflow-x-clip">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center w-full">
+      <div className="page-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center w-full">
         {/* Left Column: 7/12 editorial headline */}
         <div className="lg:col-span-7 text-left">
           <p className="eyebrow mb-5 flex items-center gap-2.5">

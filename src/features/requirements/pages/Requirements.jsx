@@ -151,7 +151,7 @@ export default function Requirements() {
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="max-w-4xl mx-auto px-6 py-8"
+      className="reading-container py-8"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8 text-left">
         <PageHeader title="Student Requirements" subtitle="Post what you need and let other campus students find it for you" />

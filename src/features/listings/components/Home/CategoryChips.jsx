@@ -19,7 +19,7 @@ export default function CategoryChips() {
     >
       <Suspense
         fallback={
-          <div className="max-w-7xl mx-auto px-4 md:px-6 flex items-center gap-6 overflow-x-auto no-scrollbar">
+          <div className="page-container flex items-center gap-6 overflow-x-auto no-scrollbar">
             {CATEGORIES.map((cat) => (
               <span key={cat} className="font-display italic text-3xl text-cream shrink-0">
                 {cat}

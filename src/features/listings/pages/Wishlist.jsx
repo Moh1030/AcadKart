@@ -11,7 +11,7 @@ export default function Wishlist() {
 
   if (wishlistListings.length === 0) {
     return (
-      <div className="max-w-7xl mx-auto px-4 md:px-12 py-6 text-left">
+      <div className="page-container py-6 text-left">
         <PageHeader title="My Wishlist" subtitle="Items you've saved for later" />
         <div className="card p-12 text-center">
           <EmptyIllustration type="wishlist" className="w-32 h-24 mb-4" />
@@ -34,7 +34,7 @@ export default function Wishlist() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-12 py-6 text-left">
+    <div className="page-container py-6 text-left">
       <PageHeader
         title="My Wishlist"
         subtitle={`${wishlist.length} saved ${wishlist.length === 1 ? 'item' : 'items'}`}
@@ -57,7 +57,7 @@ export default function Wishlist() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
+      <div className="product-grid">
         {wishlistListings.map((listing) => {
           const savedPrice = getSavedPrice?.(listing.id);
           const drop =

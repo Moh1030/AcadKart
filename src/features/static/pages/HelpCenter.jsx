@@ -81,7 +81,7 @@ export default function HelpCenter() {
   const [openId, setOpenId] = useState(null);
 
   return (
-    <div className="max-w-3xl mx-auto px-4 md:px-12 py-6 text-left">
+    <div className="reading-container py-6 text-left">
       <PageHeader title="Help Center" subtitle="Find answers to common questions" />
 
       {/* Contact options */}

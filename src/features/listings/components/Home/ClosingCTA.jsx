@@ -12,7 +12,7 @@ const ShinyText = lazy(() =>
 export default function ClosingCTA() {
   return (
     <section className="bg-plum text-cream py-20 sm:py-28 border-t-[1.5px] border-plum">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 text-left">
+      <div className="page-container text-left">
         <p className="font-sans text-[12px] font-bold uppercase tracking-[0.14em] text-cream/70 mb-5">
           Ready to clear your shelf?
         </p>

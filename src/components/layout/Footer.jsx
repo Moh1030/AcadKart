@@ -29,7 +29,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-plum text-cream border-t-[1.5px] border-plum mt-0 text-left">
-      <div className="max-w-7xl mx-auto px-6 pt-16 pb-10">
+      <div className="page-container pt-16 pb-10">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="col-span-2 md:col-span-1">
             <Link to="/" className="inline-flex items-center gap-2.5 mb-4">

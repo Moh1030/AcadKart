@@ -55,7 +55,7 @@ const perks = [
 
 export default function Careers() {
   return (
-    <div className="max-w-4xl mx-auto px-4 md:px-12 py-6 text-left">
+    <div className="reading-container py-6 text-left">
       <PageHeader
         title="Careers at Acadkart"
         subtitle="Help us build the safest college marketplace in India"

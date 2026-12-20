@@ -3,7 +3,7 @@
  */
 export default function ChatSkeleton() {
   return (
-    <div className="max-w-7xl mx-auto px-6 py-8 animate-pulse">
+    <div className="page-container py-8 animate-pulse">
       <div className="card border border-plum/20 h-[600px] flex">
         <div className="w-80 border-r border-plum/20 p-4 space-y-4">
           <div className="h-6 w-1/3 rounded bg-plum/12" />

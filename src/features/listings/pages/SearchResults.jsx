@@ -275,7 +275,7 @@ export default function SearchResults() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 sm:py-8">
+    <div className="page-container py-6 sm:py-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-plum">
           {filtered.length} {filtered.length === 1 ? 'result' : 'results'}
@@ -374,7 +374,7 @@ export default function SearchResults() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+            <div className="product-grid">
               {filtered.map((listing) => (
                 <ProductCard key={listing.id} listing={listing} />
               ))}

@@ -53,7 +53,7 @@ export default function TransactionHistory() {
   if (!user) return null;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 md:px-12 py-6">
+    <div className="reading-container py-6">
       <Link to="/profile" className="btn-ghost !px-2 mb-2 text-body-sm">
         <ArrowLeft className="w-4 h-4" /> Back to Profile
       </Link>

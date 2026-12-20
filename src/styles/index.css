@@ -7,6 +7,11 @@
   --plum: 89 60 143;     /* #593c8f — text, borders, primary buttons, nav, dark bands */
   --mint: 168 213 186;   /* #a8d5ba — surfaces, cards, accents, highlights, hover sweeps */
   --cream: 250 246 238;  /* #faf6ee — PAGE background ONLY + text/icons on plum */
+
+  /* Fluid layout tokens */
+  --gutter: clamp(1rem, 4vw, 4.5rem);
+  --page-max: 1760px;
+  --header-h: 4.5rem;
 }
 
 @layer base {
@@ -19,6 +24,8 @@
   html {
     background-color: rgb(var(--cream));
     color: rgb(var(--plum));
+    font-size: clamp(16px, 0.9vw + 4px, 20px);
+    overflow-x: clip;
   }
 
   body {
@@ -27,8 +34,9 @@
     color: rgb(var(--plum));
     position: relative;
     min-height: 100vh;
-    font-size: 16px;
+    font-size: 1rem;
     line-height: 1.6;
+    overflow-x: clip;
   }
 
   /* Subtle paper-grain texture (~4% opacity) */
@@ -65,6 +73,24 @@
 }
 
 @layer components {
+  /* Fluid page & reading containers — shared across header, footer, and all sections */
+  .page-container {
+    width: min(100% - 2 * var(--gutter), var(--page-max));
+    margin-inline: auto;
+  }
+
+  .reading-container {
+    width: min(100% - 2 * var(--gutter), clamp(34rem, 52vw, 64rem));
+    margin-inline: auto;
+  }
+
+  /* Fluid auto-fill product grid */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(10rem, 15vw, 17rem), 1fr));
+    gap: clamp(0.75rem, 1.6vw, 1.75rem);
+  }
+
   /* Eyebrow label */
   .eyebrow {
     font-family: 'Manrope', system-ui, sans-serif;

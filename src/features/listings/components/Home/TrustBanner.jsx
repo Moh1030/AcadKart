@@ -41,7 +41,7 @@ export default function TrustBanner() {
 
   return (
     <section className="bg-cream py-16 sm:py-24">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 text-left">
+      <div className="page-container text-left">
         <p className="eyebrow mb-3">Built for campus trust</p>
         <h2 className="font-display text-[clamp(2.25rem,5vw,4rem)] leading-[1] tracking-[-0.025em] text-plum mb-10 max-w-2xl">
           Calm, local, and built for <span className="highlighter">students</span>.

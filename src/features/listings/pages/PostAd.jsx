@@ -41,7 +41,7 @@ export default function PostAd() {
   } = usePostAdForm();
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <div className="reading-container py-6 sm:py-10">
       <PageHeader
         title={isEditMode ? 'Edit Ad' : 'Post an Ad'}
         subtitle={isEditMode ? 'Update your listing details' : 'List your item for sale on campus'}

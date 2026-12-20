@@ -115,14 +115,14 @@ export default function Home() {
 
       {/* Recently Viewed (hidden when empty) */}
       {recentlyViewed.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 md:px-6 pt-12">
+        <section className="page-container pt-12">
           <div className="flex items-center gap-2.5 mb-6 border-b-[1.5px] border-dashed border-plum/35 pb-3 text-left">
             <Clock className="w-4 h-4 text-plum shrink-0" strokeWidth={1.75} />
             <h2 className="font-display text-3xl text-plum leading-none">
               Recently viewed
             </h2>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
+          <div className="product-grid">
             {recentlyViewed.map((listing) => (
               <ProductCard key={`rv-${listing.id}`} listing={listing} />
             ))}
@@ -131,7 +131,7 @@ export default function Home() {
       )}
 
       {/* 3. Categories FlowingMenu (cream canvas) */}
-      <section className="max-w-7xl mx-auto px-4 md:px-6 py-16 sm:py-20 text-left">
+      <section className="page-container py-16 sm:py-20 text-left">
         <div className="flex items-end justify-between gap-4 mb-8">
           <div>
             <p className="eyebrow mb-2">Browse by aisle</p>
@@ -158,7 +158,7 @@ export default function Home() {
       </section>
 
       {/* 4. Recently listed near you (cream canvas) */}
-      <section id="recent-listings" className="max-w-7xl mx-auto px-4 md:px-6 pb-20">
+      <section id="recent-listings" className="page-container pb-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 border-b-[1.5px] border-dashed border-plum/35 pb-5">
           <div className="text-left">
             <p className="eyebrow mb-2">Fresh pins</p>
@@ -249,7 +249,7 @@ export default function Home() {
           </div>
         ) : (
           <Suspense fallback={<CardSkeletonGrid count={recentListings.length} />}>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
+            <div className="product-grid">
               {recentListings.map((listing, idx) => (
                 <ScrollReveal key={listing.id} delay={Math.min(idx * 0.04, 0.24)}>
                   <ProductCard listing={listing} />

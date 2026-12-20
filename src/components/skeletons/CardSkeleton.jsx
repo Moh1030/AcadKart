@@ -17,7 +17,7 @@ export default function CardSkeleton() {
 
 export function CardSkeletonGrid({ count = 4 }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+    <div className="product-grid">
       {Array.from({ length: count }).map((_, i) => (
         <CardSkeleton key={i} />
       ))}

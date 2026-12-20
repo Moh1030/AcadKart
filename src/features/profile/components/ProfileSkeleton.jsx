@@ -1,6 +1,6 @@
 export default function ProfileSkeleton() {
   return (
-    <div className="max-w-4xl mx-auto px-4 md:px-12 py-6 space-y-8">
+    <div className="reading-container py-6 space-y-8">
       {/* Profile Header Shimmer */}
       <div className="card p-6 md:p-8 flex flex-col md:flex-row items-center gap-6">
         <div className="w-24 h-24 rounded-full bg-plum/12 animate-shimmer shrink-0" />

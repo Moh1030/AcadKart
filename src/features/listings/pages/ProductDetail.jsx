@@ -89,7 +89,7 @@ export default function ProductDetail() {
   if ((loading || (!listing && !ensured)) && !listing) return <ProductDetailSkeleton />;
   if (!listing) {
     return (
-      <div className="max-w-7xl mx-auto px-6 py-20 text-center">
+      <div className="page-container py-20 text-center">
         <h1 className="text-3xl font-bold text-plum mb-4">Listing not found</h1>
         <button onClick={() => navigate('/')} className="btn-secondary">Back to Home</button>
       </div>
@@ -103,7 +103,7 @@ export default function ProductDetail() {
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="max-w-7xl mx-auto px-6 py-8"
+      className="page-container py-8"
     >
       <DetailNavigation listing={listing} onBack={() => navigate(-1)} />
 

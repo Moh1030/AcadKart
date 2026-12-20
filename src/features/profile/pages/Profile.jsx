@@ -87,7 +87,7 @@ export default function Profile() {
       return <Navigate to="/login" replace />;
     }
     return (
-      <div className="max-w-7xl mx-auto px-6 py-20 text-center">
+      <div className="page-container py-20 text-center">
         <h1 className="text-3xl font-bold text-plum mb-4">User not found</h1>
         <Link to="/" className="btn-secondary">Back to Home</Link>
       </div>
@@ -124,7 +124,7 @@ export default function Profile() {
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="max-w-4xl mx-auto px-6 py-8"
+      className="reading-container py-8"
     >
       {/* Profile header */}
       <div className="card p-6 md:p-8 border border-plum/20 shadow-xs rounded-2xl mb-8 text-left">

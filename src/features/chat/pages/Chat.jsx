@@ -60,7 +60,7 @@ export default function Chat() {
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="max-w-7xl mx-auto px-0 md:px-6 py-0 md:py-8"
+      className="page-container py-0 md:py-8"
     >
       <div className="md:card border border-plum/20 shadow-sm overflow-hidden h-[calc(100vh-4.5rem)] md:h-[calc(100vh-10rem)] rounded-2xl flex text-left">
         <ConversationList

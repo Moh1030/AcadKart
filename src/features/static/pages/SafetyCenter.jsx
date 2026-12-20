@@ -49,7 +49,7 @@ const reportingSteps = [
 
 export default function SafetyCenter() {
   return (
-    <div className="max-w-4xl mx-auto px-4 md:px-12 py-6 text-left">
+    <div className="reading-container py-6 text-left">
       <PageHeader
         title="Safety Center"
         subtitle="Stay safe while buying and selling on campus"

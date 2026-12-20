@@ -16,7 +16,7 @@ export default function Header({ onOpenCommandPalette }) {
 
   return (
     <header className="sticky top-0 z-50 bg-cream border-b-[1.5px] border-plum">
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 h-[72px] flex items-center justify-between gap-2 sm:gap-3 w-full">
+      <div className="page-container h-[72px] flex items-center justify-between gap-2 sm:gap-3 w-full">
         <Logo />
 
         <NavLinks />

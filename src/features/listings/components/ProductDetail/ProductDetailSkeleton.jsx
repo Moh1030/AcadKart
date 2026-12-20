@@ -3,7 +3,7 @@
  */
 export default function ProductDetailSkeleton() {
   return (
-    <div className="max-w-7xl mx-auto px-6 py-12 space-y-8 text-left">
+    <div className="page-container py-12 space-y-8 text-left">
       <div className="h-6 w-1/4 rounded bg-plum/12 animate-shimmer" />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
         <div className="aspect-square w-full rounded-3xl bg-plum/12 animate-shimmer" />
