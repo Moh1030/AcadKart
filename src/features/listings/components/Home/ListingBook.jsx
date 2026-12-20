@@ -1,19 +1,8 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
-  Heart,
-  BadgeCheck,
-  Plus,
-  ArrowRight,
-  MapPin,
-} from 'lucide-react';
+import { BadgeCheck, Plus, ArrowRight, MapPin } from 'lucide-react';
 import { useListings } from '@/features/listings/hooks/useListings';
-import { useWishlist } from '@/features/listings/hooks/useWishlist';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useBookRotation } from '@/features/listings/hooks/useBookRotation';
 import { BOOK } from '@/features/listings/components/Home/listingBook.config';
@@ -26,12 +15,6 @@ import {
 import { haversineKm, formatDistance } from '@/utils/geo';
 import { BRAND } from '@/config/brand';
 import ListingImage from '@/components/ui/ListingImage';
-import PremiumButton from '@/components/ui/PremiumButton';
-import ClickSpark from '@/components/reactbits/ClickSpark/ClickSpark';
-
-function formatPageNum(n) {
-  return String(n).padStart(2, '0');
-}
 
 function getCoverUrl(item) {
   if (!item) return '';
@@ -47,20 +30,20 @@ function getTimeLabel(ts) {
   return rel.endsWith('m') || rel.endsWith('h') || rel.endsWith('d') ? `${rel} ago` : rel;
 }
 
-function PhotoPage({ item, pageIndex, eager = false, onEdgeClick, side = 'left' }) {
+function PhotoPageFace({ item, eager = false, portrait = false }) {
   return (
     <div
       className="relative w-full h-full bg-cream overflow-hidden"
       style={{
-        borderRadius: side === 'portrait' ? '12px' : '12px 0 0 12px',
-        border: '1px solid rgb(var(--plum) / 0.2)',
+        borderRadius: portrait ? '10px 10px 0 0' : '10px 0 0 10px',
+        border: '1px solid rgb(var(--plum) / 0.25)',
       }}
     >
-      <div className="w-full h-full bg-mint/25" style={{ padding: '4.5cqw' }}>
+      <div className="relative w-full h-full bg-mint/25" style={{ padding: portrait ? '3.5cqw' : '4cqw' }}>
         <div
-          className="relative w-full h-full overflow-hidden bg-mint"
+          className="w-full h-full overflow-hidden bg-mint"
           style={{
-            borderRadius: '10px',
+            borderRadius: '8px',
             border: '1px solid rgb(var(--plum) / 0.25)',
           }}
         >
@@ -71,38 +54,22 @@ function PhotoPage({ item, pageIndex, eager = false, onEdgeClick, side = 'left' 
             title={item?.title}
             eager={eager}
           />
-          {typeof pageIndex === 'number' && (
-            <span
-              className="absolute font-mono font-medium text-plum/80 bg-cream/95 border border-plum/20 rounded-[4px]"
-              style={{
-                bottom: '2.2cqw',
-                left: '2.2cqw',
-                padding: '0.5cqw 1.4cqw',
-                fontSize: 'clamp(10px, 1.7cqw, 12px)',
-              }}
-            >
-              {formatPageNum(pageIndex + 1)}
-            </span>
-          )}
         </div>
       </div>
-      {onEdgeClick && (
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label="Previous listing"
-          onClick={(e) => {
-            e.stopPropagation();
-            onEdgeClick();
-          }}
-          className="absolute inset-y-0 left-0 w-[12%] cursor-w-resize bg-transparent border-0"
+
+      {/* Gutter shading next to spine (flat plum/10, no gradient) */}
+      {!portrait && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 bg-plum/10"
+          style={{ width: '3cqw' }}
         />
       )}
     </div>
   );
 }
 
-function DetailsPage({ item, location, isWished, onToggleWish, onEdgeClick, compact = false }) {
+function DetailsPageFace({ item, location, portrait = false }) {
   if (!item) return null;
   const distance = haversineKm(location, item.location);
   const isRent = item.listingType === 'rent';
@@ -111,44 +78,50 @@ function DetailsPage({ item, location, isWished, onToggleWish, onEdgeClick, comp
     <div
       className="relative w-full h-full bg-cream overflow-hidden text-left"
       style={{
-        borderRadius: compact ? '0 0 12px 12px' : '0 12px 12px 0',
-        border: '1px solid rgb(var(--plum) / 0.2)',
+        borderRadius: portrait ? '0 0 10px 10px' : '0 10px 10px 0',
+        border: '1px solid rgb(var(--plum) / 0.25)',
       }}
     >
+      {/* Gutter shading next to spine (flat plum/10, no gradient) */}
+      {!portrait && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 bg-plum/10 z-10"
+          style={{ width: '3cqw' }}
+        />
+      )}
+
       <div
-        className="w-full h-full bg-mint/25 flex flex-col justify-between min-w-0 min-h-0"
+        className="relative z-20 w-full h-full bg-mint/25 flex flex-col justify-between min-w-0 min-h-0"
         style={{
-          padding: compact ? '4.5cqw' : '5cqw',
-          gap: compact ? '1.8cqw' : '2.2cqw',
+          padding: portrait ? '4cqw' : '4.5cqw 4.5cqw 4.5cqw 5.5cqw',
+          gap: portrait ? '1.6cqw' : '2cqw',
         }}
       >
-        <div className="min-w-0 flex flex-col" style={{ gap: compact ? '1.4cqw' : '2cqw' }}>
-          {/* Category eyebrow */}
+        <div className="flex flex-col min-w-0" style={{ gap: portrait ? '1.2cqw' : '1.9cqw' }}>
           <span
             className="font-mono uppercase tracking-[0.12em] text-plum/70 truncate block"
-            style={{ fontSize: 'clamp(10px, 1.7cqw, 12px)' }}
+            style={{ fontSize: portrait ? 'clamp(9px, 2.4cqw, 11px)' : 'clamp(9px, 1.65cqw, 11.5px)' }}
           >
             {item.category || 'Campus listing'}
           </span>
 
-          {/* Title */}
           <h3
-            className="font-sans font-semibold text-plum leading-[1.16] line-clamp-2 min-w-0"
+            className="font-sans font-semibold text-plum leading-[1.15] line-clamp-2 min-w-0"
             style={{
-              fontSize: compact ? 'clamp(15px, 4.4cqw, 20px)' : 'clamp(14px, 3.3cqw, 24px)',
+              fontSize: portrait ? 'clamp(14px, 4.2cqw, 19px)' : 'clamp(13px, 3.2cqw, 23px)',
               letterSpacing: '-0.02em',
             }}
           >
             {item.title}
           </h3>
 
-          {/* Price + rent tags */}
-          <div className="flex flex-wrap items-center" style={{ gap: '1.4cqw' }}>
+          <div className="flex flex-wrap items-center" style={{ gap: '1.2cqw' }}>
             <span
               className="inline-flex items-center rounded-full bg-plum text-cream font-mono font-medium"
               style={{
-                padding: compact ? '0.8cqw 2.4cqw' : '0.7cqw 1.9cqw',
-                fontSize: compact ? 'clamp(11px, 3cqw, 14px)' : 'clamp(11px, 1.9cqw, 14px)',
+                padding: portrait ? '0.8cqw 2.4cqw' : '0.65cqw 1.8cqw',
+                fontSize: portrait ? 'clamp(11px, 2.9cqw, 13px)' : 'clamp(10px, 1.85cqw, 13.5px)',
               }}
             >
               {formatListingPrice(item)}
@@ -157,8 +130,8 @@ function DetailsPage({ item, location, isWished, onToggleWish, onEdgeClick, comp
               <span
                 className="inline-flex items-center rounded-full bg-mint text-plum border border-plum/30 font-mono font-medium"
                 style={{
-                  padding: '0.5cqw 1.5cqw',
-                  fontSize: 'clamp(9px, 1.5cqw, 11px)',
+                  padding: '0.45cqw 1.4cqw',
+                  fontSize: 'clamp(9px, 1.45cqw, 11px)',
                 }}
               >
                 For rent
@@ -167,19 +140,18 @@ function DetailsPage({ item, location, isWished, onToggleWish, onEdgeClick, comp
             {isRent && typeof item.deposit === 'number' && item.deposit > 0 && (
               <span
                 className="font-mono text-plum/75"
-                style={{ fontSize: 'clamp(10px, 1.6cqw, 12px)' }}
+                style={{ fontSize: 'clamp(9px, 1.55cqw, 11.5px)' }}
               >
                 Deposit {formatPrice(item.deposit)}
               </span>
             )}
           </div>
 
-          {/* Meta row */}
           <div
             className="flex flex-wrap items-center text-plum/70 font-mono min-w-0"
             style={{
-              fontSize: compact ? 'clamp(10px, 2.5cqw, 12px)' : 'clamp(10px, 1.6cqw, 12px)',
-              gap: '1cqw',
+              fontSize: portrait ? 'clamp(9.5px, 2.3cqw, 11.5px)' : 'clamp(9.5px, 1.55cqw, 11.5px)',
+              gap: '0.8cqw',
             }}
           >
             {item.condition && <span>{item.condition}</span>}
@@ -192,12 +164,11 @@ function DetailsPage({ item, location, isWished, onToggleWish, onEdgeClick, comp
             <span>{getTimeLabel(item.createdAt)}</span>
           </div>
 
-          {/* Seller & description (full right page only) */}
-          {!compact && (
+          {!portrait && (
             <>
               <div
                 className="flex items-center gap-1.5 text-plum/85 font-sans font-medium min-w-0"
-                style={{ fontSize: 'clamp(11px, 1.85cqw, 13px)' }}
+                style={{ fontSize: 'clamp(10.5px, 1.8cqw, 12.5px)' }}
               >
                 <span className="truncate">{item.sellerName || 'Student'}</span>
                 {item.sellerVerified && (
@@ -208,7 +179,7 @@ function DetailsPage({ item, location, isWished, onToggleWish, onEdgeClick, comp
               {item.description && (
                 <p
                   className="text-plum/75 leading-[1.45] line-clamp-3 min-w-0"
-                  style={{ fontSize: 'clamp(11px, 2cqw, 13.5px)' }}
+                  style={{ fontSize: 'clamp(10.5px, 1.95cqw, 13px)' }}
                 >
                   {item.description}
                 </p>
@@ -217,70 +188,61 @@ function DetailsPage({ item, location, isWished, onToggleWish, onEdgeClick, comp
           )}
         </div>
 
-        {/* Actions */}
+        {/* Quiet non-interactive label (whole book is the single link) */}
         <div
-          className="flex items-center justify-between gap-2 pt-1 shrink-0 relative z-20"
-          onClick={(e) => e.stopPropagation()}
+          className="flex items-center gap-1.5 font-sans font-semibold text-plum shrink-0"
+          style={{ fontSize: portrait ? 'clamp(11px, 2.8cqw, 13px)' : 'clamp(11px, 1.85cqw, 13px)' }}
         >
-          <PremiumButton
-            to={`/listing/${item.id}`}
-            size="sm"
-            showArrow={false}
-            className="whitespace-nowrap"
-          >
-            View listing
-          </PremiumButton>
-
-          <ClickSpark sparkColor="rgb(var(--plum))">
-            <button
-              type="button"
-              aria-label={isWished ? 'Remove from wishlist' : 'Save to wishlist'}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                onToggleWish?.(item.id);
-              }}
-              className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
-                isWished
-                  ? 'bg-plum text-cream border-plum'
-                  : 'bg-cream text-plum border-plum/30 hover:bg-mint'
-              }`}
-            >
-              <Heart className={`w-4 h-4 ${isWished ? 'fill-cream' : ''}`} strokeWidth={1.75} />
-            </button>
-          </ClickSpark>
+          <span>View listing</span>
+          <ArrowRight
+            className="w-3.5 h-3.5 transition-transform duration-200 group-hover/book:translate-x-[3px]"
+            strokeWidth={1.75}
+          />
         </div>
       </div>
-
-      {/* Outer-edge 10% click hit area to turn forward */}
-      {onEdgeClick && (
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label="Next listing"
-          onClick={(e) => {
-            e.stopPropagation();
-            onEdgeClick();
-          }}
-          className="absolute inset-y-0 right-0 w-[10%] cursor-e-resize bg-transparent border-0 z-10"
-        />
-      )}
     </div>
   );
 }
 
-function StackedEdgeLines({ portrait = false }) {
+/** 7 stacked sheet layers giving genuine paper thickness along outer & bottom edges */
+function PaperBlock({ side }) {
+  const sheets = [1, 2, 3, 4, 5, 6, 7];
   return (
     <>
-      {[1, 2, 3].map((n) => (
+      {sheets.map((k) => (
         <span
-          key={n}
+          key={`${side}-${k}`}
           aria-hidden="true"
-          className="pointer-events-none absolute border-b border-r border-plum/30"
+          className="pointer-events-none absolute inset-y-0 bg-mint/25 border border-plum/25"
           style={{
-            inset: portrait ? `${n * 2}px ${-n * 2}px ${-n * 2}px ${n * 2}px` : `${n * 2}px ${-n * 2}px ${-n * 2}px ${n * 2}px`,
-            borderRadius: '12px',
-            zIndex: 0,
+            width: '50%',
+            left: side === 'left' ? `${-k * 0.25}cqw` : undefined,
+            right: side === 'right' ? `${-k * 0.25}cqw` : undefined,
+            bottom: `${-k * 0.25}cqw`,
+            top: `${k * 0.12}cqw`,
+            borderRadius: side === 'left' ? '10px 0 0 10px' : '0 10px 10px 0',
+            transform: `translateZ(${-k * 0.42}cqw)`,
+            zIndex: 10 - k,
+          }}
+        />
+      ))}
+    </>
+  );
+}
+
+function PortraitPaperBlock() {
+  const sheets = [1, 2, 3, 4, 5, 6, 7];
+  return (
+    <>
+      {sheets.map((k) => (
+        <span
+          key={`p-${k}`}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-mint/25 border border-plum/25"
+          style={{
+            borderRadius: '10px',
+            transform: `translate3d(${k * 0.35}cqw, ${k * 0.35}cqw, ${-k * 0.5}cqw)`,
+            zIndex: 10 - k,
           }}
         />
       ))}
@@ -290,13 +252,9 @@ function StackedEdgeLines({ portrait = false }) {
 
 export default function ListingBook() {
   const { listings, loading } = useListings();
-  const { isInWishlist, toggleWishlist } = useWishlist();
   const { location } = useGeolocation();
   const prefersReduced = useReducedMotion();
-
   const bookRef = useRef(null);
-  const touchStartX = useRef(null);
-  const [swipeDelta, setSwipeDelta] = useState(0);
 
   const items = useMemo(
     () =>
@@ -307,108 +265,60 @@ export default function ListingBook() {
     [listings]
   );
 
-  const {
-    index,
-    nextIndex,
-    direction,
-    isFlipping,
-    userPaused,
-    lastNavManual,
-    next,
-    prev,
-    togglePause,
-    flipProps,
-  } = useBookRotation(items, bookRef);
-
+  const { index, nextIndex, isFlipping, flipProps } = useBookRotation(items, bookRef);
   const currentItem = items[index];
   const destItem = items[nextIndex];
-  const hasMultiple = items.length >= 2;
 
-  const handleKeyDown = (e) => {
-    if (!hasMultiple) return;
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      next();
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      prev();
-    }
-  };
+  const flipEase = BOOK.EASE;
+  const flipSec = BOOK.FLIP_MS / 1000;
 
-  const handleTouchStart = (e) => {
-    touchStartX.current = e.touches[0].clientX;
-    setSwipeDelta(0);
-  };
-
-  const handleTouchMove = (e) => {
-    if (touchStartX.current === null) return;
-    setSwipeDelta(e.touches[0].clientX - touchStartX.current);
-  };
-
-  const handleTouchEnd = () => {
-    if (touchStartX.current === null || !hasMultiple) {
-      touchStartX.current = null;
-      return;
-    }
-    if (swipeDelta < -40) next();
-    else if (swipeDelta > 40) prev();
-    touchStartX.current = null;
-    setSwipeDelta(0);
-  };
-
-  // Loading skeleton reserving exact aspect ratio (no CLS)
+  // Loading skeleton reserving exact aspect ratio
   if (loading) {
     return (
-      <div className="w-full max-w-[clamp(22rem,44vw,46rem)] lg:ml-auto mx-auto lg:mx-0">
-        <div className="hidden sm:block w-full aspect-[3/2] rounded-[18px] bg-plum p-2">
-          <div className="w-full h-full rounded-[12px] bg-cream p-2 grid grid-cols-2 gap-2">
-            <div className="w-full h-full rounded-[10px] animate-shimmer" />
-            <div className="w-full h-full rounded-[10px] animate-shimmer" />
-          </div>
-        </div>
-        <div className="sm:hidden w-full aspect-[3/4] rounded-[18px] bg-plum p-2">
-          <div className="w-full h-full rounded-[12px] animate-shimmer" />
-        </div>
+      <div
+        className="w-full max-w-[40rem] lg:max-w-none mx-auto lg:ml-auto"
+        style={{ width: 'min(100%, calc((100svh - var(--header-h) - 4rem) * 1.5))' }}
+      >
+        <div className="hidden sm:block w-full aspect-[3/2] rounded-[18px] bg-plum/15 animate-shimmer" />
+        <div className="sm:hidden w-full aspect-[3/4] rounded-[18px] bg-plum/15 animate-shimmer" />
       </div>
     );
   }
 
-  // Empty state (0 listings)
+  // Empty state (0 listings) -> entire book links to /sell
   if (items.length === 0) {
     return (
-      <div className="w-full max-w-[clamp(22rem,44vw,46rem)] lg:ml-auto mx-auto lg:mx-0">
-        <div
-          className="relative w-full aspect-[3/4] sm:aspect-[3/2] rounded-[18px] bg-plum p-2"
+      <div
+        className="w-full max-w-[40rem] lg:max-w-none mx-auto lg:ml-auto"
+        style={{ width: 'min(100%, calc((100svh - var(--header-h) - 4rem) * 1.5))' }}
+      >
+        <Link
+          to="/sell"
+          aria-label={`Be the first to list on ${BRAND.name}`}
+          className="group/book block relative w-full aspect-[3/4] sm:aspect-[3/2] rounded-[18px] bg-plum p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
           style={{ containerType: 'inline-size' }}
         >
-          <div className="relative z-10 w-full h-full grid grid-cols-1 sm:grid-cols-2 rounded-[12px] overflow-hidden bg-cream">
+          <div className="w-full h-full grid grid-cols-1 sm:grid-cols-2 rounded-[10px] overflow-hidden bg-cream">
             <div className="bg-mint flex items-center justify-center p-6 border-b sm:border-b-0 sm:border-r border-plum/20">
               <div className="w-16 h-16 rounded-full border border-plum/30 bg-cream flex items-center justify-center text-plum">
                 <Plus className="w-8 h-8" strokeWidth={1.6} />
               </div>
             </div>
-            <div className="bg-mint/25 p-6 flex flex-col justify-center items-start gap-4 text-left">
+            <div className="bg-mint/25 p-6 flex flex-col justify-center items-start gap-3 text-left">
               <span className="eyebrow">Empty book</span>
               <h3 className="font-display text-2xl font-semibold text-plum leading-snug">
-                Be the first to list on {BRAND.name}
+                Be the first to list
               </h3>
-              <PremiumButton to="/sell" size="sm">
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-plum">
                 Sell something
-              </PremiumButton>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover/book:translate-x-1" strokeWidth={1.75} />
+              </span>
             </div>
           </div>
-        </div>
+        </Link>
       </div>
     );
   }
-
-  const flipEase = BOOK.EASE;
-  const flipSec = BOOK.FLIP_MS / 1000;
-
-  // Base layers while flipping vs resting
-  const baseLeftItem = isFlipping && direction === -1 ? destItem : currentItem;
-  const baseLeftIdx = isFlipping && direction === -1 ? nextIndex : index;
-  const baseRightItem = isFlipping && direction === 1 ? destItem : currentItem;
 
   return (
     <div
@@ -416,31 +326,91 @@ export default function ListingBook() {
       role="region"
       aria-roledescription="carousel"
       aria-label="Latest listings"
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      className="w-full max-w-[clamp(22rem,44vw,46rem)] lg:ml-auto mx-auto lg:mx-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plum rounded-[20px]"
+      className="relative w-full max-w-[40rem] lg:max-w-none mx-auto lg:ml-auto pb-8"
+      style={{
+        width: 'min(100%, calc((100svh - var(--header-h) - 5.5rem) * 1.5))',
+        containerType: 'inline-size',
+        perspective: '2000px',
+      }}
       {...flipProps}
     >
-      {/* Visually hidden aria-live region — polite ONLY on manual nav */}
-      <div
-        className="sr-only"
-        aria-live={lastNavManual ? 'polite' : 'off'}
-        aria-atomic="true"
-      >
-        {`Listing ${index + 1} of ${items.length}: ${currentItem.title}, ${formatListingPrice(currentItem)}`}
-      </div>
+      {/* Flat ellipse table shadow (no blur, no gradient) */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none hidden sm:block mx-auto bg-plum/10 rounded-full"
+        style={{
+          position: 'absolute',
+          left: '4%',
+          right: '4%',
+          bottom: '0.5cqw',
+          height: '6cqw',
+          zIndex: 0,
+        }}
+      />
 
-      {/* ── DESKTOP / TABLET OPEN-BOOK SPREAD (≥640px) ─────────────────── */}
+      {/* ── DESKTOP / TABLET REAL 3D OPEN BOOK (≥640px) ─────────────────── */}
       <div
-        className="hidden sm:block relative w-full aspect-[3/2] rounded-[18px] bg-plum p-2"
-        style={{ containerType: 'inline-size', perspective: '1800px' }}
+        className="hidden sm:block relative w-full aspect-[3/2]"
+        style={{
+          transform: prefersReduced ? 'none' : 'rotateX(16deg)',
+          transformOrigin: '50% 100%',
+          transformStyle: 'preserve-3d',
+          zIndex: 1,
+        }}
       >
-        <div className="relative w-full h-full">
-          <StackedEdgeLines />
+        {/* Layer 1: Back cover board */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bg-plum/85 border border-plum"
+          style={{
+            left: '-3cqw',
+            right: '-3cqw',
+            bottom: '-3cqw',
+            top: '-1.5cqw',
+            borderRadius: '18px',
+            transform: 'translateZ(-5cqw)',
+          }}
+        />
 
+        {/* Layer 2: Cover thickness board with visible mint/50 bottom hairline */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bg-plum border-b border-mint/50"
+          style={{
+            left: '-2.6cqw',
+            right: '-2.6cqw',
+            bottom: '-2.4cqw',
+            top: '-1.2cqw',
+            borderRadius: '16px',
+            transform: 'translateZ(-3.2cqw)',
+          }}
+        />
+
+        {/* Layer 3: 7-sheet paper blocks on both sides */}
+        <PaperBlock side="left" />
+        <PaperBlock side="right" />
+
+        {/* Layer 4: Center 2.4cqw plum spine gutter with mint/50 side lines */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 bg-plum border-x border-mint/50 z-20"
+          style={{
+            width: '2.4cqw',
+            transform: 'translateX(-50%) translateZ(-0.2cqw)',
+          }}
+        />
+
+        {/* Layer 5: Entire clickable spread wrapped in ONE <Link> */}
+        <Link
+          to={`/listing/${currentItem.id}`}
+          aria-label={`View listing: ${currentItem.title}, ${formatListingPrice(currentItem)}`}
+          className={`group/book block relative w-full h-full rounded-[10px] outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plum cursor-pointer z-30 transition-transform duration-200 ${
+            isFlipping ? 'pointer-events-none' : ''
+          }`}
+          style={{
+            transformStyle: 'preserve-3d',
+          }}
+        >
           {prefersReduced ? (
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -449,62 +419,53 @@ export default function ListingBook() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="relative z-10 w-full h-full grid grid-cols-2"
+                className="w-full h-full grid grid-cols-2"
               >
-                <PhotoPage
-                  item={currentItem}
-                  pageIndex={index}
-                  eager={index === 0}
-                  onEdgeClick={hasMultiple ? prev : undefined}
-                />
-                <DetailsPage
-                  item={currentItem}
-                  location={location}
-                  isWished={isInWishlist(currentItem.id)}
-                  onToggleWish={toggleWishlist}
-                  onEdgeClick={hasMultiple ? next : undefined}
-                />
+                <PhotoPageFace item={currentItem} eager={index === 0} />
+                <DetailsPageFace item={currentItem} location={location} />
               </motion.div>
             </AnimatePresence>
           ) : (
-            <div className="relative z-10 w-full h-full" style={{ transformStyle: 'preserve-3d' }}>
-              {/* Layer 1: Static base left page */}
-              <div className="absolute inset-y-0 left-0 w-1/2 z-[1]">
-                <PhotoPage
-                  item={baseLeftItem}
-                  pageIndex={baseLeftIdx}
-                  eager={baseLeftIdx === 0}
-                  onEdgeClick={hasMultiple ? prev : undefined}
-                />
+            <div className="relative w-full h-full" style={{ transformStyle: 'preserve-3d' }}>
+              {/* Static base left page — tilted +3deg around spine */}
+              <div
+                className="absolute inset-y-0 left-0 w-1/2 z-[1] transition-transform duration-200 [transform:rotateY(3deg)] group-hover/book:[transform:rotateY(3deg)_translateZ(0.6cqw)]"
+                style={{
+                  transformOrigin: 'right center',
+                }}
+              >
+                <PhotoPageFace item={currentItem} eager={index === 0} />
               </div>
 
-              {/* Layer 2: Static base right page */}
-              <div className="absolute inset-y-0 right-0 w-1/2 z-[1]">
-                <DetailsPage
-                  item={baseRightItem}
+              {/* Static base right page — tilted -3deg around spine */}
+              <div
+                className="absolute inset-y-0 right-0 w-1/2 z-[1] transition-transform duration-200 [transform:rotateY(-3deg)] group-hover/book:[transform:rotateY(-3deg)_translateZ(0.6cqw)]"
+                style={{
+                  transformOrigin: 'left center',
+                }}
+              >
+                <DetailsPageFace
+                  item={isFlipping ? destItem : currentItem}
                   location={location}
-                  isWished={isInWishlist(baseRightItem.id)}
-                  onToggleWish={toggleWishlist}
-                  onEdgeClick={hasMultiple ? next : undefined}
                 />
               </div>
 
-              {/* Layer 4: Flat plum curl opacity overlay (no gradient, no blur, no shadow) */}
+              {/* Flat plum curl opacity overlay during flip */}
               {isFlipping && (
                 <motion.div
                   aria-hidden="true"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: [0, 0.1, 0] }}
                   transition={{ duration: flipSec, ease: flipEase }}
-                  className="pointer-events-none absolute inset-0 rounded-[12px] bg-plum z-[5]"
+                  className="pointer-events-none absolute inset-0 rounded-[10px] bg-plum z-[5]"
                 />
               )}
 
-              {/* Layer 3: Turning leaf — forward (right -> left) */}
-              {isFlipping && direction === 1 && (
+              {/* Layer 6: Turning leaf with 2 thin backing sheets for paper feel */}
+              {isFlipping && (
                 <motion.div
-                  key={`fwd-${index}-${nextIndex}`}
-                  initial={{ rotateY: 0 }}
+                  key={`leaf-${index}-${nextIndex}`}
+                  initial={{ rotateY: -3 }}
                   animate={{ rotateY: -180 }}
                   transition={{ duration: flipSec, ease: flipEase }}
                   className="absolute inset-y-0 right-0 w-1/2 z-20"
@@ -514,54 +475,27 @@ export default function ListingBook() {
                     willChange: 'transform',
                   }}
                 >
-                  {/* Front face: current right details */}
-                  <div
-                    className="absolute inset-0"
-                    style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
-                  >
-                    <DetailsPage
-                      item={currentItem}
-                      location={location}
-                      isWished={isInWishlist(currentItem.id)}
-                      onToggleWish={toggleWishlist}
-                    />
-                  </div>
-                  {/* Back face: next left photo */}
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      backfaceVisibility: 'hidden',
-                      WebkitBackfaceVisibility: 'hidden',
-                      transform: 'rotateY(180deg)',
-                    }}
-                  >
-                    <PhotoPage item={destItem} pageIndex={nextIndex} eager />
-                  </div>
-                </motion.div>
-              )}
+                  {/* 2 thin inner paper layers */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-mint/40 border border-plum/20"
+                    style={{ borderRadius: '0 10px 10px 0', transform: 'translateZ(-0.18cqw)' }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-cream border border-plum/20"
+                    style={{ borderRadius: '0 10px 10px 0', transform: 'translateZ(-0.36cqw)' }}
+                  />
 
-              {/* Layer 3 (reverse): Turning leaf — backward (left -> right) */}
-              {isFlipping && direction === -1 && (
-                <motion.div
-                  key={`bwd-${index}-${nextIndex}`}
-                  initial={{ rotateY: 0 }}
-                  animate={{ rotateY: 180 }}
-                  transition={{ duration: flipSec, ease: flipEase }}
-                  className="absolute inset-y-0 left-0 w-1/2 z-20"
-                  style={{
-                    transformOrigin: 'right center',
-                    transformStyle: 'preserve-3d',
-                    willChange: 'transform',
-                  }}
-                >
-                  {/* Front face: current left photo */}
+                  {/* Front face: current details */}
                   <div
                     className="absolute inset-0"
                     style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
                   >
-                    <PhotoPage item={currentItem} pageIndex={index} eager />
+                    <DetailsPageFace item={currentItem} location={location} />
                   </div>
-                  {/* Back face: previous right details */}
+
+                  {/* Back face: next photo landing on left */}
                   <div
                     className="absolute inset-0"
                     style={{
@@ -570,34 +504,41 @@ export default function ListingBook() {
                       transform: 'rotateY(180deg)',
                     }}
                   >
-                    <DetailsPage
-                      item={destItem}
-                      location={location}
-                      isWished={isInWishlist(destItem.id)}
-                      onToggleWish={toggleWishlist}
-                    />
+                    <PhotoPageFace item={destItem} eager />
                   </div>
                 </motion.div>
               )}
             </div>
           )}
-
-          {/* Center 6px vertical plum spine with 1px mint highlight on left edge */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-[6px] bg-plum border-l border-mint z-30"
-          />
-        </div>
+        </Link>
       </div>
 
       {/* ── MOBILE SINGLE PORTRAIT PAGE (<640px) ───────────────────────── */}
       <div
-        className="sm:hidden relative w-full aspect-[3/4] rounded-[18px] bg-plum p-2"
-        style={{ containerType: 'inline-size', perspective: '1400px' }}
+        className="sm:hidden relative w-full aspect-[3/4]"
+        style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
       >
-        <div className="relative w-full h-full">
-          <StackedEdgeLines portrait />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bg-plum"
+          style={{
+            left: '-2cqw',
+            right: '-3cqw',
+            bottom: '-3cqw',
+            top: '-1.5cqw',
+            borderRadius: '16px',
+            transform: 'translateZ(-4cqw)',
+          }}
+        />
+        <PortraitPaperBlock />
 
+        <Link
+          to={`/listing/${currentItem.id}`}
+          aria-label={`View listing: ${currentItem.title}, ${formatListingPrice(currentItem)}`}
+          className={`group/book block relative w-full h-full z-20 cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum ${
+            isFlipping ? 'pointer-events-none' : ''
+          }`}
+        >
           {prefersReduced ? (
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -606,53 +547,34 @@ export default function ListingBook() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="relative z-10 w-full h-full flex flex-col rounded-[12px] overflow-hidden"
+                className="w-full h-full flex flex-col rounded-[10px] overflow-hidden"
               >
                 <div className="h-[55%] shrink-0">
-                  <PhotoPage item={currentItem} pageIndex={index} eager={index === 0} side="portrait" />
+                  <PhotoPageFace item={currentItem} eager={index === 0} portrait />
                 </div>
                 <div className="h-[45%] shrink-0">
-                  <DetailsPage
-                    item={currentItem}
-                    location={location}
-                    isWished={isInWishlist(currentItem.id)}
-                    onToggleWish={toggleWishlist}
-                    compact
-                  />
+                  <DetailsPageFace item={currentItem} location={location} portrait />
                 </div>
               </motion.div>
             </AnimatePresence>
           ) : (
-            <div className="relative z-10 w-full h-full" style={{ transformStyle: 'preserve-3d' }}>
-              {/* Underneath destination portrait page */}
-              <div className="absolute inset-0 flex flex-col rounded-[12px] overflow-hidden z-[1]">
+            <div className="relative w-full h-full" style={{ transformStyle: 'preserve-3d' }}>
+              <div className="absolute inset-0 flex flex-col rounded-[10px] overflow-hidden z-[1]">
                 <div className="h-[55%] shrink-0">
-                  <PhotoPage
-                    item={isFlipping ? destItem : currentItem}
-                    pageIndex={isFlipping ? nextIndex : index}
-                    eager={!isFlipping && index === 0}
-                    side="portrait"
-                  />
+                  <PhotoPageFace item={isFlipping ? destItem : currentItem} eager={!isFlipping && index === 0} portrait />
                 </div>
                 <div className="h-[45%] shrink-0">
-                  <DetailsPage
-                    item={isFlipping ? destItem : currentItem}
-                    location={location}
-                    isWished={isInWishlist((isFlipping ? destItem : currentItem).id)}
-                    onToggleWish={toggleWishlist}
-                    compact
-                  />
+                  <DetailsPageFace item={isFlipping ? destItem : currentItem} location={location} portrait />
                 </div>
               </div>
 
-              {/* Turning portrait leaf pivoting at LEFT edge */}
               {isFlipping && (
                 <motion.div
                   key={`mob-leaf-${index}-${nextIndex}`}
                   initial={{ rotateY: 0 }}
-                  animate={{ rotateY: direction === 1 ? -180 : 180 }}
+                  animate={{ rotateY: -180 }}
                   transition={{ duration: flipSec, ease: flipEase }}
-                  className="absolute inset-0 flex flex-col rounded-[12px] overflow-hidden z-20"
+                  className="absolute inset-0 flex flex-col rounded-[10px] overflow-hidden z-20"
                   style={{
                     transformOrigin: 'left center',
                     backfaceVisibility: 'hidden',
@@ -661,73 +583,15 @@ export default function ListingBook() {
                   }}
                 >
                   <div className="h-[55%] shrink-0">
-                    <PhotoPage item={currentItem} pageIndex={index} eager side="portrait" />
+                    <PhotoPageFace item={currentItem} eager portrait />
                   </div>
                   <div className="h-[45%] shrink-0">
-                    <DetailsPage
-                      item={currentItem}
-                      location={location}
-                      isWished={isInWishlist(currentItem.id)}
-                      onToggleWish={toggleWishlist}
-                      compact
-                    />
+                    <DetailsPageFace item={currentItem} location={location} portrait />
                   </div>
                 </motion.div>
               )}
             </div>
           )}
-        </div>
-      </div>
-
-      {/* ── CONTROLS (only when ≥2 listings) ──────────────────────────── */}
-      {hasMultiple && (
-        <div className="mt-4 flex items-center justify-between gap-4">
-          <span className="font-mono text-xs font-medium text-plum/80 tabular-nums">
-            {formatPageNum(index + 1)} / {formatPageNum(items.length)}
-          </span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={prev}
-              aria-label="Previous listing"
-              className="w-9 h-9 rounded-full border border-plum/25 flex items-center justify-center text-plum hover:bg-mint transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" strokeWidth={1.75} />
-            </button>
-            <button
-              type="button"
-              onClick={next}
-              aria-label="Next listing"
-              className="w-9 h-9 rounded-full border border-plum/25 flex items-center justify-center text-plum hover:bg-mint transition-colors"
-            >
-              <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
-            </button>
-            <button
-              type="button"
-              onClick={togglePause}
-              aria-pressed={userPaused}
-              aria-label={userPaused ? 'Play automatic page turns' : 'Pause automatic page turns'}
-              className="w-9 h-9 rounded-full border border-plum/25 flex items-center justify-center text-plum hover:bg-mint transition-colors"
-            >
-              {userPaused ? (
-                <Play className="w-3.5 h-3.5" strokeWidth={1.75} />
-              ) : (
-                <Pause className="w-3.5 h-3.5" strokeWidth={1.75} />
-              )}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Quiet secondary action links replacing old bento split tile */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <Link to="/search?type=rent" className="btn-link text-sm">
-          Rent instead of buying
-          <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
-        </Link>
-        <Link to="/sell" className="btn-link text-sm">
-          Sell in 2 minutes
-          <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
         </Link>
       </div>
     </div>

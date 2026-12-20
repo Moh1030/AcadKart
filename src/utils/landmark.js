@@ -89,27 +89,63 @@ export function dedupeJoin(...items) {
   return parts.join(', ');
 }
 
+const STOP_WORDS = new Set(['of', 'and', 'the', 'for', '&', 'in', 'at', 'to', 'a', 'an']);
+const KNOWN_ACRONYMS = new Set(['IIT', 'NIT', 'MNIT', 'IEM', 'BITS', 'IIIT', 'AIIMS', 'IIM', 'ISI', 'JNU', 'DU', 'JU', 'VIT', 'SRM', 'MIT', 'DTU', 'NSUT', 'BMS', 'RVCE']);
+
 /**
- * Shorten verbose college names for compact header display while preserving acronyms.
+ * Shorten long college names (> ~18 chars) to acronyms built from capitalized significant words.
+ * Never strips words silently into fragments like "Engineering & Management".
+ * Appends city only if acronym is < 6 chars and city isn't already in the name.
  */
-export function shortenCollegeLabel(name) {
+export function shortenCollegeLabel(name, city = '') {
   if (!name) return '';
   const cleaned = String(name).trim().replace(/\s+/g, ' ');
-  // Keep acronym if present in parentheses, e.g. "Malaviya National Institute of Technology (MNIT)"
+  const cityClean = city ? String(city).trim() : '';
+
+  // Keep existing parenthetical acronym e.g. "Malaviya National Institute of Technology (MNIT)"
   const paren = cleaned.match(/\(([A-Z]{2,8})\)/);
   if (paren && paren[1]) {
-    const afterCity = cleaned.split(',').slice(1).join(' ').trim();
-    return afterCity ? `${paren[1]} ${afterCity}` : paren[1];
+    const ac = paren[1];
+    if (ac.length < 6 && cityClean && !cleaned.toLowerCase().includes(cityClean.toLowerCase())) {
+      return `${ac} ${cityClean}`;
+    }
+    return ac;
   }
-  // Only strip verbose connectors if a clear meaningful phrase remains
-  const shortened = cleaned
-    .replace(/\bInstitute of\b/gi, '')
-    .replace(/\bUniversity of\b/gi, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (shortened.length >= 6 && shortened.split(' ').length >= 2) {
-    return shortened;
+
+  // Extract trailing comma-separated city if present inside name
+  const [basePart, ...restParts] = cleaned.split(',');
+  const base = basePart.trim();
+  const cityHint = cityClean || restParts.join(' ').trim();
+
+  // Short names or already-short acronyms stay as-is
+  if (base.length <= 18) return cleaned;
+
+  const words = base.split(/\s+/).filter(Boolean);
+  const existingAcronym = words.find((w) => KNOWN_ACRONYMS.has(w.replace(/[^A-Z]/g, '')));
+  if (existingAcronym) {
+    const ac = existingAcronym.replace(/[^A-Z]/g, '');
+    if (ac.length < 6 && cityHint && !ac.toLowerCase().includes(cityHint.toLowerCase())) {
+      return `${ac} ${cityHint}`;
+    }
+    return ac;
   }
+
+  // Build acronym from capitalized significant words (ignore of, and, the, for, &)
+  const sigInitials = words
+    .filter((w) => {
+      const lower = w.toLowerCase().replace(/[^a-z&]/g, '');
+      return lower && !STOP_WORDS.has(lower) && /^[A-Z]/.test(w);
+    })
+    .map((w) => w[0])
+    .join('');
+
+  if (sigInitials.length >= 2) {
+    if (sigInitials.length < 6 && cityHint && !cleaned.toLowerCase().includes(cityHint.toLowerCase())) {
+      return `${sigInitials} ${cityHint}`;
+    }
+    return sigInitials;
+  }
+
   return cleaned;
 }
 

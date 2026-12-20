@@ -11,7 +11,7 @@
   /* Robust padding-based layout tokens */
   --gutter: clamp(1rem, 4vw, 4rem);
   --page-max: 1600px;
-  --header-h: 4.5rem;
+  --header-h: 60px;
 
   /* 8pt spacing scale (larger values fluid via clamp) */
   --space-1: 0.25rem;
@@ -24,6 +24,12 @@
   --space-8: clamp(2.5rem, 4.5vw, 4rem);
   --space-9: clamp(3.5rem, 6.5vw, 6rem);
   --space-10: clamp(4rem, 8vw, 8rem);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 72px;
+  }
 }
 
 @layer base {

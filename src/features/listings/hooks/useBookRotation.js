@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { BOOK } from '@/features/listings/components/Home/listingBook.config';
 
+const MAX_AUTO_PASSES = 2;
+
 function preloadAndDecode(url, timeoutMs = 1500) {
   if (!url || typeof url !== 'string' || !/^https?:\/\//.test(url)) {
     return Promise.resolve();
@@ -35,25 +37,24 @@ function getCoverUrl(item) {
 }
 
 /**
- * useBookRotation — manages open-book spread index, 3D page-turn direction,
- * image preloading/decoding with 1.5s timeout, and WCAG 2.2.2 pausing.
+ * useBookRotation — auto-turns the 3D open book with zero UI controls.
+ * Pauses on hover, focus, hidden tab, and off-screen (IntersectionObserver).
+ * WCAG 2.2.2 mitigation: stops automatically after 2 full passes through the items.
  */
 export function useBookRotation(items = [], containerRef) {
   const prefersReduced = useReducedMotion();
   const count = items.length;
 
   const [index, setIndex] = useState(0);
-  const [targetIndex, setTargetIndex] = useState(0);
-  const [direction, setDirection] = useState(1); // 1 = forward, -1 = backward
+  const [nextIndex, setNextIndex] = useState(0);
   const [isFlipping, setIsFlipping] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [isTabHidden, setIsTabHidden] = useState(
     typeof document !== 'undefined' ? document.visibilityState === 'hidden' : false
   );
   const [isInView, setIsInView] = useState(true);
-  const [lastNavManual, setLastNavManual] = useState(false);
+  const [completedTurns, setCompletedTurns] = useState(0);
 
   const flipTimerRef = useRef(null);
   const dwellTimerRef = useRef(null);
@@ -61,21 +62,17 @@ export function useBookRotation(items = [], containerRef) {
   const mountedRef = useRef(true);
 
   const safeIndex = count > 0 ? index % count : 0;
-  const nextIndex = count > 1 ? (safeIndex + 1) % count : safeIndex;
-  const prevIndex = count > 1 ? (safeIndex - 1 + count) % count : safeIndex;
+  const maxTurns = count * MAX_AUTO_PASSES;
+  const stoppedAfterPasses = count >= 2 && completedTurns >= maxTurns;
 
-  // Keep index valid if item list shrinks
   useEffect(() => {
-    if (count === 0) {
+    if (count === 0 || index >= count) {
       setIndex(0);
-      setTargetIndex(0);
-    } else if (index >= count) {
-      setIndex(0);
-      setTargetIndex(0);
+      setNextIndex(0);
+      setCompletedTurns(0);
     }
   }, [count, index]);
 
-  // Track unmount
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -85,14 +82,12 @@ export function useBookRotation(items = [], containerRef) {
     };
   }, []);
 
-  // Track tab visibility
   useEffect(() => {
     const onVis = () => setIsTabHidden(document.visibilityState === 'hidden');
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
-  // Pause when off-screen (threshold 0.3)
   useEffect(() => {
     const el = containerRef?.current;
     if (!el || typeof IntersectionObserver === 'undefined') return undefined;
@@ -110,93 +105,56 @@ export function useBookRotation(items = [], containerRef) {
   // Preload next two images in the background
   useEffect(() => {
     if (count < 2) return;
-    const u1 = getCoverUrl(items[(safeIndex + 1) % count]);
-    const u2 = getCoverUrl(items[(safeIndex + 2) % count]);
-    if (u1) {
-      const i1 = new Image();
-      i1.src = u1;
-    }
-    if (u2) {
-      const i2 = new Image();
-      i2.src = u2;
-    }
+    [items[(safeIndex + 1) % count], items[(safeIndex + 2) % count]].forEach((it) => {
+      const url = getCoverUrl(it);
+      if (url && /^https?:\/\//.test(url)) {
+        const pre = new Image();
+        pre.src = url;
+      }
+    });
   }, [safeIndex, count, items]);
 
-  const startFlip = useCallback(
-    async (dest, dir, manual) => {
-      if (count < 2 || isFlippingRef.current) return;
-      if (dest === safeIndex) return;
+  const startFlip = useCallback(async () => {
+    if (count < 2 || isFlippingRef.current) return;
+    const dest = (safeIndex + 1) % count;
+    isFlippingRef.current = true;
 
-      isFlippingRef.current = true;
-      setLastNavManual(manual);
+    await preloadAndDecode(getCoverUrl(items[dest]), 1500);
+    if (!mountedRef.current) {
+      isFlippingRef.current = false;
+      return;
+    }
 
-      // Ensure destination image is decoded (1.5s timeout fallback)
-      const destUrl = getCoverUrl(items[dest]);
-      await preloadAndDecode(destUrl, 1500);
-      if (!mountedRef.current) {
-        isFlippingRef.current = false;
-        return;
-      }
+    if (prefersReduced) {
+      setNextIndex(dest);
+      setIndex(dest);
+      setCompletedTurns((n) => n + 1);
+      setIsFlipping(false);
+      isFlippingRef.current = false;
+      return;
+    }
 
-      if (prefersReduced) {
-        setDirection(dir);
-        setTargetIndex(dest);
-        setIndex(dest);
-        setIsFlipping(false);
-        isFlippingRef.current = false;
-        return;
-      }
+    setNextIndex(dest);
+    setIsFlipping(true);
 
-      setDirection(dir);
-      setTargetIndex(dest);
-      setIsFlipping(true);
+    clearTimeout(flipTimerRef.current);
+    flipTimerRef.current = setTimeout(() => {
+      if (!mountedRef.current) return;
+      setIndex(dest);
+      setCompletedTurns((n) => n + 1);
+      setIsFlipping(false);
+      isFlippingRef.current = false;
+    }, BOOK.FLIP_MS);
+  }, [count, safeIndex, items, prefersReduced]);
 
-      clearTimeout(flipTimerRef.current);
-      flipTimerRef.current = setTimeout(() => {
-        if (!mountedRef.current) return;
-        // Commit the new index and clear flipping in the same render cycle so there is no flash
-        setIndex(dest);
-        setIsFlipping(false);
-        isFlippingRef.current = false;
-      }, BOOK.FLIP_MS);
-    },
-    [count, safeIndex, items, prefersReduced]
-  );
+  const isPaused = isHovered || isFocused || isTabHidden || !isInView || stoppedAfterPasses;
 
-  const next = useCallback(() => {
-    startFlip(nextIndex, 1, true);
-  }, [startFlip, nextIndex]);
-
-  const prev = useCallback(() => {
-    startFlip(prevIndex, -1, true);
-  }, [startFlip, prevIndex]);
-
-  const goTo = useCallback(
-    (i) => {
-      if (count < 2) return;
-      const clamped = ((i % count) + count) % count;
-      const dir = clamped >= safeIndex ? 1 : -1;
-      startFlip(clamped, dir, true);
-    },
-    [count, safeIndex, startFlip]
-  );
-
-  const togglePause = useCallback(() => {
-    setUserPaused((p) => !p);
-  }, []);
-
-  const isPaused = userPaused || isHovered || isFocused || isTabHidden || !isInView;
-
-  // Single auto-advance timer — never stacks, clears on pause/unmount
   useEffect(() => {
     clearTimeout(dwellTimerRef.current);
     if (count < 2 || isPaused || isFlipping) return undefined;
 
     const delay = prefersReduced ? BOOK.REDUCED_DWELL_MS : BOOK.DWELL_MS;
-    dwellTimerRef.current = setTimeout(() => {
-      startFlip((safeIndex + 1) % count, 1, false);
-    }, delay);
-
+    dwellTimerRef.current = setTimeout(startFlip, delay);
     return () => clearTimeout(dwellTimerRef.current);
   }, [count, isPaused, isFlipping, safeIndex, prefersReduced, startFlip]);
 
@@ -213,16 +171,9 @@ export function useBookRotation(items = [], containerRef) {
 
   return {
     index: safeIndex,
-    nextIndex: targetIndex,
-    direction,
+    nextIndex,
     isFlipping,
     isPaused,
-    userPaused,
-    lastNavManual,
-    next,
-    prev,
-    goTo,
-    togglePause,
     flipProps,
   };
 }

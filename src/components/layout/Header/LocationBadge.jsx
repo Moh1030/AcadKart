@@ -101,11 +101,12 @@ export default function LocationBadge() {
 
   const handleSelectCollege = async (fullName) => {
     setSavingCollege(true);
-    const label = shortenCollegeLabel(fullName);
+    const label = shortenCollegeLabel(fullName, cityName);
     const prev = loadAkLocation();
     const coords = await forwardGeocodeCollege(fullName, cityName);
     saveAkLocation({
       label,
+      fullLabel: fullName,
       lat: coords ? coords.lat : prev?.lat ?? null,
       lng: coords ? coords.lng : prev?.lng ?? null,
       source: 'college',
@@ -166,6 +167,9 @@ export default function LocationBadge() {
       : user?.college
       ? shortenCollegeLabel(user.college)
       : 'Set your campus';
+
+  const fullTitle =
+    savedLoc?.fullLabel || savedLoc?.label || user?.college || 'Set your campus';
 
   const panelBody = (
     <div className="space-y-2 text-left">
@@ -273,7 +277,7 @@ export default function LocationBadge() {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        title={displayLabel}
+        title={fullTitle}
         className="flex items-center gap-1 min-w-0 max-w-[clamp(9rem,20vw,16rem)] text-left text-plum/70 hover:text-plum transition-colors rounded-[4px]"
       >
         <MapPin className="w-[14px] h-[14px] text-plum shrink-0" strokeWidth={1.75} />

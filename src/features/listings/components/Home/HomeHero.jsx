@@ -6,19 +6,25 @@ import ListingBook from '@/features/listings/components/Home/ListingBook';
 
 export default function HomeHero({ activeListingsCount = 0, rentListingsCount = 0 }) {
   return (
-    <section className="bg-cream" style={{ paddingBlock: 'clamp(3rem, 7vw, 6rem)' }}>
+    <section
+      className="bg-cream grid items-center lg:min-h-[calc(100svh-var(--header-h))]"
+      style={{ paddingBlock: 'clamp(0.75rem, 2vw, 2rem)' }}
+    >
       <div
         className="page-container grid grid-cols-1 lg:grid-cols-2 items-center"
-        style={{ columnGap: 'clamp(2rem, 5vw, 6rem)', rowGap: 'var(--space-7)' }}
+        style={{ columnGap: 'clamp(2rem, 5vw, 5rem)', rowGap: 'clamp(1.5rem, 3svh, 2.5rem)' }}
       >
-        {/* Left Column (untouched) */}
-        <div className="text-left min-w-0">
-          <p className="eyebrow mb-4">Verified student marketplace</p>
+        {/* Left Column — fluid by both width & height so stats stay visible at 1366x768+ */}
+        <div
+          className="text-left min-w-0 flex flex-col items-start"
+          style={{ gap: 'clamp(0.75rem, 2svh, 1.75rem)' }}
+        >
+          <p className="eyebrow">Verified student marketplace</p>
 
           <h1
-            className="font-display font-semibold not-italic text-plum mb-6"
+            className="font-display font-semibold not-italic text-plum"
             style={{
-              fontSize: 'clamp(2.5rem, 5.4vw, 5.25rem)',
+              fontSize: 'clamp(2.25rem, min(5vw, 8svh), 5.25rem)',
               lineHeight: 1.04,
               letterSpacing: '-0.04em',
             }}
@@ -27,11 +33,14 @@ export default function HomeHero({ activeListingsCount = 0, rentListingsCount = 
             <span className="highlight-bar">campus</span>
           </h1>
 
-          <p className="text-body-lg text-plum/80 mb-8 max-w-[36ch]">
+          <p
+            className="text-plum/80 leading-[1.55] max-w-[38ch]"
+            style={{ fontSize: 'clamp(1rem, min(1.4vw, 2.4svh), 1.25rem)' }}
+          >
             Textbooks, lab gear, cycles and hostel essentials — passed from seniors to juniors.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 mb-10">
+          <div className="flex flex-wrap items-center gap-3">
             <Magnet padding={40} strength={3}>
               <PremiumButton to="/search" variant="primary">
                 Browse listings
@@ -44,7 +53,7 @@ export default function HomeHero({ activeListingsCount = 0, rentListingsCount = 
             </Magnet>
           </div>
 
-          <div className="flex items-center gap-8 pt-5 border-t border-plum/20">
+          <div className="flex items-center gap-8 pt-4 border-t border-plum/20 w-full max-w-md">
             <div>
               <span className="font-mono text-2xl font-semibold text-plum leading-none tabular-nums block">
                 <CountUp to={activeListingsCount} />
@@ -69,11 +78,9 @@ export default function HomeHero({ activeListingsCount = 0, rentListingsCount = 
           </div>
         </div>
 
-        {/* Right Column — Open-book showcase */}
+        {/* Right Column — Real 3D open book */}
         <div className="w-full min-w-0 flex justify-center lg:justify-end">
-          <div className="w-full max-w-[40rem] lg:max-w-none">
-            <ListingBook />
-          </div>
+          <ListingBook />
         </div>
       </div>
     </section>
