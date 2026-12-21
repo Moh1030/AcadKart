@@ -651,6 +651,79 @@ async function runTests() {
     await assertFails(deleteDoc(doc(db, 'emailOtps', 'user1')));
   });
 
+  // ── Test 15: Testimonials rules ──────────────────────────────────
+  console.log('\n15. Testimonials');
+
+  await test('signed-out can read only approved testimonials', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'testimonials', 'uApproved'), {
+        userId: 'uApproved', name: 'A', avatarUrl: '', college: 'C', verified: true,
+        rating: 5, text: 'Really helpful campus marketplace for buying textbooks.',
+        role: 'bought', status: 'approved', createdAt: new Date(),
+      });
+      await setDoc(doc(ctx.firestore(), 'testimonials', 'uPending'), {
+        userId: 'uPending', name: 'B', avatarUrl: '', college: 'C', verified: true,
+        rating: 4, text: 'Pending review that guests must not be able to read.',
+        role: 'sold', status: 'pending', createdAt: new Date(),
+      });
+    });
+    await assertSucceeds(getDoc(doc(unauthDb(), 'testimonials', 'uApproved')));
+    await assertFails(getDoc(doc(unauthDb(), 'testimonials', 'uPending')));
+    const otherDb = authedDb('uOther', { emailVerified: true });
+    await assertFails(getDoc(doc(otherDb, 'testimonials', 'uPending')));
+  });
+
+  await test('verified user can create one pending testimonial matching own profile', async () => {
+    await seedVerifiedUser('tUser');
+    const db = authedDb('tUser', { emailVerified: true });
+    await assertSucceeds(setDoc(doc(db, 'testimonials', 'tUser'), {
+      userId: 'tUser', name: 'Test User', avatarUrl: '', college: 'Test College', verified: true,
+      rating: 5, text: 'Bought my third-semester notes safely near the library.',
+      role: 'bought', status: 'pending', createdAt: serverTimestamp(),
+    }));
+  });
+
+  await test('user cannot self-approve or spoof name/college on testimonial', async () => {
+    await seedVerifiedUser('tUser2');
+    const db = authedDb('tUser2', { emailVerified: true });
+    await assertFails(setDoc(doc(db, 'testimonials', 'tUser2'), {
+      userId: 'tUser2', name: 'Test User', avatarUrl: '', college: 'Test College', verified: true,
+      rating: 5, text: 'Trying to self-approve my own campus review here.',
+      role: 'sold', status: 'approved', createdAt: serverTimestamp(),
+    }));
+    await assertFails(setDoc(doc(db, 'testimonials', 'tUser2'), {
+      userId: 'tUser2', name: 'Fake Name', avatarUrl: '', college: 'Test College', verified: true,
+      rating: 5, text: 'Trying to spoof someone else name on this review.',
+      role: 'sold', status: 'pending', createdAt: serverTimestamp(),
+    }));
+    await assertFails(setDoc(doc(db, 'testimonials', 'tUser2'), {
+      userId: 'tUser2', name: 'Test User', avatarUrl: '', college: 'Spoofed College', verified: true,
+      rating: 5, text: 'Trying to spoof my college name on this review.',
+      role: 'sold', status: 'pending', createdAt: serverTimestamp(),
+    }));
+  });
+
+  await test('owner edit resets status to pending and admin can approve', async () => {
+    await seedVerifiedUser('tUser3');
+    await seedAdmin('adminT');
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'testimonials', 'tUser3'), {
+        userId: 'tUser3', name: 'Test User', avatarUrl: '', college: 'Test College', verified: true,
+        rating: 4, text: 'Great experience renting a lab coat before exams.',
+        role: 'rented', status: 'approved', createdAt: new Date(),
+      });
+    });
+    const ownerDb = authedDb('tUser3', { emailVerified: true });
+    await assertFails(updateDoc(doc(ownerDb, 'testimonials', 'tUser3'), {
+      rating: 5, text: 'Trying to stay approved while editing review text.', role: 'rented', status: 'approved',
+    }));
+    await assertSucceeds(updateDoc(doc(ownerDb, 'testimonials', 'tUser3'), {
+      rating: 5, text: 'Updated review text after renting my lab coat smoothly.', role: 'rented', status: 'pending',
+    }));
+    const adminDb = authedDb('adminT', { emailVerified: true });
+    await assertSucceeds(updateDoc(doc(adminDb, 'testimonials', 'tUser3'), { status: 'approved' }));
+  });
+
   // ── Summary ──────────────────────────────────────────────────────
   console.log(`\n${'─'.repeat(50)}`);
   console.log(`Results: ${passed} passed, ${failed} failed`);
