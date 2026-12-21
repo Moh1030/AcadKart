@@ -1,15 +1,7 @@
-import { Pencil, RotateCcw, Trash2 } from 'lucide-react';
+import { Pencil, RotateCcw, CheckCircle2, Trash2, Eye } from 'lucide-react';
 
 /**
- * Renders edit, delete, and sold action buttons for the item owner.
- * @param {object} props
- * @param {object} props.listing - Listing object
- * @param {boolean} props.isSold - Whether the listing status is sold
- * @param {boolean} props.markingSold - Whether the sold action is submitting
- * @param {function} props.onEdit - Edit handler callback
- * @param {function} props.onMarkActive - Relist handler callback
- * @param {function} props.onMarkSold - Mark as sold callback
- * @param {function} props.onDeleteClick - Trigger delete modal callback
+ * Quiet bordered owner management panel with hairline rows.
  */
 export default function OwnerActionsPanel({
   listing,
@@ -20,46 +12,54 @@ export default function OwnerActionsPanel({
   onMarkSold,
   onDeleteClick,
 }) {
+  const isRent = listing?.listingType === 'rent';
+  const statusLabel = isSold
+    ? isRent ? 'Relist for rent' : 'Relist as available'
+    : isRent ? 'Mark as rented out' : 'Mark as sold';
+
   return (
-    <div className="card p-5 bg-mint/30 border-plum/40 space-y-4 pt-4 text-left">
-      <div>
-        <p className="text-body-md font-semibold text-plum">This is your listing</p>
-        <p className="text-body-sm text-plum/70 mt-0.5">
-          {isSold ? "You've marked this item as sold." : 'Buyers will see a chat option here instead of this panel.'}
-        </p>
+    <div className="rounded-[14px] border border-plum/25 overflow-hidden text-left my-4">
+      <div className="px-4 py-3 bg-mint/20 border-b border-plum/15 flex items-center justify-between gap-3">
+        <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-plum/75">
+          Manage your listing
+        </span>
+        <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-plum/70 tabular-nums">
+          <Eye className="w-3.5 h-3.5" strokeWidth={1.75} />
+          {listing?.views || 0} views
+        </span>
       </div>
-      <div className="flex flex-wrap gap-3">
+
+      <div className="divide-y divide-plum/15">
         <button
+          type="button"
           onClick={onEdit}
-          className="btn-secondary"
+          className="w-full px-4 py-3.5 flex items-center gap-3 font-sans text-sm font-medium text-plum hover:bg-mint/25 transition-colors text-left cursor-pointer"
         >
-          <Pencil className="w-4 h-4" />
-          Edit Listing
+          <Pencil className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+          <span>Edit listing</span>
         </button>
-        {isSold ? (
-          <button
-            onClick={onMarkActive}
-            disabled={markingSold}
-            className="btn-secondary"
-          >
-            <RotateCcw className="w-4 h-4" />
-            {markingSold ? 'Updating...' : 'Relist as Available'}
-          </button>
-        ) : (
-          <button
-            onClick={onMarkSold}
-            disabled={markingSold}
-            className="btn-secondary"
-          >
-            {markingSold ? 'Updating...' : 'Mark as Sold'}
-          </button>
-        )}
+
         <button
-          onClick={onDeleteClick}
-          className="btn-danger"
+          type="button"
+          onClick={isSold ? onMarkActive : onMarkSold}
+          disabled={markingSold}
+          className="w-full px-4 py-3.5 flex items-center gap-3 font-sans text-sm font-medium text-plum hover:bg-mint/25 transition-colors text-left disabled:opacity-50 cursor-pointer"
         >
-          <Trash2 className="w-4 h-4" />
-          Delete
+          {isSold ? (
+            <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+          )}
+          <span>{markingSold ? 'Updating...' : statusLabel}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onDeleteClick}
+          className="w-full px-4 py-3.5 flex items-center gap-3 font-sans text-sm font-medium text-plum hover:bg-plum hover:text-cream transition-colors text-left cursor-pointer"
+        >
+          <Trash2 className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+          <span>Delete listing</span>
         </button>
       </div>
     </div>

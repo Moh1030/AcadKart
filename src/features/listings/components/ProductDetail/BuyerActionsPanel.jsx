@@ -1,51 +1,56 @@
-import { Link } from 'react-router-dom';
-import { MessageCircle, Heart, Tag } from 'lucide-react';
+import PremiumButton from '@/components/ui/PremiumButton';
 
+/**
+ * Desktop buyer action panel for /listing/:id.
+ */
 export default function BuyerActionsPanel({
   listing,
   isSold,
-  wished,
   starting,
   onChatClick,
   onOfferClick,
-  onWishlistClick,
 }) {
+  const isRent = listing?.listingType === 'rent';
+
   if (isSold) {
     return (
-      <div className="card p-6 bg-plum/5 text-center">
-        <p className="font-display font-bold text-body-lg text-plum">This item has been sold</p>
-        <Link to={`/search?category=${encodeURIComponent(listing.category)}`} className="btn-secondary mt-3 rounded-full">
+      <div className="py-5 space-y-3 border-b border-plum/15 text-left">
+        <p className="font-sans text-[15px] font-medium text-plum">
+          {isRent ? 'This item is currently rented out' : 'This item has been sold'}
+        </p>
+        <PremiumButton
+          to={`/search?category=${encodeURIComponent(listing.category || '')}`}
+          variant="secondary"
+        >
           Browse similar items
-        </Link>
+        </PremiumButton>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col sm:flex-row gap-3 pt-2 text-left">
-      <button type="button" onClick={onChatClick} disabled={starting} className="btn-primary flex-1 rounded-full">
-        <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
+    <div className="py-5 border-b border-plum/15 flex flex-wrap items-center gap-3 text-left">
+      <PremiumButton
+        onClick={onChatClick}
+        disabled={starting}
+        className="flex-1 min-w-[12rem]"
+      >
         {starting
           ? 'Starting chat...'
-          : listing.listingType === 'rent'
-          ? 'Chat to rent'
-          : 'Chat with Seller'}
-      </button>
+          : isRent
+            ? 'Chat to rent'
+            : 'Chat with seller'}
+      </PremiumButton>
       {onOfferClick && (
-        <button type="button" onClick={onOfferClick} disabled={starting} className="btn-secondary rounded-full">
-          <Tag className="w-4 h-4" strokeWidth={1.75} />
-          Make Offer
-        </button>
+        <PremiumButton
+          variant="secondary"
+          showArrow={false}
+          onClick={onOfferClick}
+          disabled={starting}
+        >
+          Make an offer
+        </PremiumButton>
       )}
-      <button
-        type="button"
-        onClick={onWishlistClick}
-        aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
-        className="btn-secondary rounded-full"
-      >
-        <Heart className={`w-4 h-4 ${wished ? 'fill-plum text-plum' : ''}`} strokeWidth={1.75} />
-        {wished ? 'Saved' : 'Save'}
-      </button>
     </div>
   );
 }
