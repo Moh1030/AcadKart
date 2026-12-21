@@ -57,7 +57,13 @@ export async function fetchOwnUserDoc(uid) {
       const privRef = doc(db, 'users', uid, 'private', 'info');
       const privSnap = await getDoc(privRef);
       if (privSnap.exists()) {
-        return { ...publicData, ...privSnap.data() };
+        // Keep public security-critical fields authoritative over private/info
+        return {
+          ...privSnap.data(),
+          ...publicData,
+          id: uid,
+          verified: publicData.verified === true,
+        };
       }
     } catch {
       // Quietly fall back to public data if private doc doesn't exist or permissions haven't synced

@@ -108,7 +108,24 @@ export function AuthProvider({ children }) {
         unsubUserDoc = subscribeToUserDoc(
           firebaseUser.uid,
           (publicData) => {
-            if (!publicData) return;
+            if (!publicData) {
+              if (import.meta.env.DEV) {
+                console.warn('[auth:dev] users doc missing:', {
+                  projectId: auth?.app?.options?.projectId,
+                  uid: firebaseUser.uid,
+                });
+              }
+              return;
+            }
+            if (import.meta.env.DEV) {
+              console.info('[auth:dev] users doc synced:', {
+                projectId: auth?.app?.options?.projectId,
+                uid: firebaseUser.uid,
+                verified: publicData.verified,
+                verifiedType: typeof publicData.verified,
+                keys: Object.keys(publicData),
+              });
+            }
             if (publicData.verified !== undefined && typeof publicData.verified !== 'boolean') {
               console.warn(
                 `[auth] users/${firebaseUser.uid}.verified must be boolean true/false (got ${typeof publicData.verified}: ${JSON.stringify(publicData.verified)})`
