@@ -6,6 +6,7 @@ import HomeHero from '@/features/listings/components/Home/HomeHero';
 import BuySellRentExplainer from '@/features/listings/components/Home/BuySellRentExplainer';
 import ListingToolbar from '@/features/listings/components/Toolbar/ListingToolbar';
 import TrustBanner from '@/features/listings/components/Home/TrustBanner';
+import TestimonialsSection from '@/features/testimonials/components/TestimonialsSection';
 import ClosingCTA from '@/features/listings/components/Home/ClosingCTA';
 import ProductCard from '@/features/listings/components/ProductCard';
 import { CardSkeletonGrid } from '@/components/skeletons/CardSkeleton';
@@ -110,10 +111,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. Trust */}
+      {/* 4. Testimonials */}
+      <TestimonialsSection />
+
+      {/* 5. Trust */}
       <TrustBanner />
 
-      {/* 5. Closing band */}
+      {/* 6. Closing band */}
       <ClosingCTA />
     </div>
   );

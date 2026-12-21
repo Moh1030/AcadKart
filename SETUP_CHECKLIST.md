@@ -182,7 +182,21 @@ Email OTP verification `/api/otp/send` aur `/api/otp/verify` Vercel serverless f
 
 ---
 
-## 10. Important Notes
+## 10. Approving Testimonials (Manual Moderation)
+
+1. Firebase Console → **Firestore Database → Data → `testimonials`** open karo.
+2. Har document mein `status: "pending"` hoga jab student review submit ya edit karega.
+3. Approve karne se pehle check karo:
+   - **Genuine experience** — realistic campus buy/sell/rent feedback
+   - **No personal data** — koi phone number, email, hostel room, ya address text mein na ho
+   - **No abuse / harassment** — respectful language
+   - **No promotion / spam** — links ya ads na hon
+4. Accept hone par `status` ko `"approved"` set karo (home page pe live ho jaayega). Spam/invalid reviews ko seedha delete karo.
+5. Note: `firebase deploy --only firestore:rules,firestore:indexes` zaroor chalao taaki `status ASC + createdAt DESC` composite index active rahe.
+
+---
+
+## 11. Important Notes
 
 - **Firebase Storage use NAHI** hota — sab images Cloudinary pe jaati hain
 - **Cloud Functions use NAHI** hote — sab kuch client-side hai

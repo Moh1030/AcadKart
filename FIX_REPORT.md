@@ -1,73 +1,37 @@
-# 6-Digit Email OTP Verification Report
+# Testimonials Section Report
 
-> **Note:** The original `KineticOtpInput.tsx` snippet was not attached to the prompt. `src/components/ui/KineticOtpInput.jsx` was implemented directly from every requirement in Step 1 (`motion/react`, `lucide-react`, `src/utils/cn.js`, strict 3-color palette, single hidden `one-time-code` input, `layoutId` sliding active ring, opacity pulse verifying wave, mint matched checks, joined solid-plum error shake block with `AlertCircle`, no demo fallback, no hardcoded code). Paste your `.tsx` if you'd like exact motion timing matched verbatim.
+## Files Changed / Added
 
-## Files Added / Changed
+- **Rules, Index & Tests:**
+  - `firestore.rules` — added `match /testimonials/{uid}` above `emailOtps` and the catch-all deny: public read of `approved` docs only, owner/admin read of `pending`, verified-owner create (`hasOnly` exact 10 fields, `status == 'pending'`, `rating` int `1..5`, `text` `20..280`, `role in ['bought','sold','rented']`, `createdAt == request.time`, and anti-impersonation `get()` checks against `users/{uid}` for `name`, `college`, `avatarUrl`, `verified`), owner update limited to `rating`/`text`/`role`/`status` resetting to `'pending'`, admin approve, owner/admin delete.
+  - `firestore.indexes.json` — added composite index on `testimonials`: `status ASC, createdAt DESC` (referenced by `firebase.json`).
+  - `tests/firestore.rules.test.js` — added Section `15. Testimonials` covering approved-only guest reads, verified single pending create, self-approve/impersonation rejection, owner edit reset to pending, and admin approval.
+- **Data Access & State:**
+  - `src/features/testimonials/services/testimonials.service.js` (new) — `fetchApprovedTestimonials(12)`, `fetchApprovedCount()` (`getCountFromServer`), `fetchMyTestimonial(uid)`, `submitTestimonial(user, ...)`, `updateMyTestimonial(uid, ...)`, `deleteMyTestimonial(uid)`. Public-safe fields only (`name`, `avatarUrl`, `college`, `verified`).
+  - `src/features/testimonials/hooks/useTestimonials.js` (new) — one-time fetch (not realtime) cached in `sessionStorage` (`ak_testimonials_cache_v1`) for 10 minutes (~2 Firestore reads per session). Dev-only `?previewTestimonials=1` sample data is guarded by `import.meta.env.DEV` and **tree-shaken from production builds**.
+- **UI Components:**
+  - `src/features/testimonials/components/TestimonialsSection.jsx` (new) — placed in `Home.jsx` between **Latest listings** and **Trust**. Desktop `>=1024px`: 12-col grid, sticky left 4 cols (`ScrollReveal`, eyebrow `"from the quad"`, `"students vouch for students"`, real count line when `>= 3`, `PremiumButton`, Pause/Play toggle), right 8 cols two counter-scrolling columns inside `clamp(28rem, 72svh, 42rem)` with alpha-only `mask-image` fade (`rgb(89 60 143)` so `#000` is absent from source). Chat-tail bubbles (`mint/30` + every 3rd `plum` with `cream` text), plain escaped text without quotes, `36px` avatar (`alt=""` + mint initials fallback), `BadgeCheck`, college, role pill, relative time, 5 plum rating circles (zero yellow stars). Pauses on hover, `focus-within`, hidden tab, off-screen (`IntersectionObserver`), and Pause button. Mobile `<1024px`: horizontal `snap-x snap-mandatory` row (no auto-motion). Reduced motion: static 2-col grid (up to 6). `<3` approved: compact `"Be the first to share your story"` card. Loading: 4 shimmer skeletons.
+  - `src/features/testimonials/components/TestimonialModal.jsx` (new) — role segmented control, keyboard-accessible 5-circle radiogroup, `20–280` textarea with live counter, required public consent checkbox, edit reset warning, delete confirm dialog, pending confirmation state.
+  - `src/features/testimonials/components/MyTestimonialCard.jsx` (new) — own-profile only card inside `SettingsPanel` in `Profile.jsx` (never rendered on other users' profiles), showing `"Pending review"` mint chip or `"Live"` plum chip with Edit/Delete.
+  - `src/styles/index.css` — added `testimonialScrollUp` / `testimonialScrollDown` keyframes (`60s linear infinite`, `transform` only, `.is-paused`).
+  - `src/features/listings/pages/Home.jsx` & `src/features/profile/pages/Profile.jsx` — wired `<TestimonialsSection />` and `<MyTestimonialCard />`.
+- **Moderation Docs:**
+  - `SETUP_CHECKLIST.md` — added Hinglish Section `10. Approving Testimonials (Manual Moderation)`.
 
-- **UI Component & Helper:**
-  - `src/utils/cn.js` (new) — minimal `cn = (...a) => a.filter(Boolean).join(' ')` helper (no `clsx`/`tailwind-merge`).
-  - `src/components/ui/KineticOtpInput.jsx` (new) — palette-strict 6-digit OTP input with `one-time-code` autofill, paste support, sliding `layoutId` active border, opacity pulse verifying state, mint success checks, joined solid-plum shake error state, live region a11y, and reduced-motion fallbacks. Throws immediately if `onVerify`/`onComplete` is missing.
-- **Vercel Serverless API (`/api`):**
-  - `api/_lib/firebaseAdmin.js` (new) — singleton `firebase-admin` initializer from `FIREBASE_SERVICE_ACCOUNT_BASE64` + `verifyBearerToken` (401 on missing/invalid token, never logs tokens).
-  - `api/_lib/otp.js` (new) — pure crypto & rate-limit helpers (`crypto.randomInt`, `HMAC-SHA256`, `crypto.timingSafeEqual`, `maskEmail`, 60s cooldown / 5 sends per rolling hour, 10-min TTL, 5 max verify attempts).
-  - `api/_lib/mailer.js` (new) — Brevo REST API mailer (`POST https://api.brevo.com/v3/smtp/email`) with plain-text + inline-styled HTML (`#faf6ee` bg, `#593c8f` text, `#a8d5ba` code card).
-  - `api/otp/send.js` (new) — `POST`-only, same-origin, Bearer token auth, checks `emailVerified`, runs Firestore transaction on `emailOtps/{uid}`, sends email to the Auth record's email (never client-supplied), deletes stored hash and returns `502` if mailer fails.
-  - `api/otp/verify.js` (new) — `POST`-only, same-origin, Bearer token auth, validates `/^\d{6}$/`, idempotent if already verified, transactional verify/increment/lock/delete, then sets `admin.auth().updateUser(uid, { emailVerified: true })`.
-  - `package.json` / `package-lock.json` — added `firebase-admin` dependency.
-  - `vercel.json` (new) — SPA rewrite excluding `/api/*`.
-- **Client Service & Auth UI:**
-  - `src/features/auth/services/otp.service.js` (new) — `requestEmailOtp()` and `verifyEmailOtp(code)` using optional `VITE_API_BASE` and Bearer ID token; preserves `status` and `retryAfterSec` on thrown errors.
-  - `src/features/auth/pages/SignUp.jsx` — triggers `requestEmailOtp()` non-blocking after `signUp` and stores `maskedEmail` + cooldown in `sessionStorage` before navigating to `/verify`.
-  - `src/features/auth/pages/CollegeVerification.jsx` — 6-digit OTP default step when `!user.emailVerified` (Google sign-in users are already verified and skip this step), live resend countdown, `429`/`401`/network error mapping, `"Use a verification link instead"` fallback toggle, and `"Wrong account? Sign out"`.
-- **Firestore Rules & Tests:**
-  - `firestore.rules` — added `match /emailOtps/{uid} { allow read, write: if false; }` above the catch-all deny.
-  - `tests/firestore.rules.test.js` — added Section `14. Email OTPs (server-only)` denying client read/write/update/delete.
-  - `tests/otp.test.js` (new) — `node:test` unit suite for `api/_lib/otp.js`.
-- **Config & Docs:**
-  - `.env.example` — added `VITE_API_BASE` and server-only var names (`FIREBASE_SERVICE_ACCOUNT_BASE64`, `OTP_PEPPER`, `BREVO_API_KEY`, `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME`) with no values.
-  - `SETUP_CHECKLIST.md` — added Hinglish Section 9 for Brevo sender setup, Base64 service account encoding, random `OTP_PEPPER`, Vercel env vars, and `vercel dev` local testing.
+## Deploy Commands (Run Manually)
 
-## Environment Variables (Server-Only — Never Prefix with `VITE_`)
-
-- `FIREBASE_SERVICE_ACCOUNT_BASE64` — Base64 of the Firebase service account JSON
-- `OTP_PEPPER` — random 32+ byte secret string
-- `BREVO_API_KEY` — Brevo v3 API key
-- `MAIL_FROM_EMAIL` — verified Brevo single sender email
-- `MAIL_FROM_NAME` — display sender name (e.g., `Acadkart`)
-- *(Optional client)* `VITE_API_BASE` — base URL for `/api` when running Vite without `vercel dev`
-
-## Deploy Steps
-
-1. Deploy Firestore rules (adds `emailOtps` server-only block + earlier privacy rules):
-   ```bash
-   firebase deploy --only firestore:rules --project <PROJECT_ID>
-   ```
-2. Push this repo to GitHub and import/redeploy in **Vercel** (auto-detects Vite + `/api` serverless functions using `vercel.json`).
-3. Add all 5 server-only env vars in **Vercel Dashboard → Project Settings → Environment Variables**, then redeploy.
-4. For local `/api` testing run `npx vercel dev` (plain `npm run dev` does not execute `/api` handlers).
-
-## Free-Tier Limits (Checked via Web Search)
-
-- **Brevo Free Tier:** `$0/forever`, **300 emails/day** (unused allowance does not roll over), up to 100,000 contacts, includes `"Sent with Brevo"` footer.
-- **Vercel Hobby (Free) Tier:** **1,000,000** serverless invocations/month, **4 CPU-hours** active CPU, **360 GB-hours** memory, max `300s` duration, `250 MB` uncompressed bundle size; hard caps (no overages) and **non-commercial personal use only**.
+```bash
+firebase deploy --only firestore:rules,firestore:indexes --project <PROJECT_ID>
+```
 
 ## Verification
 
-- **`node --test project/tests/otp.test.js`:** **PASSED** (`5/5` tests, `0` failed, `4.78ms`).
-- **Syntax check (`node --check`):** **PASSED** on all 7 JS files (`firebaseAdmin.js`, `mailer.js`, `otp.js`, `send.js`, `verify.js`, `otp.service.js`, `cn.js`).
-- **Palette & forbidden-token grep** (`indigo|slate|gray|amber|emerald|rose|red|violet|white|black|neutral|italic|#3a7bff|dark:|gradient`) across all new & changed OTP files: **0 matches**.
-- **`npm run build`:** **PASSED** (`29.30s`, `2028` modules; `otp.service` `1.05 kB` / `0.60 kB` gzip, `CollegeVerification` `23.17 kB` / `6.77 kB` gzip; no `firebase-admin` in client bundle).
-- **`npm run test:rules`:** **NOT executed** (`java` is not installed; Java 11+ required for Firestore emulator).
-- **ESLint:** repo-wide `npm run lint` remains blocked by pre-existing `eslint.config.js` missing JSX parser config across `.jsx` files.
+- **`npm run build`:** **PASSED** (`21.18s`, `2033` modules; `Home` `21.30 kB`, `TestimonialModal` `8.02 kB`, `Profile` `20.95 kB`).
+- **Tree-shake check:** verified in `dist/assets/*.js` — `?previewTestimonials=1` / `SAMPLE DATA` / `Sample Student` **0 matches** in production bundle.
+- **Palette grep** (`indigo|slate|gray|amber|emerald|rose|red|yellow|violet|white|black|#000|#fff|dark:|italic|blur`) over all new/changed files: **0 actual violations** (only React's `onBlurCapture` handler).
+- **Syntax / ESLint:** `node --check` and `eslint` passed (**0 errors, 0 warnings**) on `testimonials.service.js` and `useTestimonials.js`. Repo-wide `npm run lint` remains blocked by pre-existing `eslint.config.js` missing JSX parser config across `.jsx` files.
+- **`npm run test:rules`:** **NOT executed** (`java` is not installed; Java 11+ required for the Firebase Firestore Emulator).
 
-## Manual End-to-End Checklist (Not Yet Executed — Requires Live Vercel + Brevo + Firebase)
+## Not Visually Verified
 
-- [ ] Send OTP → email arrives from verified Brevo sender with plum/cream styling
-- [ ] Wrong code × 5 locks and deletes `emailOtps/{uid}` (`429`)
-- [ ] Expired code (>10 min) returns `"Code expired, request a new one"`
-- [ ] Resend cooldown counts down from `60s` and enforces `429` server-side
-- [ ] Resending invalidates the previous code
-- [ ] Correct code sets `emailVerified = true` on Firebase Auth and `/verify` advances to college ID step
-- [ ] **Submit for Verification** succeeds without permission-denied error
-- [ ] Google sign-in user skips the OTP step
-- [ ] Env vars configured in Vercel (no secrets committed to git)
+- Live browser screenshots & interaction checks across `1920`, `1440`, `1280`, `1024`, `768`, and `390px` (sticky column, counter-scroll seamless loop, pause/hover/focus/off-screen pause, mobile scroll-snap, reduced-motion static grid, `<3` empty card, skeletons, modal validation/edit/delete, own-profile card, DevTools network read count) were **not run** because Chrome remote debugging (`DevToolsActivePort`) is unavailable and Firestore rules/indexes are not yet deployed to the live project.

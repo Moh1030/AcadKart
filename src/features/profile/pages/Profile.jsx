@@ -31,6 +31,7 @@ import { subscribeToTransactions } from '@/features/profile/services/transaction
 import { reportUser } from '@/features/chat/services/chat.service';
 import ProfileSkeleton from '@/features/profile/components/ProfileSkeleton';
 import ReportUserModal from '@/features/reports/components/ReportUserModal';
+import MyTestimonialCard from '@/features/testimonials/components/MyTestimonialCard';
 
 function PrivateTag() {
   return (
@@ -667,6 +668,7 @@ function TransactionList({ items }) {
 
 function SettingsPanel({ user }) {
   return (
+    <div>
     <div className="card p-8 space-y-8 text-left">
       <div>
         <h3 className="font-display text-xl font-bold text-plum mb-4">Account Settings</h3>
@@ -701,6 +703,8 @@ function SettingsPanel({ user }) {
           </div>
         )}
       </div>
+    </div>
+    <MyTestimonialCard user={user} />
     </div>
   );
 }

@@ -372,6 +372,30 @@
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
+/* Counter-scrolling testimonial columns (transform only) */
+@keyframes testimonialScrollUp {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+
+@keyframes testimonialScrollDown {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+
+.testimonial-marquee-up {
+  animation: testimonialScrollUp 60s linear infinite;
+}
+
+.testimonial-marquee-down {
+  animation: testimonialScrollDown 60s linear infinite;
+}
+
+.testimonial-marquee-up.is-paused,
+.testimonial-marquee-down.is-paused {
+  animation-play-state: paused;
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: rgb(var(--cream)); }
