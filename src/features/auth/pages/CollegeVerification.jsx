@@ -1,15 +1,49 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, Clock, UploadCloud, CreditCard, Check, X, ShieldAlert, RefreshCw } from 'lucide-react';
+import { BadgeCheck, Clock, UploadCloud, CreditCard, Check, X, ShieldAlert, RefreshCw, Mail } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { PageHeader } from '@/components/layout/Breadcrumbs';
 import { useToast } from '@/hooks/useToast';
 import { sendVerificationEmail, checkEmailVerified, submitCollegeId, subscribeToVerificationRequest } from '@/features/auth/services/verification.service';
+import { requestEmailOtp, verifyEmailOtp } from '@/features/auth/services/otp.service';
+import { KineticOtpInput } from '@/components/ui/KineticOtpInput';
 import { BRAND } from '@/config/brand';
 
+const OTP_SESSION_KEY = 'ak_otp_state';
+
+function readOtpSession() {
+  try {
+    const raw = sessionStorage.getItem(OTP_SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeOtpSession(data) {
+  try {
+    sessionStorage.setItem(OTP_SESSION_KEY, JSON.stringify(data));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearOtpSession() {
+  try {
+    sessionStorage.removeItem(OTP_SESSION_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function maskLocalEmail(email) {
+  if (!email || !email.includes('@')) return 'your email';
+  const [local, domain] = email.split('@');
+  return `${local.slice(0, 1)}***@${domain}`;
+}
 
 export default function CollegeVerification() {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, signOut } = useAuth();
   const { showToast } = useToast();
 
   const [status, setStatus] = useState(user?.verified ? 'verified' : 'idle');
@@ -19,7 +53,12 @@ export default function CollegeVerification() {
   const [submitError, setSubmitError] = useState(null); // { message, showRefresh }
   const [refreshingSession, setRefreshingSession] = useState(false);
 
-  // Email verification state
+  // Email verification state (OTP default + link fallback)
+  const [useLinkFallback, setUseLinkFallback] = useState(false);
+  const [maskedEmail, setMaskedEmail] = useState('');
+  const [otpSendError, setOtpSendError] = useState('');
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const otpAutoSentRef = useRef(false);
   const [emailMsg, setEmailMsg] = useState('');
   const [resendCooldown, setResendCooldown] = useState(0);
   const [checking, setChecking] = useState(false);
@@ -66,6 +105,70 @@ export default function CollegeVerification() {
     });
     return () => unsubscribe();
   }, [user]);
+
+  // On mount for unverified email users, hydrate session or send OTP once
+  useEffect(() => {
+    if (!user || user.emailVerified || useLinkFallback || otpAutoSentRef.current) return;
+    otpAutoSentRef.current = true;
+
+    const saved = readOtpSession();
+    const matchesUser = saved && (saved.uid === user.id || saved.email === user.email);
+    if (matchesUser && saved.maskedEmail) {
+      setMaskedEmail(saved.maskedEmail);
+      const remaining = Math.max(0, Math.ceil(((saved.cooldownUntil || 0) - Date.now()) / 1000));
+      if (remaining > 0) setResendCooldown(remaining);
+      return;
+    }
+
+    setMaskedEmail(maskLocalEmail(user.email));
+    handleSendOtp(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, user?.emailVerified, useLinkFallback]);
+
+  const handleSendOtp = async (silent = false) => {
+    if (!user) return;
+    setSendingOtp(true);
+    setOtpSendError('');
+    try {
+      const res = await requestEmailOtp();
+      if (res?.alreadyVerified) {
+        clearOtpSession();
+        await refreshUser();
+        return;
+      }
+      const nextMasked = res?.maskedEmail || maskLocalEmail(user.email);
+      const nextCooldown = res?.cooldownSec || 60;
+      setMaskedEmail(nextMasked);
+      setResendCooldown(nextCooldown);
+      writeOtpSession({
+        uid: user.id,
+        email: user.email,
+        maskedEmail: nextMasked,
+        cooldownUntil: Date.now() + nextCooldown * 1000,
+      });
+      if (!silent) showToast('New 6-digit code sent to your email.', 'success');
+    } catch (err) {
+      if (err?.status === 429 && typeof err.retryAfterSec === 'number') {
+        setResendCooldown(err.retryAfterSec);
+        writeOtpSession({
+          uid: user.id,
+          email: user.email,
+          maskedEmail: maskedEmail || maskLocalEmail(user.email),
+          cooldownUntil: Date.now() + err.retryAfterSec * 1000,
+        });
+      }
+      const msg =
+        err?.status === 401
+          ? 'Please sign in again'
+          : err?.status === 429 && err?.retryAfterSec
+            ? `Please wait ${err.retryAfterSec}s before requesting another code.`
+            : err?.message || "Couldn't reach the server. Try again.";
+      setOtpSendError(msg);
+      if (!silent) showToast(msg, 'error');
+    } finally {
+      setSendingOtp(false);
+    }
+  };
 
   const handleCheckVerified = async () => {
     setChecking(true);
@@ -172,51 +275,132 @@ export default function CollegeVerification() {
     );
   }
 
-  // Render Email Verification Screen (link-based)
+  // Render Email Verification Screen (6-digit OTP default + link fallback)
   if (!user.emailVerified) {
     return (
       <div className="max-w-md mx-auto px-4 py-12">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-full bg-mint/30 border border-plum/40 flex items-center justify-center mx-auto mb-4 animate-pulse">
-            <BadgeCheck className="w-8 h-8 text-plum" />
+          <div className="w-16 h-16 rounded-full bg-mint/30 border border-plum/40 flex items-center justify-center mx-auto mb-4">
+            <Mail className="w-7 h-7 text-plum" strokeWidth={1.75} />
           </div>
-          <h1 className="font-display text-3xl font-bold text-plum mb-1">Verify Email Address</h1>
+          <h1 className="font-display text-3xl font-bold text-plum mb-1.5">Verify your email</h1>
           <p className="text-body-sm text-plum/70">
-            We sent a verification link to {user.email}. Click it, then press the button below.
+            {useLinkFallback
+              ? `We sent a verification link to ${user.email}. Click it, then press the button below.`
+              : `We sent a 6-digit code to ${maskedEmail || maskLocalEmail(user.email)}`}
           </p>
         </div>
 
-        <div className="card p-6 sm:p-8 border border-plum/20 rounded-2xl shadow-sm space-y-6">
-          {emailMsg && (
-            <div className="p-3.5 rounded-xl bg-plum/12 border border-plum">
-              <p className="text-body-sm text-plum font-semibold">{emailMsg}</p>
-            </div>
-          )}
+        <div className="card p-6 sm:p-8 border border-plum/20 rounded-[14px] space-y-6">
+          {!useLinkFallback ? (
+            <>
+              {otpSendError && (
+                <div className="p-3.5 rounded-[10px] bg-plum text-cream text-left flex items-start gap-2.5" role="alert">
+                  <ShieldAlert className="w-4 h-4 text-cream shrink-0 mt-0.5" strokeWidth={1.75} />
+                  <p className="text-body-xs font-medium leading-relaxed">{otpSendError}</p>
+                </div>
+              )}
 
-          <button
-            type="button"
-            disabled={checking}
-            onClick={handleCheckVerified}
-            className="btn-primary w-full py-3 disabled:opacity-50"
-          >
-            {checking ? 'Checking...' : 'I have verified'}
-          </button>
+              <KineticOtpInput
+                length={6}
+                onVerify={verifyEmailOtp}
+                onSuccess={async () => {
+                  clearOtpSession();
+                  await refreshUser();
+                  showToast('Email verified successfully!', 'success');
+                }}
+                autoResetDelay={0}
+                hintText="Check your inbox and spam folder"
+                autoFocus
+                label="Email verification code"
+              />
 
-          <div className="text-center pt-2 border-t border-plum/20">
-            {resendCooldown > 0 ? (
-              <span className="text-body-sm text-plum/50">
-                Resend link in {resendCooldown}s
-              </span>
-            ) : (
+              <div className="text-center pt-3 border-t border-plum/15 space-y-3">
+                <div>
+                  {resendCooldown > 0 ? (
+                    <span className="font-mono text-xs text-plum/60 tabular-nums">
+                      Resend code in {resendCooldown}s
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={sendingOtp}
+                      onClick={() => handleSendOtp(false)}
+                      className="text-body-sm text-plum font-semibold hover:underline disabled:opacity-50"
+                    >
+                      {sendingOtp ? 'Sending...' : 'Resend code'}
+                    </button>
+                  )}
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setUseLinkFallback(true)}
+                    className="btn-link text-xs"
+                  >
+                    Use a verification link instead
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              {emailMsg && (
+                <div className="p-3.5 rounded-[10px] bg-plum text-cream flex items-start gap-2.5 text-left" role="alert">
+                  <ShieldAlert className="w-4 h-4 text-cream shrink-0 mt-0.5" strokeWidth={1.75} />
+                  <p className="text-body-xs font-medium">{emailMsg}</p>
+                </div>
+              )}
+
               <button
                 type="button"
-                onClick={handleResendLink}
-                className="text-body-sm text-plum font-semibold hover:underline"
+                disabled={checking}
+                onClick={handleCheckVerified}
+                className="btn-primary w-full py-3 disabled:opacity-50"
               >
-                Resend link
+                {checking ? 'Checking...' : 'I have verified'}
               </button>
-            )}
-          </div>
+
+              <div className="text-center pt-3 border-t border-plum/15 space-y-3">
+                <div>
+                  {resendCooldown > 0 ? (
+                    <span className="font-mono text-xs text-plum/60 tabular-nums">
+                      Resend link in {resendCooldown}s
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleResendLink}
+                      className="text-body-sm text-plum font-semibold hover:underline"
+                    >
+                      Resend link
+                    </button>
+                  )}
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setUseLinkFallback(false)}
+                    className="btn-link text-xs"
+                  >
+                    Back to 6-digit code
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="text-center mt-5">
+          <button
+            type="button"
+            onClick={signOut}
+            className="text-body-xs text-plum/70 hover:text-plum font-medium underline underline-offset-4"
+          >
+            Wrong account? Sign out
+          </button>
         </div>
       </div>
     );

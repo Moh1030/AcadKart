@@ -149,7 +149,40 @@ Ya hosting kisi bhi static host pe karo (Vercel, Netlify, etc.) — bas `dist/` 
 
 ---
 
-## 9. Important Notes
+## 9. Email OTP Setup (Vercel Serverless + Brevo Free Tier)
+
+Email OTP verification `/api/otp/send` aur `/api/otp/verify` Vercel serverless functions pe chalti hai (`firebase-admin` + Brevo REST API — Cloud Functions/Blaze plan ki zaroorat nahi):
+
+1. **Brevo account banao (Free — 300 emails/day):**
+   - https://brevo.com pe sign up karo
+   - **Senders, Domains & Dedicated IPs → Senders** pe jaake apna single sender email verify karo
+   - **SMTP & API → API Keys** se ek v3 API key generate karke copy karo (`BREVO_API_KEY`)
+2. **Service account JSON ko Base64 encode karo** (NEVER commit JSON!):
+   ```powershell
+   # Windows PowerShell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("path\to\service-account.json"))
+   ```
+   ```bash
+   # macOS / Linux
+   base64 -w 0 path/to/service-account.json
+   ```
+3. **Random `OTP_PEPPER` generate karo (32+ bytes):**
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+4. **Vercel Dashboard → Settings → Environment Variables mein add karo** (NO `VITE_` prefix!):
+   - `FIREBASE_SERVICE_ACCOUNT_BASE64`
+   - `OTP_PEPPER`
+   - `BREVO_API_KEY`
+   - `MAIL_FROM_EMAIL` (Brevo verified sender email)
+   - `MAIL_FROM_NAME` (e.g., `Acadkart`)
+5. **Local testing (`vercel dev`):**
+   - Sirf `npm run dev` (Vite) `/api` serve **nahi** karta.
+   - Local API test karne ke liye `npx vercel dev` chalao (ya `.env` mein `VITE_API_BASE=https://your-deployed-app.vercel.app` set karo).
+
+---
+
+## 10. Important Notes
 
 - **Firebase Storage use NAHI** hota — sab images Cloudinary pe jaati hain
 - **Cloud Functions use NAHI** hote — sab kuch client-side hai

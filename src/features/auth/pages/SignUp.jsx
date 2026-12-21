@@ -5,7 +5,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { BrandTile, BrandWordmark } from '@/components/layout/Header/Logo';
 import { BRAND } from '@/config/brand';
-import { sendVerificationEmail } from '@/features/auth/services/verification.service';
+import { requestEmailOtp } from '@/features/auth/services/otp.service';
 import { getStates, getCities, searchColleges } from '@/utils/colleges';
 
 
@@ -112,13 +112,29 @@ export default function SignUp() {
     try {
       await signUp(name, email, password, college, phone, collegeIdNo, referralCode);
 
-      try {
-        await sendVerificationEmail();
-      } catch (e) {
-        console.warn(e);
-      }
+      // Fire-and-forget OTP send so signup navigation isn't blocked
+      requestEmailOtp()
+        .then((res) => {
+          if (res?.maskedEmail) {
+            try {
+              sessionStorage.setItem(
+                'ak_otp_state',
+                JSON.stringify({
+                  email,
+                  maskedEmail: res.maskedEmail,
+                  cooldownUntil: Date.now() + (res.cooldownSec || 60) * 1000,
+                })
+              );
+            } catch {
+              // ignore storage errors
+            }
+          }
+        })
+        .catch(() => {
+          showToast("Couldn't send the code — you can resend it on the next screen", 'error');
+        });
 
-      showToast('Account created successfully! Verification link sent to email.', 'success');
+      showToast('Account created! Enter the 6-digit code sent to your email.', 'success');
       navigate('/verify');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Sign up failed. Please try again.';
