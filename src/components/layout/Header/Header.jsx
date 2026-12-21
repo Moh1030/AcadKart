@@ -118,7 +118,7 @@ export default function Header() {
   return (
     <>
       <header
-        className={`sticky top-0 z-50 bg-cream border-b border-plum/15 transition-transform duration-200 ${
+        className={`sticky top-0 z-[var(--z-header)] bg-cream border-b border-plum/15 transition-transform duration-200 ${
           hidden ? '-translate-y-full' : 'translate-y-0'
         }`}
       >
@@ -185,7 +185,7 @@ export default function Header() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
                         transition={{ duration: 0.16 }}
-                        className="absolute left-0 top-[calc(100%+4px)] w-[min(92vw,56rem)] bg-cream border border-plum/20 rounded-[16px] p-6 z-50 text-left"
+                        className="absolute left-0 top-[calc(100%+4px)] w-[min(92vw,56rem)] surface-floating rounded-[16px] p-6 z-[var(--z-dropdown)] text-left"
                       >
                         <div className="grid grid-cols-3 gap-8">
                           <div className="col-span-2">
@@ -349,7 +349,7 @@ export default function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="fixed inset-0 z-[80] bg-cream flex flex-col lg:hidden overflow-y-auto"
+            className="fixed inset-0 z-[var(--z-modal)] bg-cream flex flex-col lg:hidden overflow-y-auto"
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation menu"

@@ -4,9 +4,9 @@ export default function Modal({ open, onClose, title, children, maxWidth = 'max-
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-plum/60 transition-opacity" onClick={onClose} />
-      <div className={`relative bg-cream rounded-[14px] border-[1.5px] border-plum shadow-hard-lg w-full ${maxWidth} max-h-[90vh] overflow-y-auto z-10`}>
+    <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-plum/40 transition-opacity" onClick={onClose} />
+      <div className={`relative surface-floating w-full ${maxWidth} max-h-[90vh] overflow-y-auto z-10`}>
         {title && (
           <div className="flex items-center justify-between p-4 sm:p-5 border-b-[1.5px] border-dashed border-plum/30 sticky top-0 bg-cream z-10">
             <h2 className="font-display text-title-md font-bold text-plum">{title}</h2>

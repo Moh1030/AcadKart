@@ -289,13 +289,13 @@ export default function LocationBadge() {
       {/* Desktop popover anchored under logo block */}
       {open && (
         <>
-          <div className="hidden md:block absolute left-0 top-[calc(100%+10px)] z-[75] w-72 bg-cream border border-plum/20 rounded-[14px] p-3">
+          <div className="hidden md:block absolute left-0 top-[calc(100%+10px)] z-[var(--z-dropdown)] w-72 surface-floating p-3">
             {panelBody}
           </div>
 
           {/* Mobile bottom sheet */}
-          <div className="md:hidden fixed inset-0 z-[85] flex items-end" role="dialog" aria-modal="true" aria-label="Choose location">
-            <div className="absolute inset-0 bg-plum/30" onClick={() => { setOpen(false); setMode('menu'); }} />
+          <div className="md:hidden fixed inset-0 z-[var(--z-modal)] flex items-end" role="dialog" aria-modal="true" aria-label="Choose location">
+            <div className="absolute inset-0 bg-plum/40" onClick={() => { setOpen(false); setMode('menu'); }} />
             <div className="relative z-10 w-full bg-cream border-t border-plum/20 rounded-t-[16px] p-5 pb-8">
               <div className="flex items-center justify-between mb-3 pb-2 border-b border-plum/15">
                 <span className="font-display text-lg font-semibold text-plum">Your campus</span>

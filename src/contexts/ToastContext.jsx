@@ -19,7 +19,7 @@ export function ToastProvider({ children }) {
       {children}
       <div
         aria-live="polite"
-        className="fixed top-24 right-4 z-[70] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"
+        className="fixed top-24 right-4 z-[var(--z-toast)] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"
       >
         {toasts.map((t) => {
           const isSuccess = t.type === 'success';
@@ -34,7 +34,7 @@ export function ToastProvider({ children }) {
                   ? 'bg-mint text-plum'
                   : isError
                   ? 'bg-plum text-cream'
-                  : 'bg-mint/40 text-plum'
+                  : 'bg-cream text-plum'
               }`}
             >
               <span className="flex items-center gap-2">

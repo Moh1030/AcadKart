@@ -118,7 +118,7 @@ export default function ListingToolbar({
             {sortOpen && (
               <ul
                 role="listbox"
-                className="absolute right-0 top-[calc(100%+6px)] w-48 bg-cream border border-plum/20 rounded-[12px] p-1.5 z-50 text-left"
+                className="absolute right-0 top-[calc(100%+6px)] w-48 surface-floating rounded-[12px] p-1.5 z-[var(--z-dropdown)] text-left"
               >
                 {SORT_OPTIONS.map((opt) => {
                   const selected = opt.value === filters.sort;

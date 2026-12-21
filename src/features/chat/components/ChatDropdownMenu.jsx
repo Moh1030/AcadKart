@@ -23,7 +23,7 @@ export default function ChatDropdownMenu({
 
   return (
     <div
-      className="absolute right-0 top-full mt-1 w-56 bg-cream rounded-2xl border border-plum/20 shadow-hard-sm py-1.5 z-20 text-left"
+      className="absolute right-0 top-full mt-1 w-56 surface-floating py-1.5 z-[var(--z-dropdown)] text-left"
     >
       <Link
         to={`/profile/${otherParty.id}`}

@@ -57,9 +57,9 @@ export default function FilterDrawer({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[70] flex justify-end items-end md:items-stretch" role="dialog" aria-modal="true" aria-label="Filters">
-      {/* Backdrop: plum/30, NO blur */}
-      <div className="absolute inset-0 bg-plum/30" onClick={onClose} />
+    <div className="fixed inset-0 z-[var(--z-modal)] flex justify-end items-end md:items-stretch" role="dialog" aria-modal="true" aria-label="Filters">
+      {/* Backdrop: plum/40, NO blur */}
+      <div className="absolute inset-0 bg-plum/40" onClick={onClose} />
 
       <div
         ref={drawerRef}

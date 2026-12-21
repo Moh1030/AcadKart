@@ -216,7 +216,7 @@ export default function ExpandableSearch({ expanded, onExpandChange, mobileOverl
           <div
             id={listboxId}
             role="listbox"
-            className="absolute top-[calc(100%+8px)] left-0 right-0 z-[70] bg-cream border border-plum/20 rounded-[14px] max-h-[60vh] overflow-y-auto p-4 space-y-4 text-left"
+            className="absolute top-[calc(100%+8px)] left-0 right-0 z-[var(--z-dropdown)] surface-floating max-h-[60vh] overflow-y-auto p-4 space-y-4 text-left"
           >
             {/* 1. Recent searches */}
             {recent.length > 0 && (

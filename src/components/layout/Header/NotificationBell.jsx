@@ -54,7 +54,7 @@ export default function NotificationBell({ onCloseOthers }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-2.5 w-80 bg-cream border-[1.5px] border-plum rounded-[14px] shadow-hard p-4 z-50 text-left"
+            className="absolute right-0 mt-2.5 w-80 surface-floating p-4 z-[var(--z-dropdown)] text-left"
           >
             <div className="flex items-center justify-between border-b-[1.5px] border-dashed border-plum/30 pb-2.5 mb-3">
               <h3 className="font-display text-body-lg font-bold text-plum">Notifications</h3>

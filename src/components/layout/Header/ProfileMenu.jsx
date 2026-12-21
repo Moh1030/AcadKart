@@ -64,7 +64,7 @@ export default function ProfileMenu({ onCloseOthers }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-2.5 w-52 bg-cream border-[1.5px] border-plum rounded-[14px] shadow-hard p-1.5 z-50 text-left"
+            className="absolute right-0 mt-2.5 w-52 surface-floating p-1.5 z-[var(--z-dropdown)] text-left"
           >
             <Link
               to="/profile"

@@ -110,15 +110,15 @@ export default function CommandPalette({ open, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-start justify-center pt-[12vh] px-4"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-start justify-center pt-[12vh] px-4"
       role="dialog"
       aria-modal="true"
       aria-label="Quick search and commands"
     >
-      <div className="absolute inset-0 bg-plum/60" onClick={onClose} />
+      <div className="absolute inset-0 bg-plum/40" onClick={onClose} />
       <div
         ref={dialogRef}
-        className="relative z-10 w-full max-w-lg bg-cream border-[1.5px] border-plum rounded-[14px] shadow-hard-lg overflow-hidden text-left"
+        className="relative z-10 w-full max-w-lg surface-floating overflow-hidden text-left"
       >
         <div className="flex items-center gap-2.5 px-4 py-3 border-b-[1.5px] border-dashed border-plum/30">
           <Search className="w-4 h-4 text-plum/65 shrink-0" strokeWidth={1.75} />

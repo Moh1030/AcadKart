@@ -6,7 +6,14 @@
   /* Strict 3-color palette — RGB channels for Tailwind opacity utilities */
   --plum: 89 60 143;     /* #593c8f — text, borders, primary fills, dark bands */
   --mint: 168 213 186;   /* #a8d5ba — surfaces, cards, accents, hover sweeps */
-  --cream: 250 246 238;  /* #faf6ee — PAGE background ONLY + text/icons on plum */
+  --cream: 250 246 238;  /* #faf6ee — PAGE background (+ solid fill of floating layers) */
+  --popover: var(--cream);
+
+  /* Stacking context tokens */
+  --z-header: 40;
+  --z-dropdown: 50;
+  --z-modal: 60;
+  --z-toast: 70;
 
   /* Robust padding-based layout tokens */
   --gutter: clamp(1rem, 4vw, 4rem);
@@ -84,6 +91,29 @@
 }
 
 @layer components {
+  /* Opaque floating layer for dropdowns, popovers, menus, modals & drawers */
+  .surface-floating {
+    background-color: rgb(var(--popover));
+    border: 1px solid rgb(var(--plum) / 0.25);
+    border-radius: 14px;
+    box-shadow: 0 10px 28px -8px rgb(var(--plum) / 0.22);
+  }
+
+  /* Browser autofill override — opaque mint/cream mix prevents Chrome's light-blue tint */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    -webkit-text-fill-color: rgb(var(--plum));
+    caret-color: rgb(var(--plum));
+    box-shadow: 0 0 0 1000px color-mix(in srgb, rgb(var(--mint)) 30%, rgb(var(--cream))) inset;
+    transition: background-color 99999s ease-out;
+  }
   /* Robust padding-based container — never collapses even with w-full */
   .page-container {
     box-sizing: border-box;
