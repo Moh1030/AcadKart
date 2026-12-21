@@ -1,69 +1,73 @@
-# AcadKart Privacy Pass Report
+# 6-Digit Email OTP Verification Report
 
-## What Leaked Before (Audit Summary)
+> **Note:** The original `KineticOtpInput.tsx` snippet was not attached to the prompt. `src/components/ui/KineticOtpInput.jsx` was implemented directly from every requirement in Step 1 (`motion/react`, `lucide-react`, `src/utils/cn.js`, strict 3-color palette, single hidden `one-time-code` input, `layoutId` sliding active ring, opacity pulse verifying wave, mint matched checks, joined solid-plum error shake block with `AlertCircle`, no demo fallback, no hardcoded code). Paste your `.tsx` if you'd like exact motion timing matched verbatim.
 
-1. **`ChatHeader.jsx`:** Hardcoded `<p>Active now</p>` presence text for every user. (No other presence text like `online`, `last seen`, or `typing` existed anywhere else in `src/`.)
-2. **`Profile.jsx` on other-user profiles (`/profile/:id`):**
-   - Rendered `profileUser.email`, `profileUser.phone`, `profileUser.location?.label`, and exact join date (`formatDate`) unconditionally for other users.
-   - Did not clear `profileUser` or `fetchedListings` when navigating between profiles (risk of stale own-user data flash).
-   - Logged-out visits to `/profile/:id` were allowed to query `users/{uid}` directly (rules had `allow get: if true`).
-   - Missing active/sold counts, `Active`/`Sold` tabs for other users, and **Report user** button.
-   - Own profile didn't display `fullName`, `collegeIdNo`, `referralCode`, or `"Only you can see this"` lock labels.
-   - `sales` derived from `transactions` instead of sold listings.
-3. **`auth.service.js` & `firestore.rules` (Data Minimization):**
-   - `fullName` and `location` (potentially exact GPS `lat`/`lng`) lived on the **public** `users/{uid}` document instead of `users/{uid}/private/info`.
-   - `updateUserProfile` sent every update straight to `users/{uid}` without splitting public vs private keys.
-   - `users/{uid}` rules used a denylist instead of an explicit allowlist and allowed `get` for unauthenticated visitors.
-4. **Listings & Seller Cards:**
-   - `usePostAdForm.js` stored unrounded listing pickup coordinates (`lat`/`lng`).
-   - `useProductDetail.js` hardcoded `ratingCount: 5` instead of reading `sellerRatingCount` and omitted `college`.
-5. **Migration Script:**
-   - `scripts/migratePrivate.js` used CommonJS `require()` inside a `"type": "module"` repo and only covered 4 keys (missing `fullName`, `location`, and unknown public key cleanup).
-6. **Verified Clean (No Changes Needed):**
-   - `chat.service.js` conversations store only `buyerName`, `buyerAvatar`, `sellerName`, `sellerAvatar`.
-   - `reports`, `notifications`, and `useDocumentTitle.js` do not copy or leak private user fields or profile names.
-   - No `console.log` of user objects found in `src/`.
+## Files Added / Changed
 
-## Files Changed
+- **UI Component & Helper:**
+  - `src/utils/cn.js` (new) — minimal `cn = (...a) => a.filter(Boolean).join(' ')` helper (no `clsx`/`tailwind-merge`).
+  - `src/components/ui/KineticOtpInput.jsx` (new) — palette-strict 6-digit OTP input with `one-time-code` autofill, paste support, sliding `layoutId` active border, opacity pulse verifying state, mint success checks, joined solid-plum shake error state, live region a11y, and reduced-motion fallbacks. Throws immediately if `onVerify`/`onComplete` is missing.
+- **Vercel Serverless API (`/api`):**
+  - `api/_lib/firebaseAdmin.js` (new) — singleton `firebase-admin` initializer from `FIREBASE_SERVICE_ACCOUNT_BASE64` + `verifyBearerToken` (401 on missing/invalid token, never logs tokens).
+  - `api/_lib/otp.js` (new) — pure crypto & rate-limit helpers (`crypto.randomInt`, `HMAC-SHA256`, `crypto.timingSafeEqual`, `maskEmail`, 60s cooldown / 5 sends per rolling hour, 10-min TTL, 5 max verify attempts).
+  - `api/_lib/mailer.js` (new) — Brevo REST API mailer (`POST https://api.brevo.com/v3/smtp/email`) with plain-text + inline-styled HTML (`#faf6ee` bg, `#593c8f` text, `#a8d5ba` code card).
+  - `api/otp/send.js` (new) — `POST`-only, same-origin, Bearer token auth, checks `emailVerified`, runs Firestore transaction on `emailOtps/{uid}`, sends email to the Auth record's email (never client-supplied), deletes stored hash and returns `502` if mailer fails.
+  - `api/otp/verify.js` (new) — `POST`-only, same-origin, Bearer token auth, validates `/^\d{6}$/`, idempotent if already verified, transactional verify/increment/lock/delete, then sets `admin.auth().updateUser(uid, { emailVerified: true })`.
+  - `package.json` / `package-lock.json` — added `firebase-admin` dependency.
+  - `vercel.json` (new) — SPA rewrite excluding `/api/*`.
+- **Client Service & Auth UI:**
+  - `src/features/auth/services/otp.service.js` (new) — `requestEmailOtp()` and `verifyEmailOtp(code)` using optional `VITE_API_BASE` and Bearer ID token; preserves `status` and `retryAfterSec` on thrown errors.
+  - `src/features/auth/pages/SignUp.jsx` — triggers `requestEmailOtp()` non-blocking after `signUp` and stores `maskedEmail` + cooldown in `sessionStorage` before navigating to `/verify`.
+  - `src/features/auth/pages/CollegeVerification.jsx` — 6-digit OTP default step when `!user.emailVerified` (Google sign-in users are already verified and skip this step), live resend countdown, `429`/`401`/network error mapping, `"Use a verification link instead"` fallback toggle, and `"Wrong account? Sign out"`.
+- **Firestore Rules & Tests:**
+  - `firestore.rules` — added `match /emailOtps/{uid} { allow read, write: if false; }` above the catch-all deny.
+  - `tests/firestore.rules.test.js` — added Section `14. Email OTPs (server-only)` denying client read/write/update/delete.
+  - `tests/otp.test.js` (new) — `node:test` unit suite for `api/_lib/otp.js`.
+- **Config & Docs:**
+  - `.env.example` — added `VITE_API_BASE` and server-only var names (`FIREBASE_SERVICE_ACCOUNT_BASE64`, `OTP_PEPPER`, `BREVO_API_KEY`, `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME`) with no values.
+  - `SETUP_CHECKLIST.md` — added Hinglish Section 9 for Brevo sender setup, Base64 service account encoding, random `OTP_PEPPER`, Vercel env vars, and `vercel dev` local testing.
 
-- `src/features/chat/components/ChatHeader.jsx` (`f68a48e`) — removed hardcoded `"Active now"` text; name + verified badge remain vertically centered.
-- `src/utils/format.js` (`e231d47`) — added `formatMonthYear(ts)` for `"Member since Month YYYY"`.
-- `src/features/profile/pages/Profile.jsx` (`e231d47`) — enforces strict `toSafePublicProfile` allowlist (`id`, `name`, `avatarUrl`, `verified`, `college`, `rating`, `ratingCount`, `joinedAt`), redirects guests to `/login?redirectTo=...`, clears stale state on profile switch, derives `sales` from sold listings, shows `Active`/`Sold` tabs + counts + `ReportUserModal` on other-user views, and labels every private own-profile field with `Lock` + `"Only you can see this"`.
-- `src/features/listings/hooks/useProductDetail.js` & `src/features/listings/components/ProductDetail/SellerInfoCard.jsx` (`e231d47`) — removed hardcoded `ratingCount: 5`, added `college`, kept distance strictly as pickup area distance.
-- `src/features/auth/services/auth.service.js` — extended `PRIVATE_KEYS` to `['email','phone','collegeIdNo','referralCode','fullName','location']`; `createUserDoc` and `updateUserProfile` both strictly route public allowlist keys to `users/{uid}` and private keys to `users/{uid}/private/info` (`{ merge: true }`).
-- `firestore.rules` — updated `users/{userId}`: `allow get: if isSignedIn()`, `allow list: if false`, strict allowlist `create` (`['id','name','college','avatarUrl','joinedAt','bio']`) and owner `update` (`['name','college','avatarUrl','bio']`), and expanded `private/info` allowed keys to all 6 private fields. All other collections and catch-all deny untouched.
-- `scripts/migratePrivate.cjs` (renamed from `scripts/migratePrivate.js`) & `SETUP_CHECKLIST.md` — CommonJS migration script covering all 6 private keys + deleting non-allowlisted public keys; dry-run by default, `--apply` to write; notes `npm i -D firebase-admin`.
-- `src/features/listings/hooks/usePostAdForm.js` — rounds `location.lat` / `location.lng` to 3 decimals (`~110 m`) on create and edit; stores `sellerRatingCount`. *(Tradeoff: approximate pickup area is used for distance calculation; exact meetup spot is agreed in chat.)*
-- `tests/firestore.rules.test.js` — updated Sections `1`, `2`, and `3` to cover all 6 required privacy cases (signed-out `get` denied, signed-in public `get` allowed / `private/info` denied, private/unknown keys rejected on public doc, all 6 keys allowed on own `private/info`, cross-user `private/info` write/read denied, owner cannot mutate `verified`/`rating`/`ratingCount`/`id`).
+## Environment Variables (Server-Only — Never Prefix with `VITE_`)
 
-## Rules Diff Summary (`users`)
+- `FIREBASE_SERVICE_ACCOUNT_BASE64` — Base64 of the Firebase service account JSON
+- `OTP_PEPPER` — random 32+ byte secret string
+- `BREVO_API_KEY` — Brevo v3 API key
+- `MAIL_FROM_EMAIL` — verified Brevo single sender email
+- `MAIL_FROM_NAME` — display sender name (e.g., `Acadkart`)
+- *(Optional client)* `VITE_API_BASE` — base URL for `/api` when running Vite without `vercel dev`
 
-- `allow get: if true;` → `allow get: if isSignedIn();`
-- `create` denylist → `hasOnly(['id', 'name', 'college', 'avatarUrl', 'joinedAt', 'bio'])`
-- `update` denylist → `diff(resource.data).affectedKeys().hasOnly(['name', 'college', 'avatarUrl', 'bio'])` (or `isAdmin()`)
-- `private/info` keys: added `'fullName'` and `'location'`
+## Deploy Steps
 
-## Deploy & Migration Commands (Run Manually)
+1. Deploy Firestore rules (adds `emailOtps` server-only block + earlier privacy rules):
+   ```bash
+   firebase deploy --only firestore:rules --project <PROJECT_ID>
+   ```
+2. Push this repo to GitHub and import/redeploy in **Vercel** (auto-detects Vite + `/api` serverless functions using `vercel.json`).
+3. Add all 5 server-only env vars in **Vercel Dashboard → Project Settings → Environment Variables**, then redeploy.
+4. For local `/api` testing run `npx vercel dev` (plain `npm run dev` does not execute `/api` handlers).
 
-```bash
-# 1. Deploy updated Firestore rules
-firebase deploy --only firestore:rules --project <PROJECT_ID>
+## Free-Tier Limits (Checked via Web Search)
 
-# 2. Install firebase-admin (once) for the migration script
-npm i -D firebase-admin
-
-# 3. Dry-run migration (prints fields to move & unknown keys to delete; NO writes)
-GOOGLE_APPLICATION_CREDENTIALS=path/to/service-account.json node scripts/migratePrivate.cjs
-
-# 4. Execute migration after reviewing dry-run output
-GOOGLE_APPLICATION_CREDENTIALS=path/to/service-account.json node scripts/migratePrivate.cjs --apply
-```
+- **Brevo Free Tier:** `$0/forever`, **300 emails/day** (unused allowance does not roll over), up to 100,000 contacts, includes `"Sent with Brevo"` footer.
+- **Vercel Hobby (Free) Tier:** **1,000,000** serverless invocations/month, **4 CPU-hours** active CPU, **360 GB-hours** memory, max `300s` duration, `250 MB` uncompressed bundle size; hard caps (no overages) and **non-commercial personal use only**.
 
 ## Verification
 
-- **`npm run build`:** PASSED (`16.80s`, `2024` modules; Step 1 `f68a48e` passed in `24.87s`; Step 2 `e231d47` passed in `16.60s`).
-- **Palette & italic grep** (`indigo|slate|gray|amber|emerald|rose|red|violet|white|black|italic`) over all 7 changed `src/` files: **0 matches**.
-- **Presence grep** (`active now|online|last seen|typing`) over `src/`: **0 actual presence strings** (only `"Prototyping"` in `Careers.jsx`).
-- **Syntax / ESLint:** `node --check` passed on `auth.service.js`, `migratePrivate.cjs`, and `firestore.rules.test.js`. ESLint passed (`0` errors, `0` warnings) on `auth.service.js` and `format.js`. Repo-wide `npm run lint` remains blocked by pre-existing `eslint.config.js` missing JSX parser config across `.jsx` files.
-- **`npm run test:rules`:** **NOT executed** — `java` is not installed on this machine (Java 11+ is required by the Firebase Firestore Emulator).
-- **Two-account live manual verification:** **NOT executed** in this session (DevTools/Firestore network inspection with Account A viewing Account B's profile, logged-out `/profile/:id` redirect, and live own-profile edit split require running against Firebase or emulators).
+- **`node --test project/tests/otp.test.js`:** **PASSED** (`5/5` tests, `0` failed, `4.78ms`).
+- **Syntax check (`node --check`):** **PASSED** on all 7 JS files (`firebaseAdmin.js`, `mailer.js`, `otp.js`, `send.js`, `verify.js`, `otp.service.js`, `cn.js`).
+- **Palette & forbidden-token grep** (`indigo|slate|gray|amber|emerald|rose|red|violet|white|black|neutral|italic|#3a7bff|dark:|gradient`) across all new & changed OTP files: **0 matches**.
+- **`npm run build`:** **PASSED** (`29.30s`, `2028` modules; `otp.service` `1.05 kB` / `0.60 kB` gzip, `CollegeVerification` `23.17 kB` / `6.77 kB` gzip; no `firebase-admin` in client bundle).
+- **`npm run test:rules`:** **NOT executed** (`java` is not installed; Java 11+ required for Firestore emulator).
+- **ESLint:** repo-wide `npm run lint` remains blocked by pre-existing `eslint.config.js` missing JSX parser config across `.jsx` files.
+
+## Manual End-to-End Checklist (Not Yet Executed — Requires Live Vercel + Brevo + Firebase)
+
+- [ ] Send OTP → email arrives from verified Brevo sender with plum/cream styling
+- [ ] Wrong code × 5 locks and deletes `emailOtps/{uid}` (`429`)
+- [ ] Expired code (>10 min) returns `"Code expired, request a new one"`
+- [ ] Resend cooldown counts down from `60s` and enforces `429` server-side
+- [ ] Resending invalidates the previous code
+- [ ] Correct code sets `emailVerified = true` on Firebase Auth and `/verify` advances to college ID step
+- [ ] **Submit for Verification** succeeds without permission-denied error
+- [ ] Google sign-in user skips the OTP step
+- [ ] Env vars configured in Vercel (no secrets committed to git)
