@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { BadgeCheck, Clock, UploadCloud, CreditCard, Check, X, ShieldAlert } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { BadgeCheck, Clock, UploadCloud, CreditCard, Check, X, ShieldAlert, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { PageHeader } from '@/components/layout/Breadcrumbs';
 import { useToast } from '@/hooks/useToast';
@@ -9,12 +9,15 @@ import { BRAND } from '@/config/brand';
 
 
 export default function CollegeVerification() {
-  const { user, updateProfile, refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { showToast } = useToast();
-  const navigate = useNavigate();
 
   const [status, setStatus] = useState(user?.verified ? 'verified' : 'idle');
   const [collegeId, setCollegeId] = useState('');
+  const [submittedCollegeId, setSubmittedCollegeId] = useState('');
+  const [wasRejected, setWasRejected] = useState(false);
+  const [submitError, setSubmitError] = useState(null); // { message, showRefresh }
+  const [refreshingSession, setRefreshingSession] = useState(false);
 
   // Email verification state
   const [emailMsg, setEmailMsg] = useState('');
@@ -41,13 +44,24 @@ export default function CollegeVerification() {
     const unsubscribe = subscribeToVerificationRequest(user.id, (req) => {
       if (user.verified) {
         setStatus('verified');
+        setWasRejected(false);
       } else if (req?.status === 'approved') {
+        setWasRejected(false);
         refreshUser();
       } else if (req?.status === 'pending') {
+        setWasRejected(false);
+        setSubmittedCollegeId(req.collegeId || '');
         setStatus('pending');
+      } else if (req?.status === 'rejected') {
+        setWasRejected(true);
+        if (req.collegeId) {
+          setCollegeId((prev) => prev || req.collegeId);
+        }
+        setStatus((prev) => (prev === 'uploading' ? prev : 'idle'));
       } else {
+        setWasRejected(false);
         // Don't override 'uploading' status
-        setStatus((prev) => prev === 'uploading' ? prev : 'idle');
+        setStatus((prev) => (prev === 'uploading' ? prev : 'idle'));
       }
     });
     return () => unsubscribe();
@@ -84,20 +98,68 @@ export default function CollegeVerification() {
     }
   };
 
+  const handleRefreshSession = async () => {
+    setRefreshingSession(true);
+    try {
+      await refreshUser();
+      setSubmitError(null);
+      showToast('Session refreshed. Please try submitting again.', 'success');
+    } catch (err) {
+      console.error('[verification] refreshUser failed:', { code: err?.code, message: err?.message });
+      showToast("Couldn't refresh your session. Please sign out and sign in again.", 'error');
+    } finally {
+      setRefreshingSession(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!collegeId.trim() || !idFile) {
+    const trimmedId = collegeId.trim();
+    if (!trimmedId || !idFile) {
       showToast('Please enter your college ID and upload a photo', 'error');
       return;
     }
+    if (trimmedId.length > 40) {
+      showToast('College ID must be 40 characters or fewer', 'error');
+      return;
+    }
+    setSubmitError(null);
     setStatus('uploading');
     try {
-      await submitCollegeId(user.id, collegeId, idFile);
+      await submitCollegeId(user.id, trimmedId, idFile);
+      setSubmittedCollegeId(trimmedId);
+      setWasRejected(false);
       showToast('College ID submitted for verification!', 'success');
       setStatus('pending');
     } catch (err) {
-      console.error(err);
-      showToast(err.message || 'Submission failed. Please try again.', 'error');
+      console.error('[verification] handleSubmit error:', { code: err?.code, message: err?.message });
+
+      if (err?.code === 'verification/already-approved') {
+        try {
+          await refreshUser();
+        } catch (refreshErr) {
+          console.error('[verification] refreshUser after already-approved failed:', refreshErr);
+        }
+        showToast('You are already verified', 'success');
+        setStatus('verified');
+        return;
+      }
+
+      if (err?.code === 'verification/already-pending') {
+        showToast('Your verification is already under review', 'info');
+        setStatus('pending');
+        return;
+      }
+
+      const isPermDenied = err?.code === 'permission-denied';
+      const safeMessage = isPermDenied
+        ? "We couldn't submit your request. Refresh your session and try again."
+        : (err?.message && !/missing or insufficient permissions/i.test(err.message)
+          ? err.message
+          : "We couldn't submit your request. Please try again.");
+
+      setSubmitError({ message: safeMessage, showRefresh: isPermDenied });
+      showToast(safeMessage, 'error');
       setStatus('idle');
     }
   };
@@ -199,7 +261,7 @@ export default function CollegeVerification() {
           <div className="card p-4 bg-plum/5 border border-plum/20 rounded-xl text-left mb-4">
             <div className="flex items-center gap-2 mb-2">
               <CreditCard className="w-5 h-5 text-plum/70" />
-              <span className="text-body-sm font-bold text-plum">Submitted ID: {collegeId}</span>
+              <span className="text-body-sm font-bold text-plum">Submitted ID: {submittedCollegeId || collegeId}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="badge bg-mint/40 text-plum">Pending Review</span>
@@ -210,6 +272,44 @@ export default function CollegeVerification() {
 
       {(status === 'idle' || status === 'uploading') && (
         <>
+          {wasRejected && (
+            <div className="p-4 mb-5 rounded-[14px] bg-plum text-cream border border-plum text-left" role="alert">
+              <div className="flex items-start gap-3">
+                <ShieldAlert className="w-5 h-5 text-cream shrink-0 mt-0.5" strokeWidth={1.75} />
+                <p className="text-body-sm font-medium leading-relaxed">
+                  Your last submission was rejected. Please upload a clearer photo.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {submitError && (
+            <div className="p-4 mb-5 rounded-[14px] bg-plum text-cream border border-plum text-left space-y-2.5" role="alert">
+              <div className="flex items-start gap-3">
+                <ShieldAlert className="w-5 h-5 text-cream shrink-0 mt-0.5" strokeWidth={1.75} />
+                <div className="space-y-1">
+                  <p className="text-body-sm font-semibold leading-snug">{submitError.message}</p>
+                  {submitError.showRefresh && (
+                    <p className="text-body-xs text-cream/80 leading-relaxed">
+                      If this keeps happening, sign out and sign in again.
+                    </p>
+                  )}
+                </div>
+              </div>
+              {submitError.showRefresh && (
+                <button
+                  type="button"
+                  onClick={handleRefreshSession}
+                  disabled={refreshingSession}
+                  className="inline-flex items-center gap-1.5 pl-8 text-body-xs font-semibold text-cream underline underline-offset-4 hover:text-mint disabled:opacity-60"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${refreshingSession ? 'animate-spin' : ''}`} strokeWidth={1.75} />
+                  {refreshingSession ? 'Refreshing session...' : 'Refresh session'}
+                </button>
+              )}
+            </div>
+          )}
+
           <div className="card p-4 mb-5 bg-mint/30 border border-plum/40 rounded-2xl">
             <div className="flex items-start gap-3">
               <BadgeCheck className="w-5 h-5 text-plum shrink-0 mt-0.5" />
@@ -230,6 +330,7 @@ export default function CollegeVerification() {
               <input
                 value={collegeId}
                 onChange={(e) => setCollegeId(e.target.value)}
+                maxLength={40}
                 placeholder="e.g., 2020MT10678"
                 className="input-base"
               />
@@ -293,7 +394,7 @@ export default function CollegeVerification() {
 
       {status === 'verified' && (
         <div className="flex items-center justify-center gap-2 mt-6">
-          <Check className="w-4 h-4 text-tertiary-container" />
+          <Check className="w-4 h-4 text-plum" />
           <span className="text-body-sm text-on-surface-variant">
             Account fully verified — you can access all features
           </span>
