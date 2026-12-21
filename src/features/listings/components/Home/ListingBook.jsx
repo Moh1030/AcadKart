@@ -751,12 +751,12 @@ export default function ListingBook({ onParallax }) {
       role="region"
       aria-roledescription="carousel"
       aria-label="Latest listings"
-      className="relative w-full max-w-[40rem] lg:max-w-none mx-auto lg:ml-auto pb-8"
+      className="relative w-full max-w-[42rem] lg:max-w-none mx-auto lg:ml-auto overflow-visible"
       style={{
-        width: 'min(100%, calc((100svh - var(--header-h) - 4rem) * 1.5))',
+        width: 'min(100%, calc((100svh - var(--header-h) - 5.5rem) * 1.5))',
+        padding: 'clamp(0.75rem, 2vw, 1.5rem) clamp(1.25rem, 3.5vw, 2.5rem) clamp(2.25rem, 4.5vw, 3.75rem)',
         containerType: 'inline-size',
         perspective: '2200px',
-        contain: 'layout paint',
       }}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
