@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -26,12 +26,30 @@ const Events = lazy(() => import('@/features/events/pages/Events'));
 const Requirements = lazy(() => import('@/features/requirements/pages/Requirements'));
 
 
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const target = document.querySelector(hash);
+      if (target) {
+        target.scrollIntoView({ behavior: 'auto' });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname, hash]);
+
+  return null;
+}
+
 export default function AppRoutes() {
   const { pathname } = useLocation();
   useDocumentTitle(pathname);
 
   return (
     <Suspense fallback={<BrandedLoader fullScreen />}>
+      <ScrollToTop />
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />

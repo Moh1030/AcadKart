@@ -76,7 +76,11 @@ export default function useChatPage() {
   }, [otherParty, otherVerified]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const endEl = messagesEndRef.current;
+    const container = endEl?.parentElement;
+    if (container && activeMessages.length > 0) {
+      container.scrollTop = container.scrollHeight;
+    }
   }, [activeMessages]);
 
   useEffect(() => {
