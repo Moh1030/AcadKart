@@ -445,14 +445,59 @@ async function runTests() {
     }));
   });
 
-  await test('user cannot update own verification request', async () => {
+  await test('owner with email_verified=false cannot create verification request', async () => {
+    const db = authedDb('user1', { emailVerified: false });
+    await assertFails(setDoc(doc(db, 'verificationRequests', 'user1'), {
+      status: 'pending', submittedAt: serverTimestamp(), userId: 'user1', collegeId: '2024CS001', imageUrl: 'https://example.com/img.jpg',
+    }));
+  });
+
+  await test('another user cannot create or read someone else verification request', async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), 'verificationRequests', 'user1'), {
-        status: 'pending', submittedAt: new Date(), userId: 'user1',
+        status: 'pending', submittedAt: new Date(), userId: 'user1', collegeId: '2024CS001', imageUrl: 'https://example.com/img.jpg',
+      });
+    });
+    const otherDb = authedDb('user2', { emailVerified: true });
+    await assertFails(getDoc(doc(otherDb, 'verificationRequests', 'user1')));
+    await assertFails(setDoc(doc(otherDb, 'verificationRequests', 'user3'), {
+      status: 'pending', submittedAt: serverTimestamp(), userId: 'user2', collegeId: '2024CS002', imageUrl: 'https://example.com/img2.jpg',
+    }));
+  });
+
+  await test('owner cannot create verification request with approved status', async () => {
+    const db = authedDb('user1', { emailVerified: true });
+    await assertFails(setDoc(doc(db, 'verificationRequests', 'user1'), {
+      status: 'approved', submittedAt: serverTimestamp(), userId: 'user1', collegeId: '2024CS001', imageUrl: 'https://example.com/img.jpg',
+    }));
+  });
+
+  await test('owner cannot update a pending verification request', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'verificationRequests', 'user1'), {
+        status: 'pending', submittedAt: new Date(), userId: 'user1', collegeId: '2024CS001', imageUrl: 'https://example.com/img.jpg',
       });
     });
     const db = authedDb('user1', { emailVerified: true });
+    await assertFails(updateDoc(doc(db, 'verificationRequests', 'user1'), {
+      status: 'pending', collegeId: '2024CS002', imageUrl: 'https://example.com/new.jpg', submittedAt: serverTimestamp(),
+    }));
     await assertFails(updateDoc(doc(db, 'verificationRequests', 'user1'), { status: 'approved' }));
+  });
+
+  await test('owner can resubmit a rejected request but cannot change userId', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'verificationRequests', 'user1'), {
+        status: 'rejected', submittedAt: new Date(), userId: 'user1', collegeId: '2024CS001', imageUrl: 'https://example.com/old.jpg',
+      });
+    });
+    const db = authedDb('user1', { emailVerified: true });
+    await assertFails(updateDoc(doc(db, 'verificationRequests', 'user1'), {
+      userId: 'otherUser', status: 'pending', collegeId: '2024CS001', imageUrl: 'https://example.com/new.jpg', submittedAt: serverTimestamp(),
+    }));
+    await assertSucceeds(updateDoc(doc(db, 'verificationRequests', 'user1'), {
+      status: 'pending', collegeId: '2024CS001', imageUrl: 'https://example.com/new.jpg', submittedAt: serverTimestamp(),
+    }));
   });
 
   await test('admin can update verification request', async () => {

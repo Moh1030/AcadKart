@@ -217,12 +217,24 @@ service cloud.firestore {
     match /verificationRequests/{reqId} {
       allow read: if isSignedIn() && (isOwner(reqId) || isAdmin());
 
-      allow create: if isSignedIn() && isOwner(reqId)
+      allow create: if isOwner(reqId)
         && emailVerified()
+        && request.resource.data.keys().hasOnly(['userId','collegeId','imageUrl','status','submittedAt'])
+        && request.resource.data.userId == request.auth.uid
         && request.resource.data.status == 'pending'
+        && request.resource.data.collegeId is string && request.resource.data.collegeId.size() > 0 && request.resource.data.collegeId.size() <= 40
+        && request.resource.data.imageUrl is string
         && request.resource.data.submittedAt == request.time;
 
-      allow update: if isAdmin();
+      // Owner may RESUBMIT only after a rejection
+      allow update: if (isOwner(reqId)
+          && emailVerified()
+          && resource.data.status == 'rejected'
+          && request.resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['collegeId','imageUrl','status','submittedAt'])
+          && request.resource.data.submittedAt == request.time)
+        || isAdmin();
+
       allow delete: if isAdmin();
     }
 
