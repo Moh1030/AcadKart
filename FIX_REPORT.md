@@ -1,64 +1,58 @@
-# Verification Permission-Denied Fix Report (`/verify`)
-
-## Diagnosis — Likely Causes
-
-Based on code inspection (**exact live cause is not confirmable without the live Firebase project**):
-
-- **Cause (a) — Deployed rules mismatch / wrong project:** **Not confirmable without the live Firebase project.** You must verify in Firebase Console → Firestore → Rules that the published timestamp matches your latest deploy and that the target `<PROJECT_ID>` equals `VITE_FIREBASE_PROJECT_ID` in `.env` (restart `npm run dev` after any `.env` edit).
-- **Cause (b) — Existing `verificationRequests/{uid}` doc causing `setDoc` to run as an `UPDATE`:** **Confirmed code defect.** Previously `submitCollegeId` called `setDoc(doc(db, 'verificationRequests', userId), ...)` unconditionally without reading the doc first, while `firestore.rules` restricted `update` to `isAdmin()` only. Any resubmission on an existing document (e.g., after rejection or duplicate attempt) was guaranteed to fail with `permission-denied`.
-- **Cause (c) — Stale `email_verified` ID token claim:** **Confirmed code gap.** Previously `submitCollegeId` did not call `auth.currentUser.reload()` or `getIdToken(true)` before writing to Firestore. If `user.emailVerified` flipped in another tab or session without forcing a token refresh, `request.auth.token.email_verified` stayed `false` in Firestore rules and triggered `permission-denied`.
+# Realistic 3D Open-Book Hero Report
 
 ## Files Changed
 
-- `src/features/auth/services/verification.service.js`
-  - Trims and validates `collegeId` (`1–40` chars).
-  - Runs `u.reload()`, checks `u.emailVerified`, and calls `u.getIdToken(true)` before reading/uploading/writing.
-  - Reads `verificationRequests/{u.uid}` via `getDoc` first:
-    - `pending` → throws `"Your verification is already under review"`
-    - `approved` → throws coded error (`verification/already-approved`) so the page calls `refreshUser()`
-    - `rejected` → uploads photo and resubmits via `updateDoc` with only `{ collegeId, imageUrl, status: 'pending', submittedAt: serverTimestamp() }`
-    - missing → uploads photo and creates via `setDoc`
-  - Wraps **every** `await` (`reload`, `getIdToken`, `getDoc`, `uploadVerificationImage`, `updateDoc`, `setDoc`) in its own `try/catch`, logging `{ code, message }` to `console.error` and surfacing clean user-facing errors without raw Firebase strings.
-- `src/features/auth/pages/CollegeVerification.jsx`
-  - Subscribes to `verificationRequests/{uid}`: tracks `wasRejected` and `submittedCollegeId`.
-  - When `status === 'rejected'`, shows a plum/cream alert banner (`ShieldAlert` icon): `"Your last submission was rejected. Please upload a clearer photo."` with the form enabled for resubmission.
-  - On `permission-denied`, displays `"We couldn't submit your request. Refresh your session and try again."` with a **"Refresh session"** tertiary button calling `refreshUser()`, plus `"If this keeps happening, sign out and sign in again."` Never shows raw Firebase permission strings to users.
-  - Added `maxLength={40}` to the College ID input; replaced `text-tertiary-container` (mint icon on cream) with `text-plum`.
-- `firestore.rules`
-  - Tightened `verificationRequests/{reqId}` `create` (exact keys `['userId','collegeId','imageUrl','status','submittedAt']`, `userId == uid`, `status == 'pending'`, `collegeId` string `1..40`, `imageUrl` string, `submittedAt == request.time`).
-  - Allowed owner `update` **only** to resubmit a `'rejected'` request back to `'pending'` affecting only `['collegeId','imageUrl','status','submittedAt']` with `emailVerified()` and `submittedAt == request.time`; admins retain full update/delete.
-  - All other collections and the catch-all deny remain unchanged.
-- `tests/firestore.rules.test.js`
-  - Extended section `10. Verification requests` to cover all 7 required cases:
-    1. verified-email owner can create a `'pending'` request
-    2. owner with `email_verified=false` is denied
-    3. another user cannot create or read someone else's request
-    4. owner cannot create with status `'approved'`
-    5. owner cannot update a `'pending'` request
-    6. owner can resubmit a `'rejected'` request but cannot change `userId`
-    7. admin can approve
+- `src/features/listings/components/Home/listingBook.config.js` — added sheet, curved-strip, bend, riffle-back, and frame-drop threshold constants.
+- `src/features/listings/hooks/useBookRotation.js` — removed the 2-pass stop limit so rotation loops indefinitely; added wrap-around `isRiffling` (`4` rapid reverse mini-flips from last → first); added low-end device detection (`hardwareConcurrency <= 4` or `deviceMemory <= 4`) and automatic strip-count halving (`reportLowPerf`); kept hover/focus/hidden-tab/off-screen pause, `decode()` preloading (`1.5s` timeout), next-two image preload, and reduced-motion `5s` crossfade loop.
+- `src/features/listings/components/Home/ListingBook.jsx` — rebuilt as a realistic CSS 3D open book using strictly `plum` (`#593c8f`), `mint` (`#a8d5ba`), and `cream` (`#faf6ee`):
+  - **Pose & parallax:** `rotateX(20deg) rotateZ(-1.5deg)` with `perspective: 2200px`, `transform-origin: 50% 90%`, `contain: layout paint`, pointer parallax (`±5deg`, `useSpring`) on hover-capable devices only (disabled in reduced-motion and low-end mode).
+  - **Lighting (book component only):** soft blurred `plum/[0.22]` (`blur(28px)`) + `plum/30` (`blur(10px)`) table contact shadows at `translateZ(-9cqw)` that shrink on hover (flat fallback on low-end/reduced-motion); diagonal `115deg` `mint/0 → mint/18 → mint/0` page sheen; `inset 0 0 2cqw plum/14` photo frame shadow; `5cqw` gutter shadow gradient (`plum/18 → plum/0`) + `0.5cqw` crease line.
+  - **Cover & embossing:** two stacked `plum` plates (`-6cqw`, `-4.2cqw`) with `1px mint/[0.45]` bottom highlight, inline SVG `feTurbulence` cloth texture (`opacity: 0.08`), stamped `mint/50` inner rim frame inset `1cqw`, and bottom-right `BRAND.name` foil mark (`Geist Mono`, `1.4cqw`, `0.2em` tracking).
+  - **Progress-tracking paper blocks:** `14` stacked sheet edges per side with horizontal `plum/6` paper-grain `repeating-linear-gradient`; `leftSheets = clamp(round(14 * index / (N - 1)), 2, 12)` and `rightSheets = 14 - leftSheets` fading smoothly via `opacity` transitions.
+  - **Spine & ribbon:** `2.2cqw` plum spine with ribbon channel, top & bottom `0.8cqw` `mint/60` headbands, and a `1.8cqw` `mint` bookmark ribbon with V-cut end swinging `±1.2deg` (`4s` loop, disabled in low-end/reduced-motion).
+  - **Curved multi-strip turning leaf:** mounted ONLY during flips using recursive **nested** strips (`16` desktop / `10` mobile / `6` low-end, auto-halved on frame drop) driven by one `useMotionValue(0→1)`: `base(t) = -180 * easeInOutCubic(t)`, `bendStep(t) = (5.5 / (S - 1)) * sin(πt)`. Front face clips slice `k` of `DetailsPageFace(currentItem)`; back face (rotated `180deg`) clips slice `S - 1 - k` of `PhotoPageFace(destItem)`. Includes moving leaf lighting overlay and sheared `plum/14` cast shadow underneath.
+  - **Wrap-around riffle back:** `4` rapid reverse leaves (`110ms`, staggered `60ms`) sweeping left → right when wrapping from last listing to index `0`.
+  - **Flat rest DOM:** resting spread stays flat (no slice copies) with a single `<Link>` to `/listing/:id` (`pointer-events-none` during flips/riffle), running header (`LATEST LISTINGS`), and decorative bottom-right folio number.
+  - **Mobile (`<640px`):** single portrait `3/4` page with plum cloth cover, `10` stacked sheet edges with paper grain, and `10`-strip curved leaf pivoting from the left edge.
+  - Fixed non-default Tailwind v3 opacity utilities to arbitrary syntax (`plum/[0.22]`, `plum/[0.12]`, `plum/[0.45]`, `mint/[0.45]`).
+- `src/features/listings/components/Home/HomeHero.jsx` — lazy-loaded `ListingBook` via `React.lazy` + `Suspense` + `IntersectionObserver` (`rootMargin: '120px'`) with exact aspect-ratio mint skeleton (zero CLS), plus subtle `±6px` spring counter-parallax on the left column.
 
-## Deploy Checklist (Run Against Your Live Firebase Project)
+## Constants (`listingBook.config.js`)
 
-1. Deploy the updated rules:
-   ```bash
-   firebase deploy --only firestore:rules --project <PROJECT_ID>
-   ```
-2. Open **Firebase Console → Firestore Database → Rules** and confirm:
-   - The **published timestamp** updated.
-   - `<PROJECT_ID>` matches `VITE_FIREBASE_PROJECT_ID` in your `.env` (restart `npm run dev` after any `.env` change).
-3. Open **Firebase Console → Firestore Database → Data → `verificationRequests`**:
-   - Check whether `verificationRequests/<uid>` already exists and inspect its `status`.
-   - If a stale/malformed document is blocking submission, an admin can delete it from the console.
-4. **Admin approval flow reminder:** When approving a student in the console, set **both**:
-   - `verificationRequests/<uid>.status = "approved"`
-   - `users/<uid>.verified = true`
+```js
+export const BOOK = {
+  FLIP_MS: 900,
+  DWELL_MS: 2600,
+  REDUCED_DWELL_MS: 5000,
+  MAX_ITEMS: 8,
+  EASE: [0.645, 0.045, 0.355, 1],
+  SHEET_LAYERS: 14,
+  MIN_VISIBLE_SHEETS: 2,
+  LEAF_STRIPS_DESKTOP: 16,
+  LEAF_STRIPS_MOBILE: 10,
+  LEAF_STRIPS_LOW_END: 6,
+  BEND_DEG: 5.5,
+  RIFFLE_COUNT: 4,
+  RIFFLE_LEAF_MS: 110,
+  RIFFLE_STAGGER_MS: 60,
+  LOW_FPS_FRAME_MS: 24,
+};
+```
+
+## Performance Notes
+
+- **Code splitting verified:** `Home` chunk dropped from `26.89 kB` → **`12.69 kB`** (`4.60 kB` gzip); `ListingBook` lazy-loads in its own **`24.12 kB`** (`7.07 kB` gzip) chunk.
+- **Zero resting slice DOM:** multi-strip DOM nodes mount **only** during the `900ms` flip; `will-change: transform` applies only while animating or hovering; `contain: layout paint` isolates the book wrapper.
+- **Automatic degradation:** `hardwareConcurrency <= 4` or `deviceMemory <= 4` drops strips to `6` and disables blurred table shadows, parallax, and ribbon swing. During flips, `requestAnimationFrame` delta sampling halves strips automatically if average frame delta exceeds `24 ms`.
+- **Actual frame rate:** **Not measured** in a live browser in this session.
 
 ## Verification
 
-- **`npm run build`:** PASSED (`6.40s`, `2024` modules; `dist/assets/CollegeVerification-BR-9NByc.js` `11.19 kB`, `dist/assets/verification.service-7CXcoMXx.js` `3.82 kB`).
-- **Syntax check (`node --check`):** PASSED on `verification.service.js` and `tests/firestore.rules.test.js`.
-- **Palette grep** (`\b(indigo|slate|gray|amber|emerald|rose|red|violet|white|black)\b`) over all 4 changed files: **0 matches**.
-- **`npm run test:rules`:** **NOT executed** — `java` is not installed on this machine (Java 11+ is required by the Firebase Firestore Emulator).
-- **Live Firebase `/verify` flow:** **NOT tested** — requires deploying `firestore.rules` to the live project and testing with a real signed-in account.
-- **ESLint:** `verification.service.js` PASSED with **0 errors, 0 warnings** (`eslint --config project/eslint.config.js`). Repo-wide `npm run lint` remains blocked by pre-existing `eslint.config.js` missing JSX parser config across `.jsx` files.
+- **`npm run build`:** PASSED (`30.04s`, `2024` modules).
+- **Forbidden-token grep** (`\b(indigo|slate|gray|amber|emerald|rose|red|violet|white|black)\b|#[0-9a-fA-F]{3,8}\b|mix-blend|italic`) over all 4 changed files: **0 actual violations** (only `not-italic` in `HomeHero.jsx`).
+- **ESLint:** `useBookRotation.js` and `listingBook.config.js` passed with **0 errors, 0 warnings** (`eslint --config project/eslint.config.js`). Repo-wide `npm run lint` remains blocked by pre-existing `eslint.config.js` missing JSX parser config across `.jsx` files.
+- **Optional extras skipped:** `ProductCard` 3D tilt was skipped to keep changes scoped cleanly to the hero; left-column `±6px` counter-parallax was included in `HomeHero.jsx`.
+
+## Not Visually Verified
+
+- Live browser screenshots and interactive checks at `1920x1080`, `1440x900`, `1366x768`, `1024x768`, `768x1024`, and `390x844` (cover/cloth texture, growing/shrinking page stacks, ribbon swing, curved leaf slice alignment & moving cast shadow, riffle-back wrap-around, parallax, FPS, zero horizontal scroll, `0`/`1`/`2`/`8` listing cases, missing-image & rent listings) were **not run** because Chrome remote debugging (`DevToolsActivePort`) is unavailable.

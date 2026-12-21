@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { BOOK } from '@/features/listings/components/Home/listingBook.config';
-
-const MAX_AUTO_PASSES = 2;
 
 function preloadAndDecode(url, timeoutMs = 1500) {
   if (!url || typeof url !== 'string' || !/^https?:\/\//.test(url)) {
@@ -36,40 +34,50 @@ function getCoverUrl(item) {
   return '';
 }
 
+function detectLowEndDevice() {
+  if (typeof navigator === 'undefined') return false;
+  const cores = navigator.hardwareConcurrency;
+  const mem = navigator.deviceMemory;
+  return (typeof cores === 'number' && cores <= 4) || (typeof mem === 'number' && mem <= 4);
+}
+
 /**
- * useBookRotation — auto-turns the 3D open book with zero UI controls.
- * Pauses on hover, focus, hidden tab, and off-screen (IntersectionObserver).
- * WCAG 2.2.2 mitigation: stops automatically after 2 full passes through the items.
+ * useBookRotation — auto-turns the 3D open book indefinitely (zero UI controls).
+ * - Loops forever; wraps from last -> first with a rapid 4-leaf reverse "riffle back".
+ * - Pauses on hover, focus, hidden tab, and when off-screen (IntersectionObserver).
+ * - Preloads next two images and decodes destination (1.5s timeout) before turning.
+ * - Detects low-end devices and supports automatic strip-count halving on frame drops.
  */
 export function useBookRotation(items = [], containerRef) {
   const prefersReduced = useReducedMotion();
   const count = items.length;
 
+  const isLowEnd = useMemo(() => detectLowEndDevice(), []);
+  const [stripHalved, setStripHalved] = useState(false);
+
   const [index, setIndex] = useState(0);
   const [nextIndex, setNextIndex] = useState(0);
   const [isFlipping, setIsFlipping] = useState(false);
+  const [isRiffling, setIsRiffling] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [isTabHidden, setIsTabHidden] = useState(
     typeof document !== 'undefined' ? document.visibilityState === 'hidden' : false
   );
   const [isInView, setIsInView] = useState(true);
-  const [completedTurns, setCompletedTurns] = useState(0);
 
   const flipTimerRef = useRef(null);
+  const riffleSwapTimerRef = useRef(null);
   const dwellTimerRef = useRef(null);
-  const isFlippingRef = useRef(false);
+  const busyRef = useRef(false);
   const mountedRef = useRef(true);
 
   const safeIndex = count > 0 ? index % count : 0;
-  const maxTurns = count * MAX_AUTO_PASSES;
-  const stoppedAfterPasses = count >= 2 && completedTurns >= maxTurns;
 
   useEffect(() => {
     if (count === 0 || index >= count) {
       setIndex(0);
       setNextIndex(0);
-      setCompletedTurns(0);
     }
   }, [count, index]);
 
@@ -78,6 +86,7 @@ export function useBookRotation(items = [], containerRef) {
     return () => {
       mountedRef.current = false;
       clearTimeout(flipTimerRef.current);
+      clearTimeout(riffleSwapTimerRef.current);
       clearTimeout(dwellTimerRef.current);
     };
   }, []);
@@ -115,22 +124,43 @@ export function useBookRotation(items = [], containerRef) {
   }, [safeIndex, count, items]);
 
   const startFlip = useCallback(async () => {
-    if (count < 2 || isFlippingRef.current) return;
+    if (count < 2 || busyRef.current) return;
     const dest = (safeIndex + 1) % count;
-    isFlippingRef.current = true;
+    const isWrapToFirst = count >= 2 && safeIndex === count - 1 && dest === 0;
+    busyRef.current = true;
 
     await preloadAndDecode(getCoverUrl(items[dest]), 1500);
     if (!mountedRef.current) {
-      isFlippingRef.current = false;
+      busyRef.current = false;
       return;
     }
 
     if (prefersReduced) {
       setNextIndex(dest);
       setIndex(dest);
-      setCompletedTurns((n) => n + 1);
-      setIsFlipping(false);
-      isFlippingRef.current = false;
+      busyRef.current = false;
+      return;
+    }
+
+    if (isWrapToFirst) {
+      const totalRiffleMs =
+        (BOOK.RIFFLE_COUNT - 1) * BOOK.RIFFLE_STAGGER_MS + BOOK.RIFFLE_LEAF_MS + 40;
+      setNextIndex(0);
+      setIsRiffling(true);
+
+      clearTimeout(riffleSwapTimerRef.current);
+      riffleSwapTimerRef.current = setTimeout(() => {
+        if (!mountedRef.current) return;
+        setIndex(0);
+      }, Math.round(totalRiffleMs * 0.55));
+
+      clearTimeout(flipTimerRef.current);
+      flipTimerRef.current = setTimeout(() => {
+        if (!mountedRef.current) return;
+        setIndex(0);
+        setIsRiffling(false);
+        busyRef.current = false;
+      }, totalRiffleMs);
       return;
     }
 
@@ -141,22 +171,36 @@ export function useBookRotation(items = [], containerRef) {
     flipTimerRef.current = setTimeout(() => {
       if (!mountedRef.current) return;
       setIndex(dest);
-      setCompletedTurns((n) => n + 1);
       setIsFlipping(false);
-      isFlippingRef.current = false;
+      busyRef.current = false;
     }, BOOK.FLIP_MS);
   }, [count, safeIndex, items, prefersReduced]);
 
-  const isPaused = isHovered || isFocused || isTabHidden || !isInView || stoppedAfterPasses;
+  const isBusy = isFlipping || isRiffling;
+  const isPaused = isHovered || isFocused || isTabHidden || !isInView;
 
   useEffect(() => {
     clearTimeout(dwellTimerRef.current);
-    if (count < 2 || isPaused || isFlipping) return undefined;
+    if (count < 2 || isPaused || isBusy) return undefined;
 
     const delay = prefersReduced ? BOOK.REDUCED_DWELL_MS : BOOK.DWELL_MS;
     dwellTimerRef.current = setTimeout(startFlip, delay);
     return () => clearTimeout(dwellTimerRef.current);
-  }, [count, isPaused, isFlipping, safeIndex, prefersReduced, startFlip]);
+  }, [count, isPaused, isBusy, safeIndex, prefersReduced, startFlip]);
+
+  const reportLowPerf = useCallback(() => {
+    setStripHalved(true);
+  }, []);
+
+  const desktopStrips = useMemo(() => {
+    const base = isLowEnd || prefersReduced ? BOOK.LEAF_STRIPS_LOW_END : BOOK.LEAF_STRIPS_DESKTOP;
+    return stripHalved ? Math.max(4, Math.floor(base / 2)) : base;
+  }, [isLowEnd, prefersReduced, stripHalved]);
+
+  const mobileStrips = useMemo(() => {
+    const base = isLowEnd || prefersReduced ? BOOK.LEAF_STRIPS_LOW_END : BOOK.LEAF_STRIPS_MOBILE;
+    return stripHalved ? Math.max(4, Math.floor(base / 2)) : base;
+  }, [isLowEnd, prefersReduced, stripHalved]);
 
   const flipProps = {
     onMouseEnter: () => setIsHovered(true),
@@ -173,7 +217,14 @@ export function useBookRotation(items = [], containerRef) {
     index: safeIndex,
     nextIndex,
     isFlipping,
+    isRiffling,
+    isBusy,
+    isHovered,
     isPaused,
+    isLowEnd,
+    desktopStrips,
+    mobileStrips,
+    reportLowPerf,
     flipProps,
   };
 }
