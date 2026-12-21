@@ -246,6 +246,11 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ── Email OTPs (server/Admin SDK only) ───────────────────────────
+    match /emailOtps/{uid} {
+      allow read, write: if false;
+    }
+
     // ── Catch-all: deny everything not listed ────────────────────────
     match /{document=**} {
       allow read, write: if false;

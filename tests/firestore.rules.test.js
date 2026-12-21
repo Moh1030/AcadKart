@@ -635,6 +635,22 @@ async function runTests() {
     }));
   });
 
+  // ── Test 14: Email OTPs server-only ──────────────────────────────
+  console.log('\n14. Email OTPs (server-only)');
+
+  await test('signed-in clients cannot read or write emailOtps', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'emailOtps', 'user1'), {
+        hash: 'deadbeef', expiresAt: Date.now() + 600000, attempts: 0,
+      });
+    });
+    const db = authedDb('user1', { emailVerified: true });
+    await assertFails(getDoc(doc(db, 'emailOtps', 'user1')));
+    await assertFails(setDoc(doc(db, 'emailOtps', 'user1'), { hash: 'hacked' }));
+    await assertFails(updateDoc(doc(db, 'emailOtps', 'user1'), { attempts: 0 }));
+    await assertFails(deleteDoc(doc(db, 'emailOtps', 'user1')));
+  });
+
   // ── Summary ──────────────────────────────────────────────────────
   console.log(`\n${'─'.repeat(50)}`);
   console.log(`Results: ${passed} passed, ${failed} failed`);
