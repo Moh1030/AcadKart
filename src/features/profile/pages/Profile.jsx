@@ -1,66 +1,153 @@
 import { useState, useEffect } from 'react';
-import { Link, useParams, Navigate } from 'react-router-dom';
-import { BadgeCheck, Star, MapPin, Settings, Plus, Edit2, Package, ShoppingBag, CheckCircle, School, Phone as PhoneIcon } from 'lucide-react';
+import { Link, useParams, Navigate, useLocation } from 'react-router-dom';
+import {
+  BadgeCheck,
+  Star,
+  MapPin,
+  Settings,
+  Plus,
+  Edit2,
+  Package,
+  ShoppingBag,
+  CheckCircle,
+  School,
+  Phone as PhoneIcon,
+  Mail,
+  Lock,
+  Flag,
+  CreditCard,
+  Gift,
+  User as UserIcon,
+} from 'lucide-react';
+import { motion } from 'framer-motion';
 import { useListings } from '@/features/listings/hooks/useListings';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useToast } from '@/hooks/useToast';
 import ProductCard from '@/features/listings/components/ProductCard';
-import { formatPrice, formatDate } from '@/utils/format';
+import { formatPrice, formatDate, formatMonthYear } from '@/utils/format';
 import { fetchUserDoc } from '@/features/auth/services/auth.service';
 import { fetchListingsBySeller } from '@/features/listings/services/listings.service';
 import { subscribeToTransactions } from '@/features/profile/services/transactions.service';
+import { reportUser } from '@/features/chat/services/chat.service';
 import ProfileSkeleton from '@/features/profile/components/ProfileSkeleton';
+import ReportUserModal from '@/features/reports/components/ReportUserModal';
 
-import { motion } from 'framer-motion';
+function PrivateTag() {
+  return (
+    <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.08em] text-plum/60">
+      <Lock className="w-3 h-3 shrink-0" strokeWidth={1.75} />
+      Only you can see this
+    </span>
+  );
+}
+
+/** Pick ONLY explicitly allowed public fields for another user's profile. */
+function toSafePublicProfile(doc, uid) {
+  if (!doc) return null;
+  return {
+    id: doc.id || uid,
+    name: doc.name || 'Student',
+    avatarUrl: doc.avatarUrl || '',
+    verified: Boolean(doc.verified),
+    college: doc.college || '',
+    rating: typeof doc.rating === 'number' ? doc.rating : null,
+    ratingCount: typeof doc.ratingCount === 'number' ? doc.ratingCount : 0,
+    joinedAt: doc.joinedAt || null,
+  };
+}
 
 export default function Profile() {
   const { id } = useParams();
-  const { user, updateProfile, signOut } = useAuth();
+  const { pathname } = useLocation();
+  const { user, loading: authLoading, updateProfile, signOut } = useAuth();
   const { listings } = useListings();
-  const [tab, setTab] = useState('listings');
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState(user?.name || '');
-  const [college, setCollege] = useState(user?.college || '');
-  const [phone, setPhone] = useState(user?.phone || '');
+  const { showToast } = useToast();
 
-  const isOwnProfile = !id || id === 'me' || id === user?.id;
+  const [tab, setTab] = useState('listings');
+  const [otherTab, setOtherTab] = useState('active');
+  const [editing, setEditing] = useState(false);
+
+  const [name, setName] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [college, setCollege] = useState('');
+  const [phone, setPhone] = useState('');
+
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState('');
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+
+  const isOwnProfile = Boolean(user) && (!id || id === 'me' || id === user.id);
 
   const [profileUser, setProfileUser] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [transactions, setTransactions] = useState([]);
   const [fetchedListings, setFetchedListings] = useState([]);
 
+  // Reset transient state when switching profiles so stale data never flashes
   useEffect(() => {
+    setProfileUser(null);
+    setFetchedListings([]);
+    setEditing(false);
+    setOtherTab('active');
+    setReportOpen(false);
+    setReportReason('');
+
+    if (authLoading) {
+      setLoadingProfile(true);
+      return;
+    }
+
+    if (!user) {
+      setLoadingProfile(false);
+      return;
+    }
+
     if (isOwnProfile) {
       setProfileUser(user);
       setLoadingProfile(false);
       return;
     }
+
     if (!id) {
       setLoadingProfile(false);
       return;
     }
+
+    let cancelled = false;
     setLoadingProfile(true);
     fetchUserDoc(id)
       .then((data) => {
-        setProfileUser(data);
+        if (!cancelled) setProfileUser(toSafePublicProfile(data, id));
       })
-      .catch((err) => {
-        console.error('Failed to load user profile:', err);
-        setProfileUser(null);
+      .catch(() => {
+        if (!cancelled) setProfileUser(null);
       })
       .finally(() => {
-        setLoadingProfile(false);
+        if (!cancelled) setLoadingProfile(false);
       });
-  }, [id, isOwnProfile, user]);
 
-  // For other users, fetch listings from Firestore directly
+    return () => {
+      cancelled = true;
+    };
+  }, [id, isOwnProfile, user, authLoading]);
+
+  // Fetch another user's listings directly from Firestore
   useEffect(() => {
-    if (isOwnProfile || !profileUser) return;
+    if (isOwnProfile || !profileUser?.id) return;
+    let cancelled = false;
     fetchListingsBySeller(profileUser.id)
-      .then((list) => setFetchedListings(list))
-      .catch((err) => console.error('Failed to fetch user listings:', err));
-  }, [isOwnProfile, profileUser]);
+      .then((list) => {
+        if (!cancelled) setFetchedListings(list);
+      })
+      .catch(() => {
+        if (!cancelled) setFetchedListings([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOwnProfile, profileUser?.id]);
 
+  // Own profile transactions only
   useEffect(() => {
     if (!isOwnProfile || !user) {
       setTransactions([]);
@@ -68,30 +155,51 @@ export default function Profile() {
     }
     const unsubscribe = subscribeToTransactions(
       user.id,
-      (list) => {
-        setTransactions(list);
-      },
-      (err) => {
-        console.error('Failed to load user transactions:', err);
-      }
+      (list) => setTransactions(list),
+      () => setTransactions([])
     );
     return () => unsubscribe();
   }, [user, isOwnProfile]);
 
-  if (loadingProfile) {
+  const handleReportSubmit = async () => {
+    if (!user || !profileUser || !reportReason.trim()) return;
+    setReportSubmitting(true);
+    try {
+      await reportUser(user.id, profileUser.id, null, null, reportReason.trim());
+      showToast('Report submitted. Our team will review it.', 'success');
+      setReportOpen(false);
+      setReportReason('');
+    } catch {
+      showToast("Couldn't submit report — please try again.", 'error');
+    } finally {
+      setReportSubmitting(false);
+    }
+  };
+
+  if (authLoading || loadingProfile) {
     return <ProfileSkeleton />;
   }
 
-  if (!profileUser) {
-    if (isOwnProfile) {
-      return <Navigate to="/login" replace />;
+  // Logged-out visitors cannot read user docs -> redirect to login
+  if (!user) {
+    return <Navigate to={`/login?redirectTo=${encodeURIComponent(pathname)}`} replace />;
+  }
+
+  // Guard against rendering stale own-user data while switching to another profile
+  const expectedId = isOwnProfile ? user.id : id;
+  if (!profileUser || profileUser.id !== expectedId) {
+    if (!isOwnProfile) {
+      return (
+        <div className="page-container py-20 text-center">
+          <h1 className="font-display text-3xl font-bold text-plum mb-4">Profile not found</h1>
+          <p className="text-body-sm text-plum/70 mb-6">
+            This student profile doesn&apos;t exist or couldn&apos;t be loaded.
+          </p>
+          <Link to="/" className="btn-secondary">Back to Home</Link>
+        </div>
+      );
     }
-    return (
-      <div className="page-container py-20 text-center">
-        <h1 className="text-3xl font-bold text-plum mb-4">User not found</h1>
-        <Link to="/" className="btn-secondary">Back to Home</Link>
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   // Merge fetched listings with context listings (context wins)
@@ -99,25 +207,35 @@ export default function Profile() {
     if (isOwnProfile) {
       return listings.filter((l) => l.sellerId === profileUser.id);
     }
-    // For other users: start with fetched listings, override with context versions
     const contextMap = {};
-    listings.forEach((l) => { if (l.sellerId === profileUser.id) contextMap[l.id] = l; });
+    listings.forEach((l) => {
+      if (l.sellerId === profileUser.id) contextMap[l.id] = l;
+    });
     const merged = {};
-    fetchedListings.forEach((l) => { merged[l.id] = l; });
-    Object.values(contextMap).forEach((l) => { merged[l.id] = l; });
+    fetchedListings.forEach((l) => {
+      merged[l.id] = l;
+    });
+    Object.values(contextMap).forEach((l) => {
+      merged[l.id] = l;
+    });
     return Object.values(merged);
   })();
-  const soldListings = userListings.filter((l) => l.status === 'sold');
-  const activeListings = userListings.filter((l) => l.status === 'active');
-  const purchases = transactions.filter((t) => t.role === 'buyer');
-  const sales = transactions.filter((t) => t.role === 'seller');
 
-  const tabs = [
+  const soldListings = userListings.filter((l) => l.status === 'sold');
+  const activeListings = userListings.filter((l) => !l.status || l.status === 'active');
+  const sales = soldListings; // derived from seller's sold listings
+  const purchases = transactions.filter((t) => t.role === 'buyer');
+  const sellerTransactions = transactions.filter((t) => t.role === 'seller');
+
+  const ownTabs = [
     { key: 'listings', label: 'My Listings', icon: Package, count: activeListings.length },
     { key: 'purchases', label: 'Purchases', icon: ShoppingBag, count: purchases.length },
-    { key: 'sold', label: 'Sold', icon: CheckCircle, count: soldListings.length },
+    { key: 'sold', label: 'Sold', icon: CheckCircle, count: sales.length },
     { key: 'settings', label: 'Settings', icon: Settings, count: 0 },
   ];
+
+  const showRating =
+    typeof profileUser.rating === 'number' && profileUser.ratingCount > 0;
 
   return (
     <motion.div
@@ -127,24 +245,46 @@ export default function Profile() {
       className="reading-container py-8"
     >
       {/* Profile header */}
-      <div className="card p-6 md:p-8 border border-plum/20 shadow-xs rounded-2xl mb-8 text-left">
+      <div className="card p-6 md:p-8 border border-plum/20 rounded-[14px] mb-8 text-left">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-          <img
-            src={profileUser.avatarUrl || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120'}
-            alt={profileUser.name}
-            className="w-20 h-20 rounded-full object-cover border-2 border-cream shadow-xs"
-          />
-          <div className="flex-1 space-y-2 text-center sm:text-left">
+          {profileUser.avatarUrl ? (
+            <img
+              src={profileUser.avatarUrl}
+              alt={profileUser.name}
+              className="w-20 h-20 rounded-full object-cover border border-plum/25 bg-mint shrink-0"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="w-20 h-20 rounded-full border border-plum/25 bg-mint flex items-center justify-center text-plum font-display text-2xl font-bold shrink-0"
+            >
+              {(profileUser.name || 'S').charAt(0).toUpperCase()}
+            </div>
+          )}
+
+          <div className="flex-1 min-w-0 space-y-2.5 text-center sm:text-left">
             {editing && isOwnProfile ? (
               <div className="flex flex-col gap-3 items-center sm:items-start">
-                <div className="w-full max-w-sm space-y-2.5">
+                <div className="w-full max-w-sm space-y-3">
                   <div>
-                    <label className="text-body-xs font-semibold text-plum/70 mb-1 block">Full Name</label>
+                    <label className="text-body-xs font-semibold text-plum/70 mb-1 block">Display Name</label>
                     <input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       className="input-base !py-2"
-                      placeholder="Your name"
+                      placeholder="Public display name"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <label className="text-body-xs font-semibold text-plum/70">Full Legal Name</label>
+                      <PrivateTag />
+                    </div>
+                    <input
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="input-base !py-2"
+                      placeholder="Your full name"
                     />
                   </div>
                   <div>
@@ -157,7 +297,10 @@ export default function Profile() {
                     />
                   </div>
                   <div>
-                    <label className="text-body-xs font-semibold text-plum/70 mb-1 block">Phone Number</label>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <label className="text-body-xs font-semibold text-plum/70">Phone Number</label>
+                      <PrivateTag />
+                    </div>
                     <input
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
@@ -166,9 +309,12 @@ export default function Profile() {
                     />
                   </div>
                   <div>
-                    <label className="text-body-xs font-semibold text-plum/70 mb-1 block">Email</label>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <label className="text-body-xs font-semibold text-plum/70">Email</label>
+                      <PrivateTag />
+                    </div>
                     <input
-                      value={profileUser.email}
+                      value={profileUser.email || ''}
                       disabled
                       className="input-base !py-2 opacity-60 cursor-not-allowed"
                     />
@@ -177,141 +323,260 @@ export default function Profile() {
                 <div className="flex gap-2">
                   <button
                     onClick={async () => {
-                      await updateProfile({ name, college, phone });
+                      await updateProfile({ name, fullName, college, phone });
                       setEditing(false);
+                      showToast('Profile updated', 'success');
                     }}
-                    className="btn-primary !py-2 !px-5 text-body-sm rounded-xl"
+                    className="btn-primary !py-2 !px-5 text-body-sm"
                   >
                     Save
                   </button>
                   <button
                     onClick={() => {
-                      setName(profileUser.name);
-                      setCollege(profileUser.college);
+                      setName(profileUser.name || '');
+                      setFullName(profileUser.fullName || '');
+                      setCollege(profileUser.college || '');
                       setPhone(profileUser.phone || '');
                       setEditing(false);
                     }}
-                    className="btn-secondary !py-2 !px-5 text-body-sm rounded-xl"
+                    className="btn-secondary !py-2 !px-5 text-body-sm"
                   >
                     Cancel
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="flex items-center justify-center sm:justify-start gap-2">
-                <h1 className="font-display text-2xl font-bold text-plum tracking-tight">{profileUser.name}</h1>
-                {profileUser.verified && <BadgeCheck className="w-5 h-5 text-plum" />}
-                {isOwnProfile && (
-                  <button
-                    type="button"
-                    aria-label="Edit profile"
-                    onClick={() => {
-                      setName(profileUser.name);
-                      setCollege(profileUser.college);
-                      setPhone(profileUser.phone || '');
-                      setEditing(true);
-                    }}
-                    className="p-1.5 rounded-xl hover:bg-plum/10 text-plum/70 transition-colors"
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </button>
+              <>
+                <div className="flex items-center justify-center sm:justify-start gap-2">
+                  <h1 className="font-display text-2xl font-bold text-plum tracking-tight">
+                    {profileUser.name}
+                  </h1>
+                  {profileUser.verified && (
+                    <BadgeCheck className="w-5 h-5 text-plum shrink-0" aria-label="Verified student" />
+                  )}
+                  {isOwnProfile && (
+                    <button
+                      type="button"
+                      aria-label="Edit profile"
+                      onClick={() => {
+                        setName(profileUser.name || '');
+                        setFullName(profileUser.fullName || '');
+                        setCollege(profileUser.college || '');
+                        setPhone(profileUser.phone || '');
+                        setEditing(true);
+                      }}
+                      className="p-1.5 rounded-lg hover:bg-plum/10 text-plum/70 transition-colors"
+                    >
+                      <Edit2 className="w-4 h-4" strokeWidth={1.75} />
+                    </button>
+                  )}
+                </div>
+
+                {/* Safe public details (shown for both own and other profiles) */}
+                {profileUser.college && (
+                  <p className="flex items-center justify-center sm:justify-start gap-1.5 text-body-sm text-plum/80">
+                    <School className="w-4 h-4 text-plum/60 shrink-0" strokeWidth={1.75} />
+                    {profileUser.college}
+                  </p>
                 )}
-              </div>
+
+                <div className="flex flex-wrap justify-center sm:justify-start items-center gap-x-4 gap-y-2 text-body-xs text-plum/70 pt-0.5 font-mono">
+                  {showRating && (
+                    <span className="inline-flex items-center gap-1">
+                      <Star className="w-3.5 h-3.5 fill-plum text-plum" strokeWidth={1.75} />
+                      {profileUser.rating.toFixed(1)} ({profileUser.ratingCount})
+                    </span>
+                  )}
+                  {profileUser.joinedAt && (
+                    <span>Member since {formatMonthYear(profileUser.joinedAt)}</span>
+                  )}
+                  <span>{activeListings.length} active</span>
+                  <span>{sales.length} sold</span>
+                </div>
+
+                {/* Private account details — OWN PROFILE ONLY */}
+                {isOwnProfile && (
+                  <div className="pt-4 mt-3 border-t border-plum/15 space-y-2 text-left">
+                    {profileUser.fullName && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-plum/80">
+                        <span className="inline-flex items-center gap-2">
+                          <UserIcon className="w-3.5 h-3.5 text-plum/60 shrink-0" strokeWidth={1.75} />
+                          {profileUser.fullName}
+                        </span>
+                        <PrivateTag />
+                      </div>
+                    )}
+                    {profileUser.email && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-plum/80">
+                        <span className="inline-flex items-center gap-2">
+                          <Mail className="w-3.5 h-3.5 text-plum/60 shrink-0" strokeWidth={1.75} />
+                          {profileUser.email}
+                        </span>
+                        <PrivateTag />
+                      </div>
+                    )}
+                    {profileUser.phone && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-plum/80">
+                        <span className="inline-flex items-center gap-2">
+                          <PhoneIcon className="w-3.5 h-3.5 text-plum/60 shrink-0" strokeWidth={1.75} />
+                          {profileUser.phone}
+                        </span>
+                        <PrivateTag />
+                      </div>
+                    )}
+                    {profileUser.collegeIdNo && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-plum/80">
+                        <span className="inline-flex items-center gap-2">
+                          <CreditCard className="w-3.5 h-3.5 text-plum/60 shrink-0" strokeWidth={1.75} />
+                          College ID: {profileUser.collegeIdNo}
+                        </span>
+                        <PrivateTag />
+                      </div>
+                    )}
+                    {profileUser.referralCode && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-plum/80">
+                        <span className="inline-flex items-center gap-2">
+                          <Gift className="w-3.5 h-3.5 text-plum/60 shrink-0" strokeWidth={1.75} />
+                          Referral: {profileUser.referralCode}
+                        </span>
+                        <PrivateTag />
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-plum/80">
+                      <span className="inline-flex items-center gap-2">
+                        <MapPin className="w-3.5 h-3.5 text-plum/60 shrink-0" strokeWidth={1.75} />
+                        {profileUser.location?.label || 'Location not set'}
+                      </span>
+                      <PrivateTag />
+                    </div>
+                  </div>
+                )}
+              </>
             )}
-            <p className="text-body-sm text-plum/70">{profileUser.email}</p>
-            {!editing && profileUser.college && (
-              <p className="flex items-center justify-center sm:justify-start gap-1.5 text-body-sm text-plum/70">
-                <School className="w-3.5 h-3.5 text-plum/50" />
-                {profileUser.college}
-              </p>
-            )}
-            {!editing && profileUser.phone && (
-              <p className="flex items-center justify-center sm:justify-start gap-1.5 text-body-sm text-plum/70">
-                <PhoneIcon className="w-3.5 h-3.5 text-plum/50" />
-                {profileUser.phone}
-              </p>
-            )}
-            <div className="flex flex-wrap justify-center sm:justify-start items-center gap-4 text-body-xs text-plum/70 pt-1">
-              <span className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-plum/50" />
-                {profileUser.location?.label || 'Location not set'}
-              </span>
-              <span className="flex items-center gap-1">
-                <Star className="w-3.5 h-3.5 fill-plum text-plum" />
-                {profileUser.rating ?? 5.0} ({profileUser.ratingCount ?? 0} reviews)
-              </span>
-              <span>Joined {formatDate(profileUser.joinedAt)}</span>
-            </div>
           </div>
-          {isOwnProfile && (
-            <button onClick={signOut} className="btn-secondary !py-2.5 !px-5 text-body-sm rounded-xl">
-              Sign Out
+
+          {isOwnProfile ? (
+            <div className="flex sm:flex-col gap-2 shrink-0">
+              <button onClick={signOut} className="btn-secondary !py-2 !px-4 text-body-sm">
+                Sign Out
+              </button>
+              <Link to="/transactions" className="btn-link text-xs justify-center">
+                Transactions
+              </Link>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setReportOpen(true)}
+              className="btn-secondary !py-2 !px-4 text-body-sm shrink-0"
+            >
+              <Flag className="w-4 h-4" strokeWidth={1.75} />
+              Report user
             </button>
           )}
         </div>
       </div>
 
       {/* Tabs */}
-      {isOwnProfile && (
-        <div className="bg-plum/5 p-1 rounded-2xl flex gap-1 overflow-x-auto no-scrollbar mb-8 max-w-xl">
-          {tabs.map(({ key, label, icon: Icon, count }) => (
+      {isOwnProfile ? (
+        <div className="bg-mint/25 border border-plum/20 p-1 rounded-full flex gap-1 overflow-x-auto no-scrollbar mb-8 max-w-xl">
+          {ownTabs.map(({ key, label, icon: Icon, count }) => (
             <button
               key={key}
               onClick={() => setTab(key)}
-              className={`flex items-center gap-2 px-4 py-2 text-body-sm font-semibold rounded-xl transition-all whitespace-nowrap ${tab === key
-                  ? 'bg-cream text-plum shadow-xs'
-                  : 'text-plum/70 hover:text-plum'
-                }`}
+              className={`flex items-center gap-2 px-4 py-2 text-body-sm font-semibold rounded-full transition-colors whitespace-nowrap ${
+                tab === key ? 'bg-plum text-cream' : 'text-plum/70 hover:text-plum'
+              }`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className="w-4 h-4" strokeWidth={1.75} />
               {label}
               {count > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-plum/12 text-plum text-[10px] font-bold">{count}</span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                    tab === key ? 'bg-cream text-plum' : 'bg-plum/10 text-plum'
+                  }`}
+                >
+                  {count}
+                </span>
               )}
             </button>
           ))}
+        </div>
+      ) : (
+        <div className="bg-mint/25 border border-plum/20 p-1 rounded-full inline-flex gap-1 mb-8">
+          <button
+            type="button"
+            onClick={() => setOtherTab('active')}
+            className={`px-4 py-2 text-body-sm font-semibold rounded-full transition-colors whitespace-nowrap ${
+              otherTab === 'active' ? 'bg-plum text-cream' : 'text-plum/70 hover:text-plum'
+            }`}
+          >
+            Active ({activeListings.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setOtherTab('sold')}
+            className={`px-4 py-2 text-body-sm font-semibold rounded-full transition-colors whitespace-nowrap ${
+              otherTab === 'sold' ? 'bg-plum text-cream' : 'text-plum/70 hover:text-plum'
+            }`}
+          >
+            Sold ({sales.length})
+          </button>
         </div>
       )}
 
       {/* Tab content */}
       {!isOwnProfile ? (
         <div className="text-left">
-          <h2 className="font-display text-2xl font-bold text-plum mb-6">Listings by {profileUser.name}</h2>
-          {activeListings.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
-              {activeListings.map((l) => (
+          {otherTab === 'active' ? (
+            activeListings.length > 0 ? (
+              <div className="product-grid">
+                {activeListings.map((l) => (
+                  <ProductCard key={l.id} listing={l} />
+                ))}
+              </div>
+            ) : (
+              <div className="card p-12 text-center">
+                <p className="text-body-sm text-plum/70">No active listings</p>
+              </div>
+            )
+          ) : sales.length > 0 ? (
+            <div className="product-grid">
+              {sales.map((l) => (
                 <ProductCard key={l.id} listing={l} />
               ))}
             </div>
           ) : (
-            <p className="text-body-sm text-plum/70">No active listings</p>
+            <div className="card p-12 text-center">
+              <p className="text-body-sm text-plum/70">No sold items yet</p>
+            </div>
           )}
         </div>
       ) : tab === 'listings' ? (
         <div className="text-left space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-2xl font-bold text-plum">Active Listings</h2>
-            <Link to="/sell" className="btn-primary !py-2 !px-4 text-body-sm rounded-xl">
-              <Plus className="w-4 h-4" /> Post New Ad
+            <Link to="/sell" className="btn-primary !py-2 !px-4 text-body-sm">
+              <Plus className="w-4 h-4" strokeWidth={1.75} /> Post New Ad
             </Link>
           </div>
           {activeListings.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
+            <div className="product-grid">
               {activeListings.map((l) => (
                 <ProductCard key={l.id} listing={l} />
               ))}
             </div>
           ) : (
-            <div className="card p-12 text-center border border-plum/20 rounded-2xl">
+            <div className="card p-12 text-center">
               <p className="text-body-md text-plum/70 mb-4">No active listings yet</p>
-              <Link to="/sell" className="btn-primary rounded-xl">Post your first ad</Link>
+              <Link to="/sell" className="btn-primary">Post your first ad</Link>
             </div>
           )}
-          {soldListings.length > 0 && (
+          {sales.length > 0 && (
             <div className="pt-12 border-t border-plum/20">
               <h3 className="font-display text-2xl font-bold text-plum mb-6">Sold Items</h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
-                {soldListings.map((l) => (
+              <div className="product-grid">
+                {sales.map((l) => (
                   <ProductCard key={l.id} listing={l} />
                 ))}
               </div>
@@ -323,26 +588,38 @@ export default function Profile() {
       ) : tab === 'sold' ? (
         <div className="text-left space-y-6">
           <h2 className="font-display text-2xl font-bold text-plum">Sold Items</h2>
-          {soldListings.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
-              {soldListings.map((l) => (
+          {sales.length > 0 ? (
+            <div className="product-grid">
+              {sales.map((l) => (
                 <ProductCard key={l.id} listing={l} />
               ))}
             </div>
           ) : (
-            <div className="card p-16 text-center border border-plum/20 rounded-2xl">
+            <div className="card p-16 text-center">
               <p className="text-body-md text-plum/70">No items sold yet</p>
             </div>
           )}
-          {sales.length > 0 && (
+          {sellerTransactions.length > 0 && (
             <div className="pt-8 border-t border-plum/20">
               <h3 className="text-body-lg font-bold text-plum mb-4">Sale History</h3>
-              <TransactionList items={sales} />
+              <TransactionList items={sellerTransactions} />
             </div>
           )}
         </div>
       ) : (
         <SettingsPanel user={profileUser} />
+      )}
+
+      {!isOwnProfile && (
+        <ReportUserModal
+          isOpen={reportOpen}
+          onClose={() => setReportOpen(false)}
+          otherParty={profileUser}
+          reportReason={reportReason}
+          setReportReason={setReportReason}
+          reportSubmitting={reportSubmitting}
+          onSubmit={handleReportSubmit}
+        />
       )}
     </motion.div>
   );
@@ -351,13 +628,13 @@ export default function Profile() {
 function TransactionList({ items }) {
   if (items.length === 0) {
     return (
-      <div className="card p-16 text-center border border-plum/20 rounded-2xl">
+      <div className="card p-16 text-center">
         <p className="text-body-md text-plum/70">No transactions yet</p>
       </div>
     );
   }
   return (
-    <div className="card overflow-hidden border border-plum/20 rounded-2xl shadow-xs text-left">
+    <div className="card overflow-hidden text-left">
       {items.map((t, i) => (
         <div
           key={t.id}
@@ -372,10 +649,13 @@ function TransactionList({ items }) {
           </div>
           <div className="text-right shrink-0">
             <p className="text-body-lg font-bold text-plum">{formatPrice(t.amount)}</p>
-            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mt-1 ${t.status === 'completed'
-                ? 'bg-mint text-plum border border-plum'
-                : 'bg-mint/30 text-plum border border-plum/40'
-              }`}>
+            <span
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mt-1 ${
+                t.status === 'completed'
+                  ? 'bg-mint text-plum border border-plum'
+                  : 'bg-mint/30 text-plum border border-plum/40'
+              }`}
+            >
               {t.status}
             </span>
           </div>
@@ -387,7 +667,7 @@ function TransactionList({ items }) {
 
 function SettingsPanel({ user }) {
   return (
-    <div className="card p-8 border border-plum/20 rounded-2xl space-y-8 text-left shadow-xs">
+    <div className="card p-8 space-y-8 text-left">
       <div>
         <h3 className="font-display text-xl font-bold text-plum mb-4">Account Settings</h3>
         <div className="space-y-3">
@@ -407,15 +687,15 @@ function SettingsPanel({ user }) {
         <h3 className="font-display text-xl font-bold text-plum mb-4">College Verification</h3>
         {user.verified ? (
           <div className="flex items-center gap-3 p-4 rounded-xl bg-mint border border-plum text-plum">
-            <BadgeCheck className="w-5 h-5 text-plum" />
+            <BadgeCheck className="w-5 h-5 text-plum" strokeWidth={1.75} />
             <span className="text-body-sm font-bold">
               Verified College Account{user.college ? ` — ${user.college}` : ''}
             </span>
           </div>
         ) : (
           <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-mint/40 border border-plum/40 text-plum">
-            <span className="text-body-sm font-bold">Your college account isn't verified yet</span>
-            <Link to="/verify" className="btn-primary !py-2 !px-4 text-body-sm rounded-xl shrink-0">
+            <span className="text-body-sm font-bold">Your college account isn&apos;t verified yet</span>
+            <Link to="/verify" className="btn-primary !py-2 !px-4 text-body-sm shrink-0">
               Verify now
             </Link>
           </div>

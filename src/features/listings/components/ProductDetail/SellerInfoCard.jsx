@@ -24,15 +24,22 @@ export default function SellerInfoCard({ seller, distance }) {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
           <h3 className="text-body-md font-bold text-plum truncate">{seller.name}</h3>
-          {seller.verified && <BadgeCheck className="w-4.5 h-4.5 text-plum shrink-0" />}
+          {seller.verified && <BadgeCheck className="w-4 h-4 text-plum shrink-0" strokeWidth={1.75} />}
         </div>
-        <div className="flex items-center gap-2 text-body-sm text-plum/70">
-          <span className="flex items-center gap-0.5">
-            <Star className="w-3.5 h-3.5 fill-plum text-plum" />
-            {seller.rating} ({seller.ratingCount})
-          </span>
-          <span>•</span>
-          <span>{formatDistance(distance)}</span>
+        {seller.college && (
+          <p className="text-body-xs text-plum/70 truncate">{seller.college}</p>
+        )}
+        <div className="flex items-center gap-2 text-body-xs text-plum/70 font-mono mt-0.5">
+          {typeof seller.rating === 'number' && seller.ratingCount > 0 && (
+            <>
+              <span className="flex items-center gap-0.5">
+                <Star className="w-3 h-3 fill-plum text-plum" strokeWidth={1.75} />
+                {seller.rating.toFixed(1)} ({seller.ratingCount})
+              </span>
+              <span aria-hidden="true">·</span>
+            </>
+          )}
+          <span>{formatDistance(distance)} away</span>
         </div>
       </div>
       <ArrowRight className="w-5 h-5 text-plum/50" />

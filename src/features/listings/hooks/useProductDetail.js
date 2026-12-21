@@ -129,9 +129,10 @@ export default function useProductDetail({ id, listing, navigate }) {
     id: listing.sellerId,
     name: listing.sellerName,
     avatarUrl: listing.sellerAvatar,
-    verified: listing.sellerVerified,
-    rating: listing.sellerRating || 5.0,
-    ratingCount: 5,
+    verified: Boolean(listing.sellerVerified),
+    college: listing.sellerCollege || '',
+    rating: typeof listing.sellerRating === 'number' ? listing.sellerRating : null,
+    ratingCount: typeof listing.sellerRatingCount === 'number' ? listing.sellerRatingCount : 0,
   } : null;
 
   const distance = listing ? haversineKm(location, listing.location) : 0;

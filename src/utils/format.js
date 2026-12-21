@@ -50,3 +50,7 @@ export function formatTime(ts) {
 export function formatDate(ts) {
   return new Date(toMs(ts)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
+
+export function formatMonthYear(ts) {
+  return new Date(toMs(ts)).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+}
