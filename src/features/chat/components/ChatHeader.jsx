@@ -48,14 +48,11 @@ export default function ChatHeader({
             alt={otherParty.name}
             className="w-10 h-10 rounded-full object-cover border border-plum/20 group-hover:opacity-80 transition-opacity"
           />
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5">
-              <h2 className="text-body-md font-bold text-plum truncate group-hover:text-plum transition-colors">
-                {otherParty.name}
-              </h2>
-              {isVerified && <BadgeCheck className="w-4 h-4 text-plum shrink-0" />}
-            </div>
-            <p className="font-mono text-[10px] text-plum/70 font-medium tracking-wide uppercase">Active now</p>
+          <div className="flex-1 min-w-0 flex items-center gap-1.5">
+            <h2 className="text-body-md font-bold text-plum truncate group-hover:text-plum transition-colors">
+              {otherParty.name}
+            </h2>
+            {isVerified && <BadgeCheck className="w-4 h-4 text-plum shrink-0" />}
           </div>
         </Link>
       )}
