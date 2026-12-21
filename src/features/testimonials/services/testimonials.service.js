@@ -14,6 +14,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db } from '@/config/firebase';
+import { fetchUserDoc } from '@/features/auth/services/auth.service';
 
 const COLLECTION = 'testimonials';
 
@@ -42,17 +43,28 @@ export async function fetchMyTestimonial(uid) {
 
 /**
  * Creates the user's single testimonial doc (id = uid).
- * Copies ONLY safe public profile fields matching Firestore anti-impersonation rules.
+ * Reads the live public users/{uid} doc so display fields strictly match
+ * Firestore anti-impersonation checks (myUser().name, college, avatarUrl, verified).
  */
 export async function submitTestimonial(user, { rating, text, role }) {
+  const publicDoc = (await fetchUserDoc(user.id)) || user;
+  const trimmedText = String(text || '').trim();
+  const intRating = Math.round(Number(rating));
+  if (trimmedText.length < 20 || trimmedText.length > 280) {
+    throw new Error('Review must be between 20 and 280 characters.');
+  }
+  if (!Number.isInteger(intRating) || intRating < 1 || intRating > 5) {
+    throw new Error('Rating must be between 1 and 5.');
+  }
+
   const payload = {
     userId: user.id,
-    name: user.name || 'Student',
-    avatarUrl: user.avatarUrl || '',
-    college: user.college || '',
-    verified: Boolean(user.verified),
-    rating: Number(rating),
-    text: String(text || '').trim(),
+    name: publicDoc.name,
+    avatarUrl: publicDoc.avatarUrl ?? '',
+    college: publicDoc.college ?? '',
+    verified: Boolean(publicDoc.verified ?? false),
+    rating: intRating,
+    text: trimmedText,
     role,
     status: 'pending',
     createdAt: serverTimestamp(),
@@ -65,9 +77,17 @@ export async function submitTestimonial(user, { rating, text, role }) {
  * Owner updates ONLY rating, text, role — always resets status to 'pending'.
  */
 export async function updateMyTestimonial(uid, { rating, text, role }) {
+  const trimmedText = String(text || '').trim();
+  const intRating = Math.round(Number(rating));
+  if (trimmedText.length < 20 || trimmedText.length > 280) {
+    throw new Error('Review must be between 20 and 280 characters.');
+  }
+  if (!Number.isInteger(intRating) || intRating < 1 || intRating > 5) {
+    throw new Error('Rating must be between 1 and 5.');
+  }
   const patch = {
-    rating: Number(rating),
-    text: String(text || '').trim(),
+    rating: intRating,
+    text: trimmedText,
     role,
     status: 'pending',
   };

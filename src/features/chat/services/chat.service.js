@@ -57,16 +57,21 @@ export function subscribeToMessages(conversationId, callback) {
  * Sends a message in a conversation and adds a notification.
  */
 export async function sendMessage(conversationId, senderId, senderName, text, recipientId, listingId, currentUnreadCount, isBuyer) {
+  const safeText = String(text || '').trim().slice(0, 2000);
+  if (!safeText) {
+    throw new Error('Message cannot be empty.');
+  }
+
   await addDoc(collection(db, 'conversations', conversationId, 'messages'), {
     conversationId,
     senderId,
-    text,
+    text: safeText,
     createdAt: Date.now(),
     seen: false,
   });
 
   await updateDoc(doc(db, 'conversations', conversationId), {
-    lastMessage: text,
+    lastMessage: safeText,
     lastMessageAt: Date.now(),
     lastMessageSenderId: senderId,
     hiddenFor: arrayRemove(recipientId),
