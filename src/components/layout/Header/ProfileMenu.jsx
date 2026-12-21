@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User as UserIcon, History, LogOut } from 'lucide-react';
+import { User as UserIcon, History, LogOut, BadgeCheck } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 
@@ -72,7 +72,10 @@ export default function ProfileMenu({ onCloseOthers }) {
               className="flex items-center gap-2.5 px-3 py-2 text-body-sm text-plum hover:bg-mint/35 rounded-lg transition-colors font-medium"
             >
               <UserIcon className="w-4 h-4 text-plum/70" strokeWidth={1.75} />
-              My Profile
+              <span className="flex-1 truncate">My Profile</span>
+              {user?.verified && (
+                <BadgeCheck className="w-4 h-4 text-plum shrink-0" strokeWidth={2} aria-label="Verified student" />
+              )}
             </Link>
             <Link
               to="/transactions"

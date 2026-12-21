@@ -22,9 +22,14 @@ export default function SellerInfoCard({ seller, distance }) {
         className="w-12 h-12 rounded-full object-cover shrink-0"
       />
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <h3 className="text-body-md font-bold text-plum truncate">{seller.name}</h3>
-          {seller.verified && <BadgeCheck className="w-4 h-4 text-plum shrink-0" strokeWidth={1.75} />}
+          {seller.verified && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mint text-plum border border-plum/25 font-mono text-[10px] font-semibold uppercase tracking-[0.05em] shrink-0">
+              <BadgeCheck className="w-3 h-3 text-plum shrink-0" strokeWidth={2} />
+              Verified
+            </span>
+          )}
         </div>
         {seller.college && (
           <p className="text-body-xs text-plum/70 truncate">{seller.college}</p>

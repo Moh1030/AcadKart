@@ -3,6 +3,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/config/firebase';
 import {
   fetchOwnUserDoc,
+  subscribeToUserDoc,
   createUserDoc,
   signInWithEmail,
   signUpWithEmail,
@@ -35,7 +36,7 @@ export function AuthProvider({ children }) {
     if (!firebaseUser) {
       setUser(null);
       setAuthError(null);
-      return;
+      return null;
     }
 
     try {
@@ -47,8 +48,15 @@ export function AuthProvider({ children }) {
     try {
       const userData = await fetchOwnUserDoc(firebaseUser.uid);
       if (userData) {
-        setUser({ ...userData, emailVerified: firebaseUser.emailVerified, profileIncomplete: false });
+        const nextUser = {
+          ...userData,
+          verified: userData.verified === true,
+          emailVerified: firebaseUser.emailVerified,
+          profileIncomplete: false,
+        };
+        setUser(nextUser);
         setAuthError(null);
+        return nextUser;
       } else {
         const fallback = {
           id: firebaseUser.uid,
@@ -63,28 +71,67 @@ export function AuthProvider({ children }) {
           joinedAt: Date.now(),
         };
         await createUserDoc(firebaseUser.uid, fallback);
-        setUser({ ...fallback, emailVerified: firebaseUser.emailVerified, profileIncomplete: false });
+        const nextUser = { ...fallback, emailVerified: firebaseUser.emailVerified, profileIncomplete: false };
+        setUser(nextUser);
         setAuthError(null);
+        return nextUser;
       }
     } catch (err) {
       console.error('[auth] Failed to load/create user profile doc:', {
         code: err?.code || 'unknown',
         message: err?.message,
       });
-      setUser(makeFallbackUser(firebaseUser));
+      const fb = makeFallbackUser(firebaseUser);
+      setUser(fb);
       setAuthError("We couldn't load your profile.");
+      return fb;
     }
   }, []);
 
   useEffect(() => {
+    let unsubUserDoc = null;
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (unsubUserDoc) {
+        unsubUserDoc();
+        unsubUserDoc = null;
+      }
+
       try {
         await hydrateUser(firebaseUser);
       } finally {
         setLoading(false);
       }
+
+      // Live-sync public user fields (verified, rating, ratingCount, name, college, avatarUrl)
+      if (firebaseUser) {
+        unsubUserDoc = subscribeToUserDoc(
+          firebaseUser.uid,
+          (publicData) => {
+            if (!publicData) return;
+            setUser((prev) => {
+              if (!prev || prev.id !== firebaseUser.uid) return prev;
+              return {
+                ...prev,
+                ...publicData,
+                verified: publicData.verified === true,
+                emailVerified: auth.currentUser?.emailVerified ?? prev.emailVerified,
+                profileIncomplete: false,
+              };
+            });
+            setAuthError(null);
+          },
+          (err) => {
+            console.warn('[auth] Live user doc listener error:', { code: err?.code, message: err?.message });
+          }
+        );
+      }
     });
-    return () => unsubscribe();
+
+    return () => {
+      if (unsubUserDoc) unsubUserDoc();
+      unsubscribe();
+    };
   }, [hydrateUser]);
 
   const retryAuth = useCallback(async () => {
@@ -192,10 +239,10 @@ export function AuthProvider({ children }) {
 
   const refreshUser = async () => {
     const fu = auth.currentUser;
-    if (!fu) return;
+    if (!fu) return null;
     await fu.reload();
     await fu.getIdToken(true);
-    await hydrateUser(fu);
+    return await hydrateUser(fu);
   };
 
   return (

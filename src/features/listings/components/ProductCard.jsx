@@ -94,7 +94,13 @@ export default function ProductCard({ listing }) {
 
         <div className="flex items-center gap-2 font-mono text-[11px] text-plum/70 mt-auto pt-2 border-t border-plum/15">
           {listing.sellerVerified && (
-            <BadgeCheck className="w-3.5 h-3.5 text-plum shrink-0" strokeWidth={1.75} />
+            <span
+              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-mint text-plum border border-plum/20 shrink-0"
+              title="Verified student"
+              aria-label="Verified student"
+            >
+              <BadgeCheck className="w-3 h-3 text-plum" strokeWidth={2} />
+            </span>
           )}
           <span className="flex items-center gap-1 truncate">
             <MapPin className="w-3 h-3 shrink-0" strokeWidth={1.75} />

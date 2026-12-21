@@ -6,7 +6,7 @@ import {
   signInWithPopup,
   GoogleAuthProvider,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '@/config/firebase';
 
 // Keys that belong strictly in users/{uid}/private/info — never on the public doc
@@ -23,6 +23,21 @@ export async function fetchUserDoc(uid) {
   const userRef = doc(db, 'users', uid);
   const snap = await getDoc(userRef);
   return snap.exists() ? { ...snap.data(), id: uid } : null;
+}
+
+/**
+ * Real-time subscription to a user's PUBLIC document so admin changes
+ * (e.g. verified: true, rating updates) take effect immediately without reload.
+ */
+export function subscribeToUserDoc(uid, onData, onError) {
+  const userRef = doc(db, 'users', uid);
+  return onSnapshot(
+    userRef,
+    (snap) => {
+      onData(snap.exists() ? { ...snap.data(), id: uid } : null);
+    },
+    onError
+  );
 }
 
 /**

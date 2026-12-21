@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useListings } from '@/features/listings/hooks/useListings';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -18,8 +18,9 @@ export function usePostAdForm() {
   const { id } = useParams();
   const isEditMode = !!id;
   const { addListing, updateListing, getListing, ensureListing, loading: listingsLoading } = useListings();
-  const { user, loading } = useAuth();
+  const { user, loading, refreshUser } = useAuth();
   const { showToast } = useToast();
+  const verifiedRecheckedRef = useRef(false);
 
   const existingListing = isEditMode ? getListing(id) : undefined;
 
@@ -29,13 +30,38 @@ export function usePostAdForm() {
     }
   }, [user, loading, navigate, isEditMode, id]);
 
-  // Guard: only college-verified users can post or edit listings
+  // Guard: only college-verified users can post or edit listings.
+  // Re-check Firestore once before redirecting so stale client state never bounces a verified user.
   useEffect(() => {
-    if (!loading && user && !user.verified) {
-      showToast('Please verify your college ID before posting an ad.', 'info');
-      navigate('/verify');
+    if (loading || !user) return;
+    if (user.verified === true) {
+      verifiedRecheckedRef.current = false;
+      return;
     }
-  }, [user, loading, navigate, showToast]);
+    if (verifiedRecheckedRef.current) return;
+    verifiedRecheckedRef.current = true;
+
+    let cancelled = false;
+    refreshUser()
+      .then((fresh) => {
+        if (cancelled) return;
+        if (fresh?.verified === true) {
+          verifiedRecheckedRef.current = false;
+          return;
+        }
+        showToast('Please verify your college ID before posting an ad.', 'info');
+        navigate('/verify');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        showToast('Please verify your college ID before posting an ad.', 'info');
+        navigate('/verify');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, loading, navigate, showToast, refreshUser]);
 
   // Guard: if editing, make sure this listing exists and belongs to the current user
   useEffect(() => {

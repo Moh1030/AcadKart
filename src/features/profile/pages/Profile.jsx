@@ -49,7 +49,7 @@ function toSafePublicProfile(doc, uid) {
     id: doc.id || uid,
     name: doc.name || 'Student',
     avatarUrl: doc.avatarUrl || '',
-    verified: Boolean(doc.verified),
+    verified: doc.verified === true,
     college: doc.college || '',
     rating: typeof doc.rating === 'number' ? doc.rating : null,
     ratingCount: typeof doc.ratingCount === 'number' ? doc.ratingCount : 0,
@@ -348,12 +348,15 @@ export default function Profile() {
               </div>
             ) : (
               <>
-                <div className="flex items-center justify-center sm:justify-start gap-2">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                   <h1 className="font-display text-2xl font-bold text-plum tracking-tight">
                     {profileUser.name}
                   </h1>
                   {profileUser.verified && (
-                    <BadgeCheck className="w-5 h-5 text-plum shrink-0" aria-label="Verified student" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-mint text-plum border border-plum/30 font-mono text-[11px] font-semibold uppercase tracking-[0.06em]">
+                      <BadgeCheck className="w-3.5 h-3.5 text-plum shrink-0" strokeWidth={2} />
+                      Verified
+                    </span>
                   )}
                   {isOwnProfile && (
                     <button
