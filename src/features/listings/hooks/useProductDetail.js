@@ -41,9 +41,15 @@ export default function useProductDetail({ id, listing, navigate }) {
 
   const handleChat = async () => {
     if (!user) {
-      navigate('/login');
+      navigate(`/login?redirectTo=/listing/${listing?.id || id || ''}`);
       return;
     }
+    if (user.verified !== true) {
+      showToast('Verify your college ID to chat', 'info');
+      navigate('/verify');
+      return;
+    }
+    if (starting) return;
     setStarting(true);
     try {
       const convId = await startConversation(
@@ -65,7 +71,12 @@ export default function useProductDetail({ id, listing, navigate }) {
 
   const handleMakeOffer = async (amount) => {
     if (!user) {
-      navigate('/login');
+      navigate(`/login?redirectTo=/listing/${listing?.id || id || ''}`);
+      return;
+    }
+    if (user.verified !== true) {
+      showToast('Verify your college ID to chat', 'info');
+      navigate('/verify');
       return;
     }
     setSendingOffer(true);
@@ -96,7 +107,10 @@ export default function useProductDetail({ id, listing, navigate }) {
     setMarkingSold(true);
     try {
       await markSold(listing.id);
-      showToast('Listing marked as sold', 'success');
+      showToast(
+        listing.listingType === 'rent' ? 'Listing marked as rented out' : 'Listing marked as sold',
+        'success'
+      );
     } finally {
       setMarkingSold(false);
     }
@@ -135,13 +149,16 @@ export default function useProductDetail({ id, listing, navigate }) {
     ratingCount: typeof listing.sellerRatingCount === 'number' ? listing.sellerRatingCount : 0,
   } : null;
 
-  const distance = listing ? haversineKm(location, listing.location) : 0;
+  const hasCoords = (p) => p && typeof p.lat === 'number' && typeof p.lng === 'number' && Number.isFinite(p.lat) && Number.isFinite(p.lng);
+  const distance = listing && hasCoords(location) && hasCoords(listing.location)
+    ? haversineKm(location, listing.location)
+    : null;
   const wished = listing ? isInWishlist(listing.id) : false;
   const isSold = listing ? listing.status === 'sold' : false;
   const isOwner = listing && !!user ? user.id === listing.sellerId : false;
-  const images = listing && listing.images && listing.images.length > 0
-    ? listing.images
-    : ['https://images.unsplash.com/photo-1584824486509-112e4181ff6b?auto=compress&cs=tinysrgb&w=600'];
+  const images = listing && Array.isArray(listing.images)
+    ? listing.images.filter((url) => typeof url === 'string' && url.trim().length > 0)
+    : [];
 
   return {
     activeImage,

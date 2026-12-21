@@ -6,6 +6,8 @@ export default function BottomNav() {
   const location = useLocation();
   const { totalUnread } = useChat();
 
+  if (location.pathname.startsWith('/listing/')) return null;
+
   const items = [
     { to: '/', icon: Home, label: 'Home' },
     { to: '/search', icon: Search, label: 'Search' },
