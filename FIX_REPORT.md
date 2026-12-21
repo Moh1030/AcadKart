@@ -1,58 +1,69 @@
-# Realistic 3D Open-Book Hero Report
+# AcadKart Privacy Pass Report
+
+## What Leaked Before (Audit Summary)
+
+1. **`ChatHeader.jsx`:** Hardcoded `<p>Active now</p>` presence text for every user. (No other presence text like `online`, `last seen`, or `typing` existed anywhere else in `src/`.)
+2. **`Profile.jsx` on other-user profiles (`/profile/:id`):**
+   - Rendered `profileUser.email`, `profileUser.phone`, `profileUser.location?.label`, and exact join date (`formatDate`) unconditionally for other users.
+   - Did not clear `profileUser` or `fetchedListings` when navigating between profiles (risk of stale own-user data flash).
+   - Logged-out visits to `/profile/:id` were allowed to query `users/{uid}` directly (rules had `allow get: if true`).
+   - Missing active/sold counts, `Active`/`Sold` tabs for other users, and **Report user** button.
+   - Own profile didn't display `fullName`, `collegeIdNo`, `referralCode`, or `"Only you can see this"` lock labels.
+   - `sales` derived from `transactions` instead of sold listings.
+3. **`auth.service.js` & `firestore.rules` (Data Minimization):**
+   - `fullName` and `location` (potentially exact GPS `lat`/`lng`) lived on the **public** `users/{uid}` document instead of `users/{uid}/private/info`.
+   - `updateUserProfile` sent every update straight to `users/{uid}` without splitting public vs private keys.
+   - `users/{uid}` rules used a denylist instead of an explicit allowlist and allowed `get` for unauthenticated visitors.
+4. **Listings & Seller Cards:**
+   - `usePostAdForm.js` stored unrounded listing pickup coordinates (`lat`/`lng`).
+   - `useProductDetail.js` hardcoded `ratingCount: 5` instead of reading `sellerRatingCount` and omitted `college`.
+5. **Migration Script:**
+   - `scripts/migratePrivate.js` used CommonJS `require()` inside a `"type": "module"` repo and only covered 4 keys (missing `fullName`, `location`, and unknown public key cleanup).
+6. **Verified Clean (No Changes Needed):**
+   - `chat.service.js` conversations store only `buyerName`, `buyerAvatar`, `sellerName`, `sellerAvatar`.
+   - `reports`, `notifications`, and `useDocumentTitle.js` do not copy or leak private user fields or profile names.
+   - No `console.log` of user objects found in `src/`.
 
 ## Files Changed
 
-- `src/features/listings/components/Home/listingBook.config.js` — added sheet, curved-strip, bend, riffle-back, and frame-drop threshold constants.
-- `src/features/listings/hooks/useBookRotation.js` — removed the 2-pass stop limit so rotation loops indefinitely; added wrap-around `isRiffling` (`4` rapid reverse mini-flips from last → first); added low-end device detection (`hardwareConcurrency <= 4` or `deviceMemory <= 4`) and automatic strip-count halving (`reportLowPerf`); kept hover/focus/hidden-tab/off-screen pause, `decode()` preloading (`1.5s` timeout), next-two image preload, and reduced-motion `5s` crossfade loop.
-- `src/features/listings/components/Home/ListingBook.jsx` — rebuilt as a realistic CSS 3D open book using strictly `plum` (`#593c8f`), `mint` (`#a8d5ba`), and `cream` (`#faf6ee`):
-  - **Pose & parallax:** `rotateX(20deg) rotateZ(-1.5deg)` with `perspective: 2200px`, `transform-origin: 50% 90%`, `contain: layout paint`, pointer parallax (`±5deg`, `useSpring`) on hover-capable devices only (disabled in reduced-motion and low-end mode).
-  - **Lighting (book component only):** soft blurred `plum/[0.22]` (`blur(28px)`) + `plum/30` (`blur(10px)`) table contact shadows at `translateZ(-9cqw)` that shrink on hover (flat fallback on low-end/reduced-motion); diagonal `115deg` `mint/0 → mint/18 → mint/0` page sheen; `inset 0 0 2cqw plum/14` photo frame shadow; `5cqw` gutter shadow gradient (`plum/18 → plum/0`) + `0.5cqw` crease line.
-  - **Cover & embossing:** two stacked `plum` plates (`-6cqw`, `-4.2cqw`) with `1px mint/[0.45]` bottom highlight, inline SVG `feTurbulence` cloth texture (`opacity: 0.08`), stamped `mint/50` inner rim frame inset `1cqw`, and bottom-right `BRAND.name` foil mark (`Geist Mono`, `1.4cqw`, `0.2em` tracking).
-  - **Progress-tracking paper blocks:** `14` stacked sheet edges per side with horizontal `plum/6` paper-grain `repeating-linear-gradient`; `leftSheets = clamp(round(14 * index / (N - 1)), 2, 12)` and `rightSheets = 14 - leftSheets` fading smoothly via `opacity` transitions.
-  - **Spine & ribbon:** `2.2cqw` plum spine with ribbon channel, top & bottom `0.8cqw` `mint/60` headbands, and a `1.8cqw` `mint` bookmark ribbon with V-cut end swinging `±1.2deg` (`4s` loop, disabled in low-end/reduced-motion).
-  - **Curved multi-strip turning leaf:** mounted ONLY during flips using recursive **nested** strips (`16` desktop / `10` mobile / `6` low-end, auto-halved on frame drop) driven by one `useMotionValue(0→1)`: `base(t) = -180 * easeInOutCubic(t)`, `bendStep(t) = (5.5 / (S - 1)) * sin(πt)`. Front face clips slice `k` of `DetailsPageFace(currentItem)`; back face (rotated `180deg`) clips slice `S - 1 - k` of `PhotoPageFace(destItem)`. Includes moving leaf lighting overlay and sheared `plum/14` cast shadow underneath.
-  - **Wrap-around riffle back:** `4` rapid reverse leaves (`110ms`, staggered `60ms`) sweeping left → right when wrapping from last listing to index `0`.
-  - **Flat rest DOM:** resting spread stays flat (no slice copies) with a single `<Link>` to `/listing/:id` (`pointer-events-none` during flips/riffle), running header (`LATEST LISTINGS`), and decorative bottom-right folio number.
-  - **Mobile (`<640px`):** single portrait `3/4` page with plum cloth cover, `10` stacked sheet edges with paper grain, and `10`-strip curved leaf pivoting from the left edge.
-  - Fixed non-default Tailwind v3 opacity utilities to arbitrary syntax (`plum/[0.22]`, `plum/[0.12]`, `plum/[0.45]`, `mint/[0.45]`).
-- `src/features/listings/components/Home/HomeHero.jsx` — lazy-loaded `ListingBook` via `React.lazy` + `Suspense` + `IntersectionObserver` (`rootMargin: '120px'`) with exact aspect-ratio mint skeleton (zero CLS), plus subtle `±6px` spring counter-parallax on the left column.
+- `src/features/chat/components/ChatHeader.jsx` (`f68a48e`) — removed hardcoded `"Active now"` text; name + verified badge remain vertically centered.
+- `src/utils/format.js` (`e231d47`) — added `formatMonthYear(ts)` for `"Member since Month YYYY"`.
+- `src/features/profile/pages/Profile.jsx` (`e231d47`) — enforces strict `toSafePublicProfile` allowlist (`id`, `name`, `avatarUrl`, `verified`, `college`, `rating`, `ratingCount`, `joinedAt`), redirects guests to `/login?redirectTo=...`, clears stale state on profile switch, derives `sales` from sold listings, shows `Active`/`Sold` tabs + counts + `ReportUserModal` on other-user views, and labels every private own-profile field with `Lock` + `"Only you can see this"`.
+- `src/features/listings/hooks/useProductDetail.js` & `src/features/listings/components/ProductDetail/SellerInfoCard.jsx` (`e231d47`) — removed hardcoded `ratingCount: 5`, added `college`, kept distance strictly as pickup area distance.
+- `src/features/auth/services/auth.service.js` — extended `PRIVATE_KEYS` to `['email','phone','collegeIdNo','referralCode','fullName','location']`; `createUserDoc` and `updateUserProfile` both strictly route public allowlist keys to `users/{uid}` and private keys to `users/{uid}/private/info` (`{ merge: true }`).
+- `firestore.rules` — updated `users/{userId}`: `allow get: if isSignedIn()`, `allow list: if false`, strict allowlist `create` (`['id','name','college','avatarUrl','joinedAt','bio']`) and owner `update` (`['name','college','avatarUrl','bio']`), and expanded `private/info` allowed keys to all 6 private fields. All other collections and catch-all deny untouched.
+- `scripts/migratePrivate.cjs` (renamed from `scripts/migratePrivate.js`) & `SETUP_CHECKLIST.md` — CommonJS migration script covering all 6 private keys + deleting non-allowlisted public keys; dry-run by default, `--apply` to write; notes `npm i -D firebase-admin`.
+- `src/features/listings/hooks/usePostAdForm.js` — rounds `location.lat` / `location.lng` to 3 decimals (`~110 m`) on create and edit; stores `sellerRatingCount`. *(Tradeoff: approximate pickup area is used for distance calculation; exact meetup spot is agreed in chat.)*
+- `tests/firestore.rules.test.js` — updated Sections `1`, `2`, and `3` to cover all 6 required privacy cases (signed-out `get` denied, signed-in public `get` allowed / `private/info` denied, private/unknown keys rejected on public doc, all 6 keys allowed on own `private/info`, cross-user `private/info` write/read denied, owner cannot mutate `verified`/`rating`/`ratingCount`/`id`).
 
-## Constants (`listingBook.config.js`)
+## Rules Diff Summary (`users`)
 
-```js
-export const BOOK = {
-  FLIP_MS: 900,
-  DWELL_MS: 2600,
-  REDUCED_DWELL_MS: 5000,
-  MAX_ITEMS: 8,
-  EASE: [0.645, 0.045, 0.355, 1],
-  SHEET_LAYERS: 14,
-  MIN_VISIBLE_SHEETS: 2,
-  LEAF_STRIPS_DESKTOP: 16,
-  LEAF_STRIPS_MOBILE: 10,
-  LEAF_STRIPS_LOW_END: 6,
-  BEND_DEG: 5.5,
-  RIFFLE_COUNT: 4,
-  RIFFLE_LEAF_MS: 110,
-  RIFFLE_STAGGER_MS: 60,
-  LOW_FPS_FRAME_MS: 24,
-};
+- `allow get: if true;` → `allow get: if isSignedIn();`
+- `create` denylist → `hasOnly(['id', 'name', 'college', 'avatarUrl', 'joinedAt', 'bio'])`
+- `update` denylist → `diff(resource.data).affectedKeys().hasOnly(['name', 'college', 'avatarUrl', 'bio'])` (or `isAdmin()`)
+- `private/info` keys: added `'fullName'` and `'location'`
+
+## Deploy & Migration Commands (Run Manually)
+
+```bash
+# 1. Deploy updated Firestore rules
+firebase deploy --only firestore:rules --project <PROJECT_ID>
+
+# 2. Install firebase-admin (once) for the migration script
+npm i -D firebase-admin
+
+# 3. Dry-run migration (prints fields to move & unknown keys to delete; NO writes)
+GOOGLE_APPLICATION_CREDENTIALS=path/to/service-account.json node scripts/migratePrivate.cjs
+
+# 4. Execute migration after reviewing dry-run output
+GOOGLE_APPLICATION_CREDENTIALS=path/to/service-account.json node scripts/migratePrivate.cjs --apply
 ```
-
-## Performance Notes
-
-- **Code splitting verified:** `Home` chunk dropped from `26.89 kB` → **`12.69 kB`** (`4.60 kB` gzip); `ListingBook` lazy-loads in its own **`24.12 kB`** (`7.07 kB` gzip) chunk.
-- **Zero resting slice DOM:** multi-strip DOM nodes mount **only** during the `900ms` flip; `will-change: transform` applies only while animating or hovering; `contain: layout paint` isolates the book wrapper.
-- **Automatic degradation:** `hardwareConcurrency <= 4` or `deviceMemory <= 4` drops strips to `6` and disables blurred table shadows, parallax, and ribbon swing. During flips, `requestAnimationFrame` delta sampling halves strips automatically if average frame delta exceeds `24 ms`.
-- **Actual frame rate:** **Not measured** in a live browser in this session.
 
 ## Verification
 
-- **`npm run build`:** PASSED (`30.04s`, `2024` modules).
-- **Forbidden-token grep** (`\b(indigo|slate|gray|amber|emerald|rose|red|violet|white|black)\b|#[0-9a-fA-F]{3,8}\b|mix-blend|italic`) over all 4 changed files: **0 actual violations** (only `not-italic` in `HomeHero.jsx`).
-- **ESLint:** `useBookRotation.js` and `listingBook.config.js` passed with **0 errors, 0 warnings** (`eslint --config project/eslint.config.js`). Repo-wide `npm run lint` remains blocked by pre-existing `eslint.config.js` missing JSX parser config across `.jsx` files.
-- **Optional extras skipped:** `ProductCard` 3D tilt was skipped to keep changes scoped cleanly to the hero; left-column `±6px` counter-parallax was included in `HomeHero.jsx`.
-
-## Not Visually Verified
-
-- Live browser screenshots and interactive checks at `1920x1080`, `1440x900`, `1366x768`, `1024x768`, `768x1024`, and `390x844` (cover/cloth texture, growing/shrinking page stacks, ribbon swing, curved leaf slice alignment & moving cast shadow, riffle-back wrap-around, parallax, FPS, zero horizontal scroll, `0`/`1`/`2`/`8` listing cases, missing-image & rent listings) were **not run** because Chrome remote debugging (`DevToolsActivePort`) is unavailable.
+- **`npm run build`:** PASSED (`16.80s`, `2024` modules; Step 1 `f68a48e` passed in `24.87s`; Step 2 `e231d47` passed in `16.60s`).
+- **Palette & italic grep** (`indigo|slate|gray|amber|emerald|rose|red|violet|white|black|italic`) over all 7 changed `src/` files: **0 matches**.
+- **Presence grep** (`active now|online|last seen|typing`) over `src/`: **0 actual presence strings** (only `"Prototyping"` in `Careers.jsx`).
+- **Syntax / ESLint:** `node --check` passed on `auth.service.js`, `migratePrivate.cjs`, and `firestore.rules.test.js`. ESLint passed (`0` errors, `0` warnings) on `auth.service.js` and `format.js`. Repo-wide `npm run lint` remains blocked by pre-existing `eslint.config.js` missing JSX parser config across `.jsx` files.
+- **`npm run test:rules`:** **NOT executed** — `java` is not installed on this machine (Java 11+ is required by the Firebase Firestore Emulator).
+- **Two-account live manual verification:** **NOT executed** in this session (DevTools/Firestore network inspection with Account A viewing Account B's profile, logged-out `/profile/:id` redirect, and live own-profile edit split require running against Firebase or emulators).

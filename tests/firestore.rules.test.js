@@ -182,26 +182,56 @@ async function runTests() {
     }
   }
 
-  // ── Test 1: User cannot set protected fields on own doc ─────────
-  console.log('\n1. User public doc field restrictions');
+  // ── Test 1: User public doc allowlist & field restrictions ──────
+  console.log('\n1. User public doc allowlist & field restrictions');
 
-  await test('cannot set verified on own users doc', async () => {
+  await test('cannot set verified/rating/ratingCount/id via public create/update', async () => {
     const db = authedDb('user1', { emailVerified: true });
     await assertFails(setDoc(doc(db, 'users', 'user1'), {
-      name: 'Test', verified: true, rating: 5, ratingCount: 0, joinedAt: Date.now(),
+      id: 'user1', name: 'Test', verified: true, rating: 5, ratingCount: 0, joinedAt: Date.now(),
     }));
+    await seedVerifiedUser('user1');
+    await assertFails(updateDoc(doc(db, 'users', 'user1'), { verified: false }));
+    await assertFails(updateDoc(doc(db, 'users', 'user1'), { rating: 1 }));
+    await assertFails(updateDoc(doc(db, 'users', 'user1'), { ratingCount: 99 }));
+    await assertFails(updateDoc(doc(db, 'users', 'user1'), { id: 'spoofed' }));
   });
 
-  await test('cannot add email key to public doc', async () => {
-    await seedVerifiedUser('user1');
+  await test('cannot create or update public doc with private or unknown keys', async () => {
     const db = authedDb('user1', { emailVerified: true });
-    await assertFails(updateDoc(doc(db, 'users', 'user1'), { email: 'test@test.com' }));
+    for (const badField of [
+      { email: 'a@b.com' },
+      { phone: '9999999999' },
+      { collegeIdNo: 'ID123' },
+      { referralCode: 'REF' },
+      { fullName: 'Full Legal Name' },
+      { location: { lat: 28.5, lng: 77.2 } },
+      { unknownSecret: 'oops' },
+    ]) {
+      await assertFails(setDoc(doc(db, 'users', 'user1'), {
+        id: 'user1', name: 'Test', college: 'X', joinedAt: Date.now(), ...badField,
+      }));
+    }
+    await seedVerifiedUser('user1');
+    for (const badField of [
+      { email: 'a@b.com' },
+      { phone: '9999999999' },
+      { collegeIdNo: 'ID123' },
+      { referralCode: 'REF' },
+      { fullName: 'Full Legal Name' },
+      { location: { lat: 28.5, lng: 77.2 } },
+      { unknownSecret: 'oops' },
+    ]) {
+      await assertFails(updateDoc(doc(db, 'users', 'user1'), badField));
+    }
   });
 
-  await test('can update name/college/avatarUrl', async () => {
+  await test('can update name/college/avatarUrl/bio on own public doc', async () => {
     await seedVerifiedUser('user1');
     const db = authedDb('user1', { emailVerified: true });
-    await assertSucceeds(updateDoc(doc(db, 'users', 'user1'), { name: 'New Name', college: 'New College', avatarUrl: 'https://example.com/avatar.jpg' }));
+    await assertSucceeds(updateDoc(doc(db, 'users', 'user1'), {
+      name: 'New Name', college: 'New College', avatarUrl: 'https://example.com/avatar.jpg', bio: 'CS junior',
+    }));
   });
 
   // ── Test 2: Users collection list vs get ─────────────────────────
@@ -213,19 +243,22 @@ async function runTests() {
     await assertFails(getDocs(collection(db, 'users')));
   });
 
-  await test('anyone can get a single user doc', async () => {
+  await test('signed-out cannot get users/{uid}; signed-in can read other public doc', async () => {
     await seedVerifiedUser('user1');
-    const db = unauthDb();
-    await assertSucceeds(getDoc(doc(db, 'users', 'user1')));
+    await assertFails(getDoc(doc(unauthDb(), 'users', 'user1')));
+    const otherDb = authedDb('user2', { emailVerified: true });
+    await assertSucceeds(getDoc(doc(otherDb, 'users', 'user1')));
   });
 
   // ── Test 3: Private subcollection ────────────────────────────────
   console.log('\n3. Private subcollection access');
 
-  await test('only owner can read private info', async () => {
+  await test('only owner or admin can read private info; other user denied', async () => {
     await seedVerifiedUser('user1');
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), 'users', 'user1', 'private', 'info'), { email: 'test@test.com', phone: '123' });
+      await setDoc(doc(ctx.firestore(), 'users', 'user1', 'private', 'info'), {
+        email: 'test@test.com', phone: '123', fullName: 'Full Name', location: { label: 'Campus' },
+      });
     });
     const ownerDb = authedDb('user1', { emailVerified: true });
     await assertSucceeds(getDoc(doc(ownerDb, 'users', 'user1', 'private', 'info')));
@@ -243,10 +276,20 @@ async function runTests() {
     await assertSucceeds(getDoc(doc(adminDb, 'users', 'user1', 'private', 'info')));
   });
 
-  await test('owner can write allowed keys to private info', async () => {
+  await test('owner can write all 6 private keys; other user cannot write private info', async () => {
     await seedVerifiedUser('user1');
-    const db = authedDb('user1', { emailVerified: true });
-    await assertSucceeds(setDoc(doc(db, 'users', 'user1', 'private', 'info'), { email: 'a@b.com', phone: '123', collegeIdNo: 'X', referralCode: 'R' }));
+    const ownerDb = authedDb('user1', { emailVerified: true });
+    await assertSucceeds(setDoc(doc(ownerDb, 'users', 'user1', 'private', 'info'), {
+      email: 'a@b.com',
+      phone: '123',
+      collegeIdNo: 'X',
+      referralCode: 'R',
+      fullName: 'Full Legal Name',
+      location: { label: 'MNIT Jaipur', lat: 26.864, lng: 75.811 },
+    }));
+    const otherDb = authedDb('user2', { emailVerified: true });
+    await assertFails(setDoc(doc(otherDb, 'users', 'user1', 'private', 'info'), { phone: '000' }));
+    await assertFails(updateDoc(doc(otherDb, 'users', 'user1', 'private', 'info'), { phone: '000' }));
   });
 
   // ── Test 4: Verified-only creates ────────────────────────────────

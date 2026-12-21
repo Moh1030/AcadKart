@@ -7,6 +7,12 @@ import { getStructuredAddress, detectUserLocation } from '@/utils/geo';
 
 const EMPTY_LOCATION = { area: '', city: '', state: '', lat: null, lng: null };
 
+function roundCoord(value) {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.round(value * 1000) / 1000
+    : null;
+}
+
 export function usePostAdForm() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -152,12 +158,12 @@ export function usePostAdForm() {
     setSubmitting(true);
     try {
       const locationPayload = {
-        label: `${location.area}, ${location.city}, ${location.state}`,
+        label: `${location.area.trim()}, ${location.city.trim()}, ${location.state.trim()}`,
         area: location.area.trim(),
         city: location.city.trim(),
         state: location.state.trim(),
-        lat: location.lat,
-        lng: location.lng,
+        lat: roundCoord(location.lat),
+        lng: roundCoord(location.lng),
       };
 
       const finalMeetupSpot =
@@ -201,6 +207,7 @@ export function usePostAdForm() {
           sellerAvatar: user.avatarUrl,
           sellerVerified: user.verified,
           sellerRating: user.rating,
+          sellerRatingCount: user.ratingCount ?? 0,
           sellerCollege: user.college || '',
           title: title.trim(),
           description: description.trim(),

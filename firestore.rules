@@ -22,17 +22,17 @@ service cloud.firestore {
     }
 
     // ── Users (public) ──────────────────────────────────────────────
-    // Anyone can GET a single user doc; nobody can LIST the collection.
-    // Owner can create/update only safe public keys.
+    // Signed-in users can GET a single user doc; nobody can LIST the collection.
+    // Public doc uses a strict ALLOWLIST. Private fields live in private/info.
     match /users/{userId} {
-      allow get: if true;
+      allow get: if isSignedIn();
       allow list: if false;
 
       allow create: if isOwner(userId)
-        && !request.resource.data.keys().hasAny(['verified', 'rating', 'ratingCount', 'email', 'phone', 'collegeIdNo', 'referralCode']);
+        && request.resource.data.keys().hasOnly(['id', 'name', 'college', 'avatarUrl', 'joinedAt', 'bio']);
 
       allow update: if (isOwner(userId)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verified', 'rating', 'ratingCount', 'id', 'email', 'phone', 'collegeIdNo', 'referralCode']))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'college', 'avatarUrl', 'bio']))
         || isAdmin();
 
       allow delete: if false;
@@ -41,9 +41,9 @@ service cloud.firestore {
       match /private/info {
         allow read:  if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId)
-          && request.resource.data.keys().hasOnly(['email', 'phone', 'collegeIdNo', 'referralCode']);
+          && request.resource.data.keys().hasOnly(['email', 'phone', 'collegeIdNo', 'referralCode', 'fullName', 'location']);
         allow update: if isOwner(userId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'phone', 'collegeIdNo', 'referralCode']);
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'phone', 'collegeIdNo', 'referralCode', 'fullName', 'location']);
         allow delete: if false;
       }
     }

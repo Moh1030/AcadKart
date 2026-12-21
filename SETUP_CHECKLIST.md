@@ -66,17 +66,23 @@ VITE_CLOUDINARY_VERIFICATION_PRESET=acadkart_verification
 
 ## 4. Migration Script (Existing Data)
 
-Agar tumhare paas pehle se users hain Firestore mein:
+Agar tumhare paas pehle se users hain Firestore mein (CommonJS script, kyunki `package.json` mein `"type": "module"` hai):
 
 ```bash
+# Pehle firebase-admin install karo:
+npm i -D firebase-admin
+
 # Service account key download karo Firebase Console se:
 # Project Settings → Service accounts → Generate new private key
 
-# Phir migration chalaao:
-GOOGLE_APPLICATION_CREDENTIALS=path/to/service-account.json node scripts/migratePrivate.js
+# Dry-run (default — kuch write nahi hoga, sirf print hoga):
+GOOGLE_APPLICATION_CREDENTIALS=path/to/service-account.json node scripts/migratePrivate.cjs
+
+# Confirm karne ke baad apply karo:
+GOOGLE_APPLICATION_CREDENTIALS=path/to/service-account.json node scripts/migratePrivate.cjs --apply
 ```
 
-Ye email, phone, collegeIdNo, referralCode ko `users/{uid}/private/info` mein move karega.
+Ye `email`, `phone`, `collegeIdNo`, `referralCode`, `fullName`, aur `location` ko `users/{uid}/private/info` mein move karega aur baaki non-allowlisted keys ko public doc se delete karega.
 
 ---
 

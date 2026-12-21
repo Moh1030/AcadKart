@@ -9,8 +9,10 @@ import {
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { auth, db } from '@/config/firebase';
 
-// Keys that belong in the private subcollection, not the public user doc
-const PRIVATE_KEYS = ['email', 'phone', 'collegeIdNo', 'referralCode'];
+// Keys that belong strictly in users/{uid}/private/info — never on the public doc
+const PRIVATE_KEYS = ['email', 'phone', 'collegeIdNo', 'referralCode', 'fullName', 'location'];
+const PUBLIC_CREATE_KEYS = ['id', 'name', 'college', 'avatarUrl', 'joinedAt', 'bio'];
+const PUBLIC_UPDATE_KEYS = ['name', 'college', 'avatarUrl', 'bio'];
 
 /**
  * Service to retrieve a user's PUBLIC document from Firestore.
@@ -51,8 +53,8 @@ export async function fetchOwnUserDoc(uid) {
 }
 
 /**
- * Service to write/update a user document in Firestore.
- * Splits data into public doc and private subcollection doc.
+ * Service to create a user document in Firestore.
+ * Strictly routes allowlisted public keys to users/{uid} and private keys to users/{uid}/private/info.
  * @param {string} uid
  * @param {object} data
  */
@@ -63,30 +65,22 @@ export async function createUserDoc(uid, data) {
   for (const [key, value] of Object.entries(data)) {
     if (PRIVATE_KEYS.includes(key)) {
       privateData[key] = value;
-    } else {
+    } else if (PUBLIC_CREATE_KEYS.includes(key)) {
       publicData[key] = value;
     }
   }
-
-  // Remove fields the rules forbid on the public doc
-  delete publicData.verified;
-  delete publicData.rating;
-  delete publicData.ratingCount;
-  delete publicData.emailVerified;
 
   const userRef = doc(db, 'users', uid);
   await setDoc(userRef, publicData);
 
   if (Object.keys(privateData).length > 0) {
     const privRef = doc(db, 'users', uid, 'private', 'info');
-    await setDoc(privRef, privateData);
+    await setDoc(privRef, privateData, { merge: true });
   }
 }
 
 /**
  * Service to authenticate with email and password.
- * @param {string} email
- * @param {string} password
  */
 export async function signInWithEmail(email, password) {
   return await signInWithEmailAndPassword(auth, email, password);
@@ -94,9 +88,6 @@ export async function signInWithEmail(email, password) {
 
 /**
  * Service to create a new user account with email/password.
- * @param {string} email
- * @param {string} password
- * @param {string} fullName
  */
 export async function signUpWithEmail(email, password, fullName) {
   const cred = await createUserWithEmailAndPassword(auth, email, password);
@@ -120,11 +111,30 @@ export async function signOutUser() {
 }
 
 /**
- * Service to update user profile updates.
+ * Service to update user profile fields.
+ * Splits updates strictly: public allowlisted keys -> users/{uid},
+ * private keys -> users/{uid}/private/info (merged).
  * @param {string} uid
  * @param {object} updates
  */
 export async function updateUserProfile(uid, updates) {
-  const userRef = doc(db, 'users', uid);
-  await updateDoc(userRef, updates);
+  const publicPart = {};
+  const privatePart = {};
+
+  for (const [key, value] of Object.entries(updates || {})) {
+    if (value === undefined) continue;
+    if (PRIVATE_KEYS.includes(key)) {
+      privatePart[key] = value;
+    } else if (PUBLIC_UPDATE_KEYS.includes(key)) {
+      publicPart[key] = value;
+    }
+  }
+
+  if (Object.keys(publicPart).length > 0) {
+    await updateDoc(doc(db, 'users', uid), publicPart);
+  }
+
+  if (Object.keys(privatePart).length > 0) {
+    await setDoc(doc(db, 'users', uid, 'private', 'info'), privatePart, { merge: true });
+  }
 }
