@@ -3,7 +3,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ── Helpers ──────────────────────────────────────────────────────
+    // ── Helpers ───────────────────────────────────────────────────
     function isSignedIn() {
       return request.auth != null;
     }
@@ -16,30 +16,43 @@ service cloud.firestore {
     function emailVerified() {
       return request.auth.token.email_verified == true;
     }
+    function myUser() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
     function userVerified() {
-      return emailVerified()
-          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.verified == true;
+      return emailVerified() && myUser().get('verified', false) == true;
+    }
+    function validRent(d) {
+      return d.get('listingType', 'sale') in ['sale', 'rent']
+          && d.get('rentPeriod', 'day') in ['day', 'week', 'month']
+          && d.get('deposit', 0) is number
+          && d.get('deposit', 0) >= 0;
+    }
+    function convData(convId) {
+      return get(/databases/$(database)/documents/conversations/$(convId)).data;
+    }
+    function inConv(convId) {
+      return convData(convId).buyerId == request.auth.uid
+          || convData(convId).sellerId == request.auth.uid;
     }
 
-    // ── Users (public) ──────────────────────────────────────────────
-    // Signed-in users can GET a single user doc; nobody can LIST the collection.
-    // Public doc uses a strict ALLOWLIST. Private fields live in private/info.
+    // ── Users (public) ────────────────────────────────────────────
     match /users/{userId} {
       allow get: if isSignedIn();
       allow list: if false;
 
       allow create: if isOwner(userId)
-        && request.resource.data.keys().hasOnly(['id', 'name', 'college', 'avatarUrl', 'joinedAt', 'bio']);
+        && !request.resource.data.keys().hasAny(['verified', 'rating', 'ratingCount', 'email', 'phone', 'collegeIdNo', 'referralCode']);
 
       allow update: if (isOwner(userId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'college', 'avatarUrl', 'bio']))
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verified', 'rating', 'ratingCount', 'id', 'email', 'phone', 'collegeIdNo', 'referralCode']))
         || isAdmin();
 
       allow delete: if false;
 
-      // ── Users private sub-collection ────────────────────────────
+      // Private details: owner/admin only
       match /private/info {
-        allow read:  if isOwner(userId) || isAdmin();
+        allow read: if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId)
           && request.resource.data.keys().hasOnly(['email', 'phone', 'collegeIdNo', 'referralCode', 'fullName', 'location']);
         allow update: if isOwner(userId)
@@ -48,34 +61,26 @@ service cloud.firestore {
       }
     }
 
-    // ── Admins ───────────────────────────────────────────────────────
+    // ── Admins (add docs from the Firebase Console only) ──────────
     match /admins/{uid} {
       allow read: if isOwner(uid) || isAdmin();
       allow write: if false;
     }
 
-    // ── Listings ─────────────────────────────────────────────────────
+    // ── Listings ──────────────────────────────────────────────────
     match /listings/{listingId} {
       allow read: if true;
 
-      // Only verified users can create; sellerId must match uid, views must be 0, price numeric
-      // Optional rent fields validated when present
       allow create: if isSignedIn() && userVerified()
         && request.resource.data.sellerId == request.auth.uid
         && request.resource.data.views == 0
         && request.resource.data.price is number
-        && (!('listingType' in request.resource.data) || request.resource.data.listingType in ['sale', 'rent'])
-        && (!('rentPeriod' in request.resource.data) || request.resource.data.rentPeriod in ['day', 'week', 'month'])
-        && (!('deposit' in request.resource.data) || (request.resource.data.deposit is number && request.resource.data.deposit >= 0));
+        && validRent(request.resource.data);
 
-      // Owner can update anything EXCEPT views and sellerId (with rent field validation)
-      // Non-owner can ONLY increment views by exactly 1
       allow update: if isSignedIn() && (
         (resource.data.sellerId == request.auth.uid
           && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['views', 'sellerId'])
-          && (!('listingType' in request.resource.data) || request.resource.data.listingType in ['sale', 'rent'])
-          && (!('rentPeriod' in request.resource.data) || request.resource.data.rentPeriod in ['day', 'week', 'month'])
-          && (!('deposit' in request.resource.data) || (request.resource.data.deposit is number && request.resource.data.deposit >= 0)))
+          && validRent(request.resource.data))
         ||
         (resource.data.sellerId != request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
@@ -85,7 +90,7 @@ service cloud.firestore {
       allow delete: if isSignedIn() && resource.data.sellerId == request.auth.uid;
     }
 
-    // ── Conversations ────────────────────────────────────────────────
+    // ── Conversations ─────────────────────────────────────────────
     match /conversations/{convId} {
       function isParticipant() {
         return resource.data.buyerId == request.auth.uid
@@ -94,61 +99,46 @@ service cloud.firestore {
 
       allow read: if isSignedIn() && isParticipant();
 
-      // Create: buyer must be uid; sellerId must match the listing's seller
-      // For requirement chats (listingId starts with "req_"), sellerId must match requirement's postedBy
       allow create: if isSignedIn() && userVerified()
         && request.resource.data.buyerId == request.auth.uid
         && request.resource.data.sellerId != request.auth.uid
         && (
-          // Normal listing chat
           (
             !request.resource.data.listingId.matches('^req_.*')
             && exists(/databases/$(database)/documents/listings/$(request.resource.data.listingId))
             && get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data.sellerId == request.resource.data.sellerId
           )
           ||
-          // Requirement chat: listingId = "req_<reqId>"
           (
             request.resource.data.listingId.matches('^req_.*')
-            && exists(/databases/$(database)/documents/requirements/$(request.resource.data.listingId[4:])))
+            && exists(/databases/$(database)/documents/requirements/$(request.resource.data.listingId[4:]))
+          )
         );
 
-      // Participants can update conversation metadata
-      allow update: if isSignedIn() && isParticipant();
+      allow update: if isSignedIn() && isParticipant()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['buyerId', 'sellerId', 'listingId']);
 
       allow delete: if false;
 
-      // ── Messages sub-collection ─────────────────────────────────
       match /messages/{msgId} {
-        allow read: if isSignedIn()
-          && (get(/databases/$(database)/documents/conversations/$(convId)).data.buyerId == request.auth.uid
-           || get(/databases/$(database)/documents/conversations/$(convId)).data.sellerId == request.auth.uid);
+        allow read: if isSignedIn() && inConv(convId);
 
-        allow create: if isSignedIn()
-          && (get(/databases/$(database)/documents/conversations/$(convId)).data.buyerId == request.auth.uid
-           || get(/databases/$(database)/documents/conversations/$(convId)).data.sellerId == request.auth.uid)
+        allow create: if isSignedIn() && inConv(convId)
           && request.resource.data.senderId == request.auth.uid
           && request.resource.data.text is string
           && request.resource.data.text.size() >= 1
           && request.resource.data.text.size() <= 2000
-          && request.resource.data.seen == false
-          && (!('type' in request.resource.data) || (
-            request.resource.data.type == 'offer'
-            && request.resource.data.amount is number
-            && request.resource.data.amount > 0
-          ));
+          && request.resource.data.seen == false;
 
-        // Receiver can flip seen to true OR (on type=='offer' docs) set offerStatus to accepted/declined
-        allow update: if isSignedIn()
-          && (get(/databases/$(database)/documents/conversations/$(convId)).data.buyerId == request.auth.uid
-           || get(/databases/$(database)/documents/conversations/$(convId)).data.sellerId == request.auth.uid)
+        // Receiver only: mark seen, or answer an offer
+        allow update: if isSignedIn() && inConv(convId)
           && resource.data.senderId != request.auth.uid
           && (
             (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
               && request.resource.data.seen == true)
             ||
-            (resource.data.type == 'offer'
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['offerStatus'])
+            (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['offerStatus'])
+              && resource.data.get('type', '') == 'offer'
               && request.resource.data.offerStatus in ['accepted', 'declined'])
           );
 
@@ -156,8 +146,7 @@ service cloud.firestore {
       }
     }
 
-    // ── Notifications ────────────────────────────────────────────────
-    // Document ID must be "<type>_<targetId>_<senderUid>"
+    // ── Notifications (id = "<type>_<targetId>_<senderUid>") ──────
     match /notifications/{notifId} {
       allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
 
@@ -168,7 +157,6 @@ service cloud.firestore {
         && request.resource.data.read == false
         && notifId == request.resource.data.type + '_' + notifId.split('_')[1] + '_' + request.auth.uid;
 
-      // Recipient can only flip read
       allow update: if isSignedIn()
         && resource.data.userId == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
@@ -176,27 +164,25 @@ service cloud.firestore {
       allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
-    // ── Events ───────────────────────────────────────────────────────
+    // ── Events ────────────────────────────────────────────────────
     match /events/{eventId} {
       allow read: if true;
 
       allow create: if isSignedIn() && userVerified()
         && request.resource.data.createdBy == request.auth.uid;
 
-      // Creator can edit anything; others can only add/remove their own uid from attendees
       allow update: if isSignedIn() && (
         resource.data.createdBy == request.auth.uid
         ||
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['attendees'])
          && (request.resource.data.attendees.hasAll(resource.data.attendees.removeAll([request.auth.uid]))
-             || resource.data.attendees.hasAll(request.resource.data.attendees.removeAll([request.auth.uid])))
-        )
+             || resource.data.attendees.hasAll(request.resource.data.attendees.removeAll([request.auth.uid]))))
       );
 
       allow delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
     }
 
-    // ── Requirements ─────────────────────────────────────────────────
+    // ── Requirements ──────────────────────────────────────────────
     match /requirements/{reqId} {
       allow read: if true;
 
@@ -206,39 +192,41 @@ service cloud.firestore {
       allow update, delete: if isSignedIn() && resource.data.postedBy == request.auth.uid;
     }
 
-    // ── Reports ──────────────────────────────────────────────────────
+    // ── Reports ───────────────────────────────────────────────────
     match /reports/{reportId} {
       allow read: if isSignedIn() && resource.data.reporterId == request.auth.uid;
       allow create: if isSignedIn() && request.resource.data.reporterId == request.auth.uid;
       allow update, delete: if false;
     }
 
-    // ── Verification Requests ────────────────────────────────────────
+    // ── Verification requests ─────────────────────────────────────
     match /verificationRequests/{reqId} {
       allow read: if isSignedIn() && (isOwner(reqId) || isAdmin());
 
       allow create: if isOwner(reqId)
         && emailVerified()
-        && request.resource.data.keys().hasOnly(['userId','collegeId','imageUrl','status','submittedAt'])
+        && request.resource.data.keys().hasOnly(['userId', 'collegeId', 'imageUrl', 'status', 'submittedAt'])
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.status == 'pending'
-        && request.resource.data.collegeId is string && request.resource.data.collegeId.size() > 0 && request.resource.data.collegeId.size() <= 40
+        && request.resource.data.collegeId is string
+        && request.resource.data.collegeId.size() > 0
+        && request.resource.data.collegeId.size() <= 40
         && request.resource.data.imageUrl is string
         && request.resource.data.submittedAt == request.time;
 
-      // Owner may RESUBMIT only after a rejection
+      // Owner may resubmit only after a rejection
       allow update: if (isOwner(reqId)
           && emailVerified()
           && resource.data.status == 'rejected'
           && request.resource.data.status == 'pending'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['collegeId','imageUrl','status','submittedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['collegeId', 'imageUrl', 'status', 'submittedAt'])
           && request.resource.data.submittedAt == request.time)
         || isAdmin();
 
       allow delete: if isAdmin();
     }
 
-    // ── Transactions ─────────────────────────────────────────────────
+    // ── Transactions ──────────────────────────────────────────────
     match /transactions/{txId} {
       allow read: if isSignedIn()
         && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid);
@@ -246,44 +234,45 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // ── Testimonials (public approved reads; owner-pending writes) ───
+    // ── Testimonials ──────────────────────────────────────────────
     match /testimonials/{uid} {
       allow read: if resource.data.status == 'approved'
         || (isSignedIn() && resource.data.userId == request.auth.uid)
         || isAdmin();
 
       allow create: if isOwner(uid) && userVerified()
-        && request.resource.data.keys().hasOnly(['userId','name','avatarUrl','college','verified','rating','text','role','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['userId', 'name', 'avatarUrl', 'college', 'verified', 'rating', 'text', 'role', 'status', 'createdAt'])
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.status == 'pending'
-        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
-        && request.resource.data.text is string && request.resource.data.text.size() >= 20 && request.resource.data.text.size() <= 280
-        && request.resource.data.role in ['bought','sold','rented']
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 20 && request.resource.data.text.size() <= 280
+        && request.resource.data.role in ['bought', 'sold', 'rented']
         && request.resource.data.createdAt == request.time
-        // anti-impersonation: display fields must equal the user's own public profile
-        && request.resource.data.name == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.name
-        && request.resource.data.college == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('college', '')
-        && request.resource.data.avatarUrl == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('avatarUrl', '')
-        && request.resource.data.verified == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('verified', false);
+        && request.resource.data.name == myUser().name
+        && request.resource.data.college == myUser().get('college', '')
+        && request.resource.data.avatarUrl == myUser().get('avatarUrl', '')
+        && request.resource.data.verified == myUser().get('verified', false);
 
-      // owner edits ONLY rating/text/role and the doc goes back to pending; admin may approve
       allow update: if (isOwner(uid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','text','role','status'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating', 'text', 'role', 'status'])
           && request.resource.data.status == 'pending'
-          && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
-          && request.resource.data.text is string && request.resource.data.text.size() >= 20 && request.resource.data.text.size() <= 280
-          && request.resource.data.role in ['bought','sold','rented'])
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 20 && request.resource.data.text.size() <= 280
+          && request.resource.data.role in ['bought', 'sold', 'rented'])
         || isAdmin();
 
       allow delete: if isOwner(uid) || isAdmin();
     }
 
-    // ── Email OTPs (server/Admin SDK only) ───────────────────────────
+    // ── emailOtps and everything else: server only ────────────────
     match /emailOtps/{uid} {
       allow read, write: if false;
     }
 
-    // ── Catch-all: deny everything not listed ────────────────────────
     match /{document=**} {
       allow read, write: if false;
     }
