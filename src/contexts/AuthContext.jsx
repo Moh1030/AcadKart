@@ -109,6 +109,11 @@ export function AuthProvider({ children }) {
           firebaseUser.uid,
           (publicData) => {
             if (!publicData) return;
+            if (publicData.verified !== undefined && typeof publicData.verified !== 'boolean') {
+              console.warn(
+                `[auth] users/${firebaseUser.uid}.verified must be boolean true/false (got ${typeof publicData.verified}: ${JSON.stringify(publicData.verified)})`
+              );
+            }
             setUser((prev) => {
               if (!prev || prev.id !== firebaseUser.uid) return prev;
               return {

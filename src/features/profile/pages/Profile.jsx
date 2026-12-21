@@ -26,6 +26,7 @@ import { useToast } from '@/hooks/useToast';
 import ProductCard from '@/features/listings/components/ProductCard';
 import { formatPrice, formatDate, formatMonthYear } from '@/utils/format';
 import { fetchUserDoc } from '@/features/auth/services/auth.service';
+import { subscribeToVerificationRequest } from '@/features/auth/services/verification.service';
 import { fetchListingsBySeller } from '@/features/listings/services/listings.service';
 import { subscribeToTransactions } from '@/features/profile/services/transactions.service';
 import { reportUser } from '@/features/chat/services/chat.service';
@@ -670,6 +671,19 @@ function TransactionList({ items }) {
 }
 
 function SettingsPanel({ user }) {
+  const [reqStatus, setReqStatus] = useState(null);
+
+  useEffect(() => {
+    if (!user?.id || user.verified) {
+      setReqStatus(null);
+      return;
+    }
+    const unsub = subscribeToVerificationRequest(user.id, (req) => {
+      setReqStatus(req?.status || null);
+    });
+    return () => unsub();
+  }, [user?.id, user?.verified]);
+
   return (
     <div>
     <div className="card p-8 space-y-8 text-left">
@@ -696,6 +710,34 @@ function SettingsPanel({ user }) {
             <span className="text-body-sm font-bold">
               Verified College Account{user.college ? ` — ${user.college}` : ''}
             </span>
+          </div>
+        ) : reqStatus === 'approved' ? (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-plum text-cream">
+            <span className="text-body-sm font-semibold">
+              Your ID request is approved — waiting for account activation.
+              {import.meta.env.DEV && (
+                <span className="block font-mono text-[11px] text-cream/80 mt-1">
+                  DEV: set users/{user.id}.verified = true (boolean) in Firestore Console.
+                </span>
+              )}
+            </span>
+            <Link to="/verify" className="px-4 py-2 rounded-full bg-mint text-plum font-semibold text-body-xs shrink-0 text-center">
+              Check status
+            </Link>
+          </div>
+        ) : reqStatus === 'pending' ? (
+          <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-mint/40 border border-plum/40 text-plum">
+            <span className="text-body-sm font-bold">Your college ID is under review</span>
+            <Link to="/verify" className="btn-secondary !py-2 !px-4 text-body-sm shrink-0">
+              View status
+            </Link>
+          </div>
+        ) : reqStatus === 'rejected' ? (
+          <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-plum text-cream">
+            <span className="text-body-sm font-semibold">Your last ID photo was rejected — please resubmit</span>
+            <Link to="/verify" className="px-4 py-2 rounded-full bg-mint text-plum font-semibold text-body-xs shrink-0">
+              Resubmit
+            </Link>
           </div>
         ) : (
           <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-mint/40 border border-plum/40 text-plum">
