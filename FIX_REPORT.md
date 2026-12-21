@@ -56,3 +56,40 @@ firebase deploy --only firestore:rules,firestore:indexes --project <PROJECT_ID>
 - **Palette grep** (`indigo|slate|gray|amber|emerald|rose|red|violet|blue|white|black|italic|#000|#fff`) over changed files: **0 actual violations** (only 2 CSS comments).
 - **ESLint:** `colleges.js` and `verification.service.js` passed (**0 errors, 0 warnings**). Repo-wide `npm run lint` remains blocked by pre-existing `eslint.config.js` missing JSX parser config across `.jsx` files.
 - **Not visually verified / live Firebase not tested:** Live browser screenshots at `390px` and `1280px` (autofill tint, opaque dropdown overlap, keyboard nav, `/verify` redirect/recovery) and real `permission-denied` reproduction against Firebase were **not executed** because Chrome remote debugging (`DevToolsActivePort`) is unavailable and this environment has no live Firebase deployment access.
+
+
+---
+
+# Product Detail Page Redesign — "Museum Placard" (`/listing/:id`)
+
+## Scope & Commits
+
+- **`product-1` (`3f123bf`)** — `Layout.jsx`, `BottomNav.jsx`, `DetailNavigation.jsx`, `useProductDetail.js`:
+  - Hides global `BottomNav` and removes `pb-20` on `/listing/*`.
+  - Replaced `DetailNavigation` with a compact Geist Mono breadcrumb (`home / category / title…`) + mobile 44px back icon button.
+  - `useProductDetail.js`: redirects guests to `/login?redirectTo=/listing/<id>`, guards `handleChat` and `handleMakeOffer` behind `user.verified === true` (toast `"Verify your college ID to chat"` + navigate to `/verify`), preserves double-click `starting` guard, removes stock Unsplash fallback image, computes `distance` only when both user and listing have finite coordinates, keeps seller `rating`/`ratingCount` strictly optional (no hardcoded defaults), and aligns mark-sold toast copy for rent listings.
+- **`product-2` (`1bc6ce5`)** — `ImageGallery.jsx`:
+  - Framed print (`1px plum` border, `rounded-[18px]`, `mint/35` mat, `mint` backing with `1px plum/25`, `aspect-square` mobile / `aspect-[4/5]` desktop capped to fit inside `calc(100svh - var(--header-h) - 6.75rem)`).
+  - Auto-switches `object-cover` → `object-contain` when image natural aspect ratio is outside `0.7–1.4`. Safe mint/plum category icon + title fallback on missing or errored images (no `mix-blend-mode`, no black tile).
+  - Counter (`01 / 05`), `36px` circle prev/next buttons (`2+` photos), keyboard `ArrowLeft`/`ArrowRight`, responsive thumbnails (`64px` vertical left strip `>=1280px`, horizontal scroll-snap below), `getOptimizedImageUrl` with `srcSet` (`600/900/1200`) + `sizes`, eager + `fetchpriority="high"` on first image, next-image preloading.
+  - Hover `2x` pointer-follow zoom (`hover: hover` only, respects reduced motion), mobile swipeable scroll-snap strip, rotated `-8°` `SOLD` / `RENTED OUT` stamp with `grayscale-[0.6] opacity-80`.
+  - Accessible fullscreen Lightbox (`bg-plum/[0.94]`, mint mat, counter, cream close icon, focus trap, body scroll lock, focus restoration, `ArrowLeft`/`ArrowRight`/`Esc`, `touch-action: pinch-zoom`), notifies parent via `onLightboxChange` so the mobile sticky bar hides.
+- **`product-3` (`5c6885f`)** — `ProductInfo.jsx`, `SellerInfoCard.jsx`, `BuyerActionsPanel.jsx`, `OwnerActionsPanel.jsx`, `MobileStickyBar.jsx`:
+  - `ProductInfo.jsx`: hairline-separated placard (`NO. <6 chars> · <CATEGORY>`, Share/Heart 44px circles with `ClickSpark`), title (max 3 lines), price row (+ struck `originalPrice` and plum `"Price dropped ₹X"` pill; rent chip + refundable deposit strictly when `listingType === 'rent'`), animated 5-segment Condition meter (respects reduced motion), 2-col hairline spec sheet (Category, Type, Posted with exact date `title`, deduped `area, city` Pickup area — never coordinates, Distance when known, Views, Branch/Semester only for Textbooks), collapsible 6-line Description, and `mint/25` Meetup + Safety box linking `/safety`.
+  - `SellerInfoCard.jsx`: compact hairline row (not a card) linking `/profile/:sellerId`; public fields only (avatar with initial fallback, name + `BadgeCheck`, mono college, rating only when present with `ratingCount > 0`, else mint `"New seller"` chip; no private fields or seller distance).
+  - `BuyerActionsPanel.jsx`: `PremiumButton` `"Chat with seller"` / `"Chat to rent"` + secondary `"Make an offer"`, calm sold state linking similar category items.
+  - `OwnerActionsPanel.jsx`: quiet bordered `"Manage your listing"` panel with views count and hairline rows (Edit, Mark as sold/rented out or Relist, Delete opening solid plum confirmation modal).
+  - `MobileStickyBar.jsx`: fixed `<1024px` bottom bar (`cream`, `1px plum/15` top border, safe-area inset) hidden while lightbox is open.
+- **`product-4` (`24202a9`)** — `ProductDetailSkeleton.jsx`, `SimilarItems.jsx`, `ProductDetail.jsx`:
+  - Mirroring skeleton (`frame + 3 thumbnails; catalogue line, title, price, 5-segment meter, 4 spec rows`).
+  - `SimilarItems.jsx`: reusable horizontal scroll-snap row (`15rem` wide `ProductCard`s, `12px` gap, `no-scrollbar`, desktop prev/next arrows, no auto-scroll).
+  - `ProductDetail.jsx`: sticky gallery column (`lg:sticky`), distinguishes **not found** (line-art empty-frame SVG) vs **failed to load** (`Try again` button) by calling `fetchListingById(id)` when absent from context, dynamic document title (`"<title> · <price> · <brand.name>"`) + meta description (first 150 chars), `"More from this seller"` (via `fetchListingsBySeller`, active only, max 6) and deduped `"Similar items"` (category or type fallback, active/missing status, max 6), mobile complementary `"Make an offer"` / sold message, and quiet `"Report this listing"` link with `Flag` icon.
+
+*Note: Pre-existing uncommitted edits in `HomeHero.jsx`, `ProductOrbit.jsx`, and `ProductCard.jsx` were left untouched and excluded from all `product-N:` commits.*
+
+## Verification
+
+- **`npm --prefix project run build`:** **PASSED** after every step (`product-1` `23.41s`, `product-2` `5.95s`, `product-3` `5.91s`, `product-4` `5.87s`).
+- **Palette & style grep** (`\b(indigo|slate|gray|amber|emerald|rose|red|yellow|violet|blue|white|black)\b|#000|#fff|mix-blend|italic|gradient|blur`) over all changed files: **0 matches**.
+- **ESLint (`.js` hook files):** `useProductDetail.js` and `useReportListing.js` — **0 errors, 1 pre-existing warning** (`useProductDetail.js:40` `react-hooks/exhaustive-deps`). Full `npm run lint` remains blocked by pre-existing missing JSX parser config in `eslint.config.js`.
+- **Not visually verified:** Live browser screenshots/interactions at desktop and mobile viewports (sticky gallery fit at `1366x768`, hover zoom, mobile scroll-snap swipe, lightbox focus trap, `MobileStickyBar` hiding, and Firestore-backed error/retry states) were **not executed** because Chrome remote debugging (`DevToolsActivePort`) is unavailable in this environment.
