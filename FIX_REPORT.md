@@ -1,37 +1,58 @@
-# Testimonials Section Report
+# AcadKart Bug-Fix Pass Report (Floating Layers, College Autocomplete, Auth Bootstrap & `/verify`)
 
-## Files Changed / Added
+## Root Causes Found
 
-- **Rules, Index & Tests:**
-  - `firestore.rules` — added `match /testimonials/{uid}` above `emailOtps` and the catch-all deny: public read of `approved` docs only, owner/admin read of `pending`, verified-owner create (`hasOnly` exact 10 fields, `status == 'pending'`, `rating` int `1..5`, `text` `20..280`, `role in ['bought','sold','rented']`, `createdAt == request.time`, and anti-impersonation `get()` checks against `users/{uid}` for `name`, `college`, `avatarUrl`, `verified`), owner update limited to `rating`/`text`/`role`/`status` resetting to `'pending'`, admin approve, owner/admin delete.
-  - `firestore.indexes.json` — added composite index on `testimonials`: `status ASC, createdAt DESC` (referenced by `firebase.json`).
-  - `tests/firestore.rules.test.js` — added Section `15. Testimonials` covering approved-only guest reads, verified single pending create, self-approve/impersonation rejection, owner edit reset to pending, and admin approval.
-- **Data Access & State:**
-  - `src/features/testimonials/services/testimonials.service.js` (new) — `fetchApprovedTestimonials(12)`, `fetchApprovedCount()` (`getCountFromServer`), `fetchMyTestimonial(uid)`, `submitTestimonial(user, ...)`, `updateMyTestimonial(uid, ...)`, `deleteMyTestimonial(uid)`. Public-safe fields only (`name`, `avatarUrl`, `college`, `verified`).
-  - `src/features/testimonials/hooks/useTestimonials.js` (new) — one-time fetch (not realtime) cached in `sessionStorage` (`ak_testimonials_cache_v1`) for 10 minutes (~2 Firestore reads per session). Dev-only `?previewTestimonials=1` sample data is guarded by `import.meta.env.DEV` and **tree-shaken from production builds**.
-- **UI Components:**
-  - `src/features/testimonials/components/TestimonialsSection.jsx` (new) — placed in `Home.jsx` between **Latest listings** and **Trust**. Desktop `>=1024px`: 12-col grid, sticky left 4 cols (`ScrollReveal`, eyebrow `"from the quad"`, `"students vouch for students"`, real count line when `>= 3`, `PremiumButton`, Pause/Play toggle), right 8 cols two counter-scrolling columns inside `clamp(28rem, 72svh, 42rem)` with alpha-only `mask-image` fade (`rgb(89 60 143)` so `#000` is absent from source). Chat-tail bubbles (`mint/30` + every 3rd `plum` with `cream` text), plain escaped text without quotes, `36px` avatar (`alt=""` + mint initials fallback), `BadgeCheck`, college, role pill, relative time, 5 plum rating circles (zero yellow stars). Pauses on hover, `focus-within`, hidden tab, off-screen (`IntersectionObserver`), and Pause button. Mobile `<1024px`: horizontal `snap-x snap-mandatory` row (no auto-motion). Reduced motion: static 2-col grid (up to 6). `<3` approved: compact `"Be the first to share your story"` card. Loading: 4 shimmer skeletons.
-  - `src/features/testimonials/components/TestimonialModal.jsx` (new) — role segmented control, keyboard-accessible 5-circle radiogroup, `20–280` textarea with live counter, required public consent checkbox, edit reset warning, delete confirm dialog, pending confirmation state.
-  - `src/features/testimonials/components/MyTestimonialCard.jsx` (new) — own-profile only card inside `SettingsPanel` in `Profile.jsx` (never rendered on other users' profiles), showing `"Pending review"` mint chip or `"Live"` plum chip with Edit/Delete.
-  - `src/styles/index.css` — added `testimonialScrollUp` / `testimonialScrollDown` keyframes (`60s linear infinite`, `transform` only, `.is-paused`).
-  - `src/features/listings/pages/Home.jsx` & `src/features/profile/pages/Profile.jsx` — wired `<TestimonialsSection />` and `<MyTestimonialCard />`.
-- **Moderation Docs:**
-  - `SETUP_CHECKLIST.md` — added Hinglish Section `10. Approving Testimonials (Manual Moderation)`.
+1. **College list bleeding through the SignUp form:**
+   - `SignUp.jsx` styled the autocomplete dropdown with `bg-surface`, which Tailwind remapped to `rgb(var(--mint) / 0.25)` (75% transparent), making form inputs behind it bleed through.
+   - Browser autofill painted email inputs light blue because no `:-webkit-autofill` override existed.
+2. **Stray numbers & weak college autocomplete (`colleges.js` + `SignUp.jsx`):**
+   - Dataset entries contained trailing numeric codes (e.g., `"Army Institute of Management 136"`).
+   - Search only did unranked substring matching without acronym ranking, deduplication, debounce, race-condition guard, or keyboard accessibility.
+3. **`/verify` stuck on `"Loading..."` & left-aligned layout:**
+   - `AuthContext.jsx` used a stale closure (`loading && setLoading(false)`) and swallowed Firestore read/create errors in `catch`, leaving `user` as `null` forever on profile errors.
+   - `CollegeVerification.jsx` had no top bar, left-aligned its container, showed a pale `text-outline` `"Loading..."` placeholder, and didn't redirect signed-out visitors to `/login?redirectTo=%2Fverify`.
+4. **`"Submit for Verification"` `permission-denied`:**
+   - **Cannot confirm the live Firebase cause without the live project.** Safety nets are in place for all 3 branches:
+     - **(a)** Checks `tokenEmailVerified` claim right after `getIdToken(true)`; if false, throws `auth/token-email-unverified` and returns user to the email step.
+     - **(b)** Reads `verificationRequests/{uid}` first: handles `'pending'`, `'approved'`, `'rejected'` (`updateDoc` resubmit), or missing (`setDoc` create).
+     - **(c)** Added `npm run rules:deploy` (`firebase deploy --only firestore:rules`) and a **DEV-only** collapsible diagnostics panel (`collectVerificationDiagnostics`, tree-shaken from production) reporting `projectId`, `uid`, `clientEmailVerified`, `tokenEmailVerified`, `signInProvider`, `existingRequest`, `failedOperation`, and `errorCode`.
 
-## Deploy Commands (Run Manually)
+## Files Changed
+
+- **Step 1 (`d4660ad`) — Opaque floating layers, z-index tokens & autofill:**
+  - `src/styles/index.css` — added `--popover: var(--cream)`, `--z-header: 40`, `--z-dropdown: 50`, `--z-modal: 60`, `--z-toast: 70`, `.surface-floating` (solid cream, `1px plum/25`, `14px` radius, soft plum shadow on floating layers only), and opaque `:-webkit-autofill` override (`color-mix` of `mint 30%` + `cream`).
+  - Updated to `.surface-floating` / standardized z-index / `bg-plum/40` backdrops (no blur): `Header.jsx`, `LocationBadge.jsx`, `ProfileMenu.jsx`, `NotificationBell.jsx`, `ExpandableSearch.jsx`, `FilterDrawer.jsx`, `ListingToolbar.jsx`, `Modal.jsx`, `CommandPalette.jsx`, `ChatDropdownMenu.jsx`, `ToastContext.jsx` (info toast now solid `bg-cream`).
+- **Step 2 (`7b4279b`) — College dataset cleaner & autocomplete:**
+  - `src/utils/colleges.js` — strips trailing standalone numbers (`/\s+\d{1,6}$/`), collapses whitespace (keeps `rawName` internally), builds acronyms ignoring `of/and/the/for/&`, ranks exact acronym → prefix → word prefix → substring, deduplicates, limits to `8`.
+  - `src/features/auth/pages/SignUp.jsx` — opaque `.surface-floating` listbox, `120ms` debounce, out-of-order request guard, `44px` rows, mint match highlight, keyboard navigation (`ArrowUp`/`ArrowDown`/`Enter`/`Escape`/`Tab`), ARIA `combobox`/`listbox`/`option`, focus advances to College ID field on selection, `"I can't find my college — use what I typed"` fallback row.
+- **Step 3 & Step 4 (this commit) — Auth bootstrap, `/verify` layout/loader & diagnostics:**
+  - `src/components/ui/BrandedLoader.jsx` (new) — shared branded loader with plum spinner and readable `text-plum` label; wired into `routes.jsx` (removed duplicate local helper) and `CollegeVerification.jsx`; updated `Notifications.jsx` and `TransactionHistory.jsx` loading text from pale `text-outline`/`text-plum/50` to `text-plum`.
+  - `src/contexts/AuthContext.jsx` — always sets a minimal usable fallback `user` (`profileIncomplete: true`) when Firestore read/create fails for a signed-in user, exposes `authError` + `retryAuth()`, logs Firestore error codes via `console.error`, calls `setLoading(false)` in `finally`.
+  - `src/features/auth/services/verification.service.js` — attaches `failedOperation` + `code` to every thrown error, verifies `tokenEmailVerified` claim after force refresh, exports DEV-only `collectVerificationDiagnostics()`.
+  - `src/features/auth/pages/CollegeVerification.jsx` — slim top bar (logo left, Sign out right), centered fluid column (`clamp(34rem, 52vw, 64rem)`), redirects guests to `/login?redirectTo=%2Fverify`, calm plum recovery banner (`Try again` / `Sign out`) on `authError`/`profileIncomplete`, single inline error banner (no duplicate toast), **Refresh session** + **Sign out and sign in again** buttons, and DEV-only collapsible diagnostics `<details>`.
+  - `package.json` — added `"rules:deploy": "firebase deploy --only firestore:rules"`.
+
+## Deploy & Verify Firestore Rules (Manual Steps)
 
 ```bash
+npm run rules:deploy -- --project <PROJECT_ID>
+# or including composite indexes for My Campus & Testimonials:
 firebase deploy --only firestore:rules,firestore:indexes --project <PROJECT_ID>
 ```
 
+1. Open **Firebase Console → Firestore Database → Rules** and confirm the published timestamp updated.
+2. Compare the `verificationRequests` block against `firestore.rules` in this repo and confirm `<PROJECT_ID>` matches `projectId` shown in the DEV diagnostics panel (and `VITE_FIREBASE_PROJECT_ID` in `.env`).
+3. Use the **Rules Playground**: simulate `create` on `/verificationRequests/<uid>` as authenticated with `token.email_verified = true` and payload `{ userId, collegeId, imageUrl, status: 'pending', submittedAt: request.time }`.
+
 ## Verification
 
-- **`npm run build`:** **PASSED** (`21.18s`, `2033` modules; `Home` `21.30 kB`, `TestimonialModal` `8.02 kB`, `Profile` `20.95 kB`).
-- **Tree-shake check:** verified in `dist/assets/*.js` — `?previewTestimonials=1` / `SAMPLE DATA` / `Sample Student` **0 matches** in production bundle.
-- **Palette grep** (`indigo|slate|gray|amber|emerald|rose|red|yellow|violet|white|black|#000|#fff|dark:|italic|blur`) over all new/changed files: **0 actual violations** (only React's `onBlurCapture` handler).
-- **Syntax / ESLint:** `node --check` and `eslint` passed (**0 errors, 0 warnings**) on `testimonials.service.js` and `useTestimonials.js`. Repo-wide `npm run lint` remains blocked by pre-existing `eslint.config.js` missing JSX parser config across `.jsx` files.
-- **`npm run test:rules`:** **NOT executed** (`java` is not installed; Java 11+ required for the Firebase Firestore Emulator).
-
-## Not Visually Verified
-
-- Live browser screenshots & interaction checks across `1920`, `1440`, `1280`, `1024`, `768`, and `390px` (sticky column, counter-scroll seamless loop, pause/hover/focus/off-screen pause, mobile scroll-snap, reduced-motion static grid, `<3` empty card, skeletons, modal validation/edit/delete, own-profile card, DevTools network read count) were **not run** because Chrome remote debugging (`DevToolsActivePort`) is unavailable and Firestore rules/indexes are not yet deployed to the live project.
+- **`npm run build`:** **PASSED** (`5.97s`, `2034` modules; Step 1 `d4660ad` `23.11s`, Step 2 `7b4279b` `21.12s`).
+- **DEV diagnostics tree-shake:** **PASSED** — `0` matches for `DEV verification diagnostics` or `tokenEmailVerified` in `dist/assets/*.js`.
+- **College cleaner check (Node ESM):**
+  - `'Army Institute of Management 136'` → `'Army Institute of Management'`
+  - `'Calcutta Institute of Engineering and Management 165'` → `'Calcutta Institute of Engineering and Management'`
+  - `buildCollegeAcronym('Institute of Engineering & Management 123')` → `'IEM'`
+  - `buildCollegeAcronym('Malaviya National Institute of Technology')` → `'MNIT'`
+- **Palette grep** (`indigo|slate|gray|amber|emerald|rose|red|violet|blue|white|black|italic|#000|#fff`) over changed files: **0 actual violations** (only 2 CSS comments).
+- **ESLint:** `colleges.js` and `verification.service.js` passed (**0 errors, 0 warnings**). Repo-wide `npm run lint` remains blocked by pre-existing `eslint.config.js` missing JSX parser config across `.jsx` files.
+- **Not visually verified / live Firebase not tested:** Live browser screenshots at `390px` and `1280px` (autofill tint, opaque dropdown overlap, keyboard nav, `/verify` redirect/recovery) and real `permission-denied` reproduction against Firebase were **not executed** because Chrome remote debugging (`DevToolsActivePort`) is unavailable and this environment has no live Firebase deployment access.

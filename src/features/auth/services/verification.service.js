@@ -3,11 +3,56 @@ import { doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp } from 'fir
 import { auth, db } from '@/config/firebase';
 import { uploadVerificationImage } from '@/config/cloudinary';
 
-function makeError(message, code, cause) {
+function makeError(message, code, failedOperation, cause) {
   const err = new Error(message);
   if (code) err.code = code;
+  if (failedOperation) err.failedOperation = failedOperation;
   if (cause) err.cause = cause;
   return err;
+}
+
+/**
+ * DEV-ONLY diagnostic snapshot for debugging permission-denied on /verify.
+ * Returns null in production builds (tree-shaken via import.meta.env.DEV).
+ */
+export async function collectVerificationDiagnostics(failedOperation = 'unknown', errorCode = null) {
+  if (!import.meta.env.DEV) return null;
+
+  const u = auth.currentUser;
+  const base = {
+    projectId: auth?.app?.options?.projectId || null,
+    uid: u?.uid || null,
+    clientEmailVerified: Boolean(u?.emailVerified),
+    tokenEmailVerified: null,
+    signInProvider: u?.providerData?.[0]?.providerId || null,
+    existingRequest: null,
+    failedOperation,
+    errorCode,
+  };
+
+  if (!u) return base;
+
+  try {
+    const tokenResult = await u.getIdTokenResult(true);
+    base.tokenEmailVerified = Boolean(tokenResult?.claims?.email_verified);
+  } catch (err) {
+    base.tokenEmailVerified = `error:${err?.code || err?.message || 'unknown'}`;
+  }
+
+  try {
+    const snap = await getDoc(doc(db, 'verificationRequests', u.uid));
+    base.existingRequest = snap.exists()
+      ? { exists: true, status: snap.data()?.status ?? null }
+      : { exists: false, status: null };
+  } catch (err) {
+    base.existingRequest = {
+      exists: 'unknown',
+      status: null,
+      errorCode: err?.code || err?.message || 'unknown',
+    };
+  }
+
+  return base;
 }
 
 /**
@@ -15,7 +60,7 @@ function makeError(message, code, cause) {
  */
 export async function sendVerificationEmail() {
   const user = auth.currentUser;
-  if (!user) throw makeError('Please sign in again.', 'auth/no-current-user');
+  if (!user) throw makeError('Please sign in again.', 'auth/no-current-user', 'sendVerificationEmail');
   await firebaseSendEmailVerification(user);
 }
 
@@ -32,45 +77,47 @@ export async function checkEmailVerified() {
 
 /**
  * Submits or resubmits a college ID verification request:
- * 1. Reloads auth user & forces ID token refresh so email_verified claim is current.
+ * 1. Reloads auth user & forces ID token refresh; verifies token email_verified claim.
  * 2. Checks existing verificationRequests/{uid} via getDoc:
- *    - pending  → throws friendly "already under review" error
- *    - approved → throws coded "already approved" error (caller refreshes user)
+ *    - pending  → throws verification/already-pending
+ *    - approved → throws verification/already-approved
  *    - rejected → uploads new photo and resubmits via updateDoc
  *    - none     → uploads photo and creates via setDoc
- * Each await is wrapped separately so console logs pinpoint the exact failing operation.
- * @param {string} userId
- * @param {string} collegeId
- * @param {File} idFile
+ * Each await is wrapped separately and attaches `failedOperation` + `code` to thrown errors.
  */
 export async function submitCollegeId(userId, collegeId, idFile) {
   const trimmedCollegeId = String(collegeId || '').trim();
   if (!trimmedCollegeId || trimmedCollegeId.length > 40) {
-    throw makeError('College ID must be between 1 and 40 characters.', 'validation/college-id');
+    throw makeError('College ID must be between 1 and 40 characters.', 'validation/college-id', 'validate');
   }
 
   // 1. Guarantee fresh Auth state and email_verified token claim
   const u = auth.currentUser;
   if (!u) {
-    throw makeError('Please sign in again', 'auth/no-current-user');
+    throw makeError('Please sign in again', 'auth/no-current-user', 'auth');
   }
 
   try {
     await u.reload();
   } catch (err) {
     console.error('[verification] u.reload failed:', { code: err?.code, message: err?.message });
-    throw makeError("We couldn't refresh your session. Please sign in again.", err?.code || 'auth/reload-failed', err);
+    throw makeError("We couldn't refresh your session. Please sign in again.", err?.code || 'auth/reload-failed', 'reload', err);
   }
 
   if (!u.emailVerified) {
-    throw makeError('Please verify your email first', 'auth/email-not-verified');
+    throw makeError('Please verify your email first', 'auth/email-not-verified', 'reload');
   }
 
   try {
     await u.getIdToken(true);
+    const tokenResult = await u.getIdTokenResult(false);
+    if (!tokenResult?.claims?.email_verified) {
+      throw makeError('Please verify your email again', 'auth/token-email-unverified', 'tokenRefresh');
+    }
   } catch (err) {
+    if (err?.code === 'auth/token-email-unverified') throw err;
     console.error('[verification] u.getIdToken(true) failed:', { code: err?.code, message: err?.message });
-    throw makeError("We couldn't refresh your session. Please try again.", err?.code || 'auth/token-refresh-failed', err);
+    throw makeError("We couldn't refresh your session. Please try again.", err?.code || 'auth/token-refresh-failed', 'tokenRefresh', err);
   }
 
   // Always target the authenticated user's own document
@@ -84,25 +131,25 @@ export async function submitCollegeId(userId, collegeId, idFile) {
   } catch (err) {
     console.error('[verification] getDoc(verificationRequests) failed:', { code: err?.code, message: err?.message, uid });
     if (err?.code === 'permission-denied') {
-      throw makeError("We couldn't submit your request. Refresh your session and try again.", 'permission-denied', err);
+      throw makeError("We couldn't submit your request. Refresh your session and try again.", 'permission-denied', 'getDoc', err);
     }
-    throw makeError("Couldn't check your existing verification status. Please try again.", err?.code || 'firestore/read-failed', err);
+    throw makeError("Couldn't check your existing verification status. Please try again.", err?.code || 'firestore/read-failed', 'getDoc', err);
   }
 
   let isResubmit = false;
   if (existingSnap.exists()) {
     const existingStatus = existingSnap.data()?.status;
     if (existingStatus === 'pending') {
-      throw makeError('Your verification is already under review', 'verification/already-pending');
+      throw makeError('Your verification is already under review', 'verification/already-pending', 'getDoc');
     }
     if (existingStatus === 'approved') {
-      throw makeError('You are already verified', 'verification/already-approved');
+      throw makeError('You are already verified', 'verification/already-approved', 'getDoc');
     }
     if (existingStatus === 'rejected') {
       isResubmit = true;
     } else {
       console.error('[verification] Unexpected existing status:', { status: existingStatus, uid });
-      throw makeError("We couldn't submit your request. Refresh your session and try again.", 'permission-denied');
+      throw makeError("We couldn't submit your request. Refresh your session and try again.", 'permission-denied', 'getDoc');
     }
   }
 
@@ -112,7 +159,7 @@ export async function submitCollegeId(userId, collegeId, idFile) {
     imageUrl = await uploadVerificationImage(idFile);
   } catch (err) {
     console.error('[verification] uploadVerificationImage failed:', { code: err?.code, message: err?.message });
-    throw makeError("Couldn't upload your ID photo. Please try again with a JPG, PNG, or WebP image.", err?.code || 'upload/failed', err);
+    throw makeError("Couldn't upload your ID photo. Please try again with a JPG, PNG, or WebP image.", err?.code || 'upload/failed', 'upload', err);
   }
 
   // 4. Write verification request (updateDoc on rejected resubmission, setDoc for new)
@@ -127,9 +174,9 @@ export async function submitCollegeId(userId, collegeId, idFile) {
     } catch (err) {
       console.error('[verification] updateDoc(verificationRequests) failed:', { code: err?.code, message: err?.message, uid });
       if (err?.code === 'permission-denied') {
-        throw makeError("We couldn't submit your request. Refresh your session and try again.", 'permission-denied', err);
+        throw makeError("We couldn't submit your request. Refresh your session and try again.", 'permission-denied', 'updateDoc', err);
       }
-      throw makeError("Couldn't resubmit your verification request. Please try again.", err?.code || 'firestore/update-failed', err);
+      throw makeError("Couldn't resubmit your verification request. Please try again.", err?.code || 'firestore/update-failed', 'updateDoc', err);
     }
   } else {
     try {
@@ -143,18 +190,15 @@ export async function submitCollegeId(userId, collegeId, idFile) {
     } catch (err) {
       console.error('[verification] setDoc(verificationRequests) failed:', { code: err?.code, message: err?.message, uid });
       if (err?.code === 'permission-denied') {
-        throw makeError("We couldn't submit your request. Refresh your session and try again.", 'permission-denied', err);
+        throw makeError("We couldn't submit your request. Refresh your session and try again.", 'permission-denied', 'setDoc', err);
       }
-      throw makeError("Couldn't save your verification request. Please try again.", err?.code || 'firestore/create-failed', err);
+      throw makeError("Couldn't save your verification request. Please try again.", err?.code || 'firestore/create-failed', 'setDoc', err);
     }
   }
 }
 
 /**
  * Subscribes to the verification request document for a user.
- * @param {string} userId
- * @param {function} callback - called with the document data or null
- * @returns {function} unsubscribe
  */
 export function subscribeToVerificationRequest(userId, callback) {
   const reqRef = doc(db, 'verificationRequests', userId);

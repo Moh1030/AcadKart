@@ -8,7 +8,8 @@
 		"build": "vite build",
 		"lint": "eslint .",
 		"preview": "vite preview",
-		"test:rules": "node tests/firestore.rules.test.js"
+		"test:rules": "node tests/firestore.rules.test.js",
+		"rules:deploy": "firebase deploy --only firestore:rules"
 	},
 	"dependencies": {
 		"@gsap/react": "^2.1.2",

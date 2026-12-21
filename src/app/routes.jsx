@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { BrandTile, BrandWordmark } from '@/components/layout/Header/Logo';
+import BrandedLoader from '@/components/ui/BrandedLoader';
 
 // Lazy load pages
 const Home = lazy(() => import('@/features/listings/pages/Home'));
@@ -26,22 +26,12 @@ const Events = lazy(() => import('@/features/events/pages/Events'));
 const Requirements = lazy(() => import('@/features/requirements/pages/Requirements'));
 
 
-function BrandedLoader() {
-  return (
-    <div className="min-h-screen bg-cream flex flex-col items-center justify-center gap-3 p-6">
-      <BrandTile size="lg" className="shadow-hard-sm animate-bounce" />
-      <BrandWordmark className="text-2xl" />
-      <p className="font-mono text-xs uppercase tracking-widest text-plum/70">Loading...</p>
-    </div>
-  );
-}
-
 export default function AppRoutes() {
   const { pathname } = useLocation();
   useDocumentTitle(pathname);
 
   return (
-    <Suspense fallback={<BrandedLoader />}>
+    <Suspense fallback={<BrandedLoader fullScreen />}>
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />

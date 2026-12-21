@@ -40,8 +40,8 @@ export default function Notifications() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-body-lg text-plum/50">Loading notifications...</div>
+      <div className="flex items-center justify-center min-h-[360px] text-plum font-mono text-xs uppercase tracking-[0.1em]">
+        Loading notifications...
       </div>
     );
   }

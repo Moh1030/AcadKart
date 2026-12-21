@@ -44,8 +44,8 @@ export default function TransactionHistory() {
 
   if (loading || loadingTransactions) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-body-lg text-outline">Loading transactions...</div>
+      <div className="flex items-center justify-center min-h-[360px] text-plum font-mono text-xs uppercase tracking-[0.1em]">
+        Loading transactions...
       </div>
     );
   }
