@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Lock, User, School, ArrowRight, Phone, CreditCard, Ticket } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -6,7 +6,21 @@ import { useToast } from '@/hooks/useToast';
 import { BrandTile, BrandWordmark } from '@/components/layout/Header/Logo';
 import { BRAND } from '@/config/brand';
 import { requestEmailOtp } from '@/features/auth/services/otp.service';
-import { getStates, getCities, searchColleges } from '@/utils/colleges';
+import { getStates, getCities, searchColleges, cleanCollegeName } from '@/utils/colleges';
+
+function highlightMatch(text, query) {
+  const q = (query || '').trim();
+  if (!q) return text;
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx === -1) return text;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <mark className="bg-mint text-plum rounded-sm px-0.5">{text.slice(idx, idx + q.length)}</mark>
+      {text.slice(idx + q.length)}
+    </>
+  );
+}
 
 
 export default function SignUp() {
@@ -24,13 +38,17 @@ export default function SignUp() {
   const [collegeIdNo, setCollegeIdNo] = useState('');
   const [referralCode, setReferralCode] = useState('');
 
-  // State/City + college search (static data, no network)
+  // State/City + college search (static data, debounced & race-safe)
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
   const [stateName, setStateName] = useState('');
   const [cityName, setCityName] = useState('');
   const [collegesList, setCollegesList] = useState([]);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [activeOption, setActiveOption] = useState(-1);
+  const collegeSearchReqRef = useRef(0);
+  const collegeDebounceRef = useRef(null);
+  const collegeIdInputRef = useRef(null);
 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -43,11 +61,18 @@ export default function SignUp() {
     });
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (collegeDebounceRef.current) clearTimeout(collegeDebounceRef.current);
+    };
+  }, []);
+
   const handleStateChange = async (value) => {
     setStateName(value);
     setCityName('');
     setCollege('');
     setCollegesList([]);
+    setActiveOption(-1);
     setCities(value ? await getCities(value) : []);
   };
 
@@ -55,16 +80,60 @@ export default function SignUp() {
     setCityName(value);
     setCollege('');
     setCollegesList([]);
+    setActiveOption(-1);
   };
 
-  const handleCollegeSearch = async (term) => {
+  const selectCollege = (selectedName) => {
+    setCollege(cleanCollegeName(selectedName));
+    setShowDropdown(false);
+    setActiveOption(-1);
+    requestAnimationFrame(() => collegeIdInputRef.current?.focus());
+  };
+
+  const handleCollegeSearch = (term) => {
     setCollege(term);
+    setActiveOption(-1);
+    if (collegeDebounceRef.current) clearTimeout(collegeDebounceRef.current);
+
     if (!stateName || !cityName || !term.trim()) {
+      collegeSearchReqRef.current += 1;
       setCollegesList([]);
       return;
     }
-    const results = await searchColleges(stateName, cityName, term);
-    setCollegesList(results);
+
+    setShowDropdown(true);
+    const reqId = ++collegeSearchReqRef.current;
+    collegeDebounceRef.current = setTimeout(async () => {
+      const results = await searchColleges(stateName, cityName, term, 8);
+      if (collegeSearchReqRef.current === reqId) {
+        setCollegesList(results);
+      }
+    }, 120);
+  };
+
+  const handleCollegeKeyDown = (e) => {
+    if (!showDropdown && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      setShowDropdown(true);
+      return;
+    }
+    const totalOptions = collegesList.length + (college.trim() ? 1 : 0);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (totalOptions > 0) setActiveOption((prev) => (prev + 1) % totalOptions);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (totalOptions > 0) setActiveOption((prev) => (prev <= 0 ? totalOptions - 1 : prev - 1));
+    } else if (e.key === 'Enter' && showDropdown && activeOption >= 0) {
+      e.preventDefault();
+      if (activeOption < collegesList.length) {
+        selectCollege(collegesList[activeOption]);
+      } else {
+        selectCollege(college);
+      }
+    } else if (e.key === 'Escape' || e.key === 'Tab') {
+      setShowDropdown(false);
+      setActiveOption(-1);
+    }
   };
 
   const handleGoogleSignUp = async () => {
@@ -110,7 +179,7 @@ export default function SignUp() {
 
     setLoading(true);
     try {
-      await signUp(name, email, password, college, phone, collegeIdNo, referralCode);
+      await signUp(name, email, password, cleanCollegeName(college), phone, collegeIdNo, referralCode);
 
       // Fire-and-forget OTP send so signup navigation isn't blocked
       requestEmailOtp()
@@ -254,41 +323,72 @@ export default function SignUp() {
               </div>
             </div>
 
-            <div className="relative">
-              <label className="text-body-sm font-medium text-on-surface mb-1.5 block">College / University <span className="text-secondary">*</span></label>
+            <div className="relative z-20">
+              <label htmlFor="signup-college" className="text-body-sm font-medium text-on-surface mb-1.5 block">College / University <span className="text-secondary">*</span></label>
               <div className="relative">
                 <School className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-outline pointer-events-none" />
                 <input
+                  id="signup-college"
+                  role="combobox"
+                  aria-expanded={showDropdown && Boolean(college.trim())}
+                  aria-controls="signup-college-listbox"
+                  aria-activedescendant={activeOption >= 0 ? `college-opt-${activeOption}` : undefined}
+                  aria-autocomplete="list"
+                  autoComplete="off"
                   value={college}
                   onChange={(e) => handleCollegeSearch(e.target.value)}
-                  onFocus={() => setShowDropdown(true)}
-                  onBlur={() => setShowDropdown(false)}
-                  placeholder={stateName && cityName ? 'e.g., IIT Delhi' : 'Select state & city first'}
+                  onFocus={() => {
+                    if (college.trim()) setShowDropdown(true);
+                  }}
+                  onBlur={() => {
+                    setShowDropdown(false);
+                    setActiveOption(-1);
+                  }}
+                  onKeyDown={handleCollegeKeyDown}
+                  placeholder={stateName && cityName ? 'e.g., IEM or MNIT Jaipur' : 'Select state & city first'}
                   className="input-base !pl-10"
                   disabled={!stateName || !cityName}
                   required
                 />
               </div>
-              {showDropdown && collegesList.length > 0 && (
-                <div className="absolute z-50 left-0 right-0 mt-1 max-h-60 overflow-y-auto bg-surface border border-outline-variant/30 rounded-card shadow-hard-sm text-left">
-                  {collegesList.map((col) => (
-                    <button
+              {showDropdown && stateName && cityName && college.trim() && (
+                <ul
+                  id="signup-college-listbox"
+                  role="listbox"
+                  className="absolute left-0 right-0 mt-1.5 max-h-60 overflow-y-auto surface-floating z-[var(--z-dropdown)] text-left p-1 list-none m-0"
+                >
+                  {collegesList.map((col, idx) => (
+                    <li
                       key={col}
-                      type="button"
+                      id={`college-opt-${idx}`}
+                      role="option"
+                      aria-selected={activeOption === idx}
                       onMouseDown={(e) => {
-                        // Prevent the input's onBlur from firing before this
-                        // selection registers (that race is what caused clicks
-                        // on the list to silently do nothing).
                         e.preventDefault();
-                        setCollege(col);
-                        setShowDropdown(false);
+                        selectCollege(col);
                       }}
-                      className="w-full text-left p-3 hover:bg-surface-container-low text-body-sm text-on-surface border-b border-outline-variant/10 last:border-b-0"
+                      className={`min-h-[44px] px-3 py-2 flex items-center text-body-sm text-plum rounded-[10px] cursor-pointer transition-colors ${
+                        activeOption === idx ? 'bg-mint/40' : 'hover:bg-mint/25'
+                      }`}
                     >
-                      {col}
-                    </button>
+                      <span className="leading-snug">{highlightMatch(col, college)}</span>
+                    </li>
                   ))}
-                </div>
+                  <li
+                    id={`college-opt-${collegesList.length}`}
+                    role="option"
+                    aria-selected={activeOption === collegesList.length}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      selectCollege(college);
+                    }}
+                    className={`min-h-[44px] px-3 py-2 flex items-center text-body-xs font-semibold text-plum rounded-[10px] cursor-pointer border-t border-plum/15 mt-1 pt-2 transition-colors ${
+                      activeOption === collegesList.length ? 'bg-mint/40' : 'hover:bg-mint/25'
+                    }`}
+                  >
+                    I can&apos;t find my college — use what I typed
+                  </li>
+                </ul>
               )}
             </div>
 
@@ -297,6 +397,7 @@ export default function SignUp() {
               <div className="relative">
                 <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-outline pointer-events-none" />
                 <input
+                  ref={collegeIdInputRef}
                   value={collegeIdNo}
                   onChange={(e) => setCollegeIdNo(e.target.value)}
                   placeholder="e.g., 2020CS10345"
