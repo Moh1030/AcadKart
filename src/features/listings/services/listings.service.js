@@ -58,6 +58,30 @@ export function subscribeToCampusListings(college, callback, onError) {
 }
 
 /**
+ * Subscribes to the newest 60 listings for a specific college area (`areaKey`).
+ * Requires composite index (areaKey ASC, createdAt DESC).
+ * @param {string} areaKey
+ * @param {function} callback
+ * @param {function} onError
+ */
+export function subscribeToAreaListings(areaKey, callback, onError) {
+  const q = query(
+    collection(db, 'listings'),
+    where('areaKey', '==', areaKey),
+    orderBy('createdAt', 'desc'),
+    limit(60)
+  );
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const data = snapshot.docs.map((d) => ({ ...d.data(), id: d.id }));
+      callback(data);
+    },
+    onError
+  );
+}
+
+/**
  * Fetches a single listing by ID.
  * @param {string} id
  */

@@ -57,8 +57,11 @@ export function ListingsProvider({ children }) {
     []
   );
 
+  const cleanUndefined = (obj) =>
+    Object.fromEntries(Object.entries(obj || {}).filter(([, v]) => v !== undefined));
+
   const addListing = useCallback(
-    async (listing) => await addListingDoc(listing),
+    async (listing) => await addListingDoc(cleanUndefined(listing)),
     []
   );
 
@@ -79,7 +82,7 @@ export function ListingsProvider({ children }) {
   }, []);
 
   const updateListing = useCallback(async (id, updates) => {
-    await updateListingDoc(id, updates);
+    await updateListingDoc(id, cleanUndefined(updates));
   }, []);
 
   return (

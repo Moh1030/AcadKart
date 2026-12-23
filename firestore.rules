@@ -75,11 +75,13 @@ service cloud.firestore {
         && request.resource.data.sellerId == request.auth.uid
         && request.resource.data.views == 0
         && request.resource.data.price is number
+        && request.resource.data.get('sellerCollege', '') == myUser().get('college', '')
         && validRent(request.resource.data);
 
       allow update: if isSignedIn() && (
         (resource.data.sellerId == request.auth.uid
           && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['views', 'sellerId'])
+          && request.resource.data.get('sellerCollege', '') == myUser().get('college', '')
           && validRent(request.resource.data))
         ||
         (resource.data.sellerId != request.auth.uid

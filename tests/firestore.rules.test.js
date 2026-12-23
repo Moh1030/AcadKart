@@ -315,7 +315,69 @@ async function runTests() {
     await seedVerifiedUser('user1');
     const db = authedDb('user1', { emailVerified: true });
     await assertSucceeds(setDoc(doc(db, 'listings', 'l1'), {
-      sellerId: 'user1', title: 'Test', price: 100, views: 0, status: 'active', createdAt: Date.now(),
+      sellerId: 'user1',
+      sellerCollege: 'Test College',
+      sellerCollegeState: 'Bihar',
+      sellerCollegeCity: 'Patna',
+      areaKey: 'bihar__patna',
+      title: 'Test',
+      price: 100,
+      views: 0,
+      status: 'active',
+      createdAt: Date.now(),
+    }));
+  });
+
+  await test('verified user cannot create listing claiming another college', async () => {
+    await seedVerifiedUser('user1');
+    const db = authedDb('user1', { emailVerified: true });
+    await assertFails(setDoc(doc(db, 'listings', 'l1'), {
+      sellerId: 'user1',
+      sellerCollege: 'Other College',
+      title: 'Test',
+      price: 100,
+      views: 0,
+      status: 'active',
+      createdAt: Date.now(),
+    }));
+  });
+
+  await test('owner can update listing when sellerCollege matches profile', async () => {
+    await seedVerifiedUser('seller1');
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'listings', 'l1'), {
+        sellerId: 'seller1',
+        sellerCollege: 'Test College',
+        title: 'Test',
+        price: 100,
+        views: 0,
+        status: 'active',
+        createdAt: Date.now(),
+      });
+    });
+    const db = authedDb('seller1', { emailVerified: true });
+    await assertSucceeds(updateDoc(doc(db, 'listings', 'l1'), {
+      title: 'Updated Title',
+      sellerCollege: 'Test College',
+    }));
+  });
+
+  await test('owner cannot update listing to claim another college', async () => {
+    await seedVerifiedUser('seller1');
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'listings', 'l1'), {
+        sellerId: 'seller1',
+        sellerCollege: 'Test College',
+        title: 'Test',
+        price: 100,
+        views: 0,
+        status: 'active',
+        createdAt: Date.now(),
+      });
+    });
+    const db = authedDb('seller1', { emailVerified: true });
+    await assertFails(updateDoc(doc(db, 'listings', 'l1'), {
+      sellerCollege: 'Spoofed College',
     }));
   });
 

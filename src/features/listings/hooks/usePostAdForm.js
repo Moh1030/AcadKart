@@ -3,6 +3,14 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useListings } from '@/features/listings/hooks/useListings';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
+import { buildAreaKey } from '@/utils/colleges';
+import { loadAkLocation } from '@/utils/landmark';
+
+function roundCoord(value) {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.round(value * 1000) / 1000
+    : null;
+}
 
 export function usePostAdForm() {
   const navigate = useNavigate();
@@ -82,6 +90,12 @@ export function usePostAdForm() {
   const [error, setError] = useState('');
   const [prefilled, setPrefilled] = useState(false);
 
+  const sellerCollege = String(user?.college || '').trim();
+  const sellerCollegeState = String(user?.collegeState || '').trim();
+  const sellerCollegeCity = String(user?.collegeCity || '').trim();
+  const areaKey = buildAreaKey(sellerCollegeState, sellerCollegeCity);
+  const missingCollegeArea = Boolean(user && !loading && (!sellerCollege || !areaKey));
+
   // Pre-fill the form once when editing an existing listing (tolerates legacy area/city/state/meetupSpot)
   useEffect(() => {
     if (isEditMode && existingListing && !prefilled) {
@@ -104,6 +118,16 @@ export function usePostAdForm() {
     e.preventDefault();
     setError('');
 
+    if (!user) {
+      setError('You must be signed in to post an ad');
+      showToast('You must be signed in to post an ad', 'error');
+      return;
+    }
+    if (!sellerCollege || !areaKey) {
+      setError('Please set your college, city, and state before posting an ad');
+      showToast('Set your college and area before posting', 'info');
+      return;
+    }
     if (images.length === 0) {
       setError('Please add at least one photo');
       showToast('Please add at least one photo', 'error');
@@ -114,14 +138,21 @@ export function usePostAdForm() {
       showToast('Please fill in all required fields', 'error');
       return;
     }
-    if (!user) {
-      setError('You must be signed in to post an ad');
-      showToast('You must be signed in to post an ad', 'error');
-      return;
-    }
 
     setSubmitting(true);
     try {
+      const savedLoc = loadAkLocation();
+      const lat = roundCoord(savedLoc?.lat);
+      const lng = roundCoord(savedLoc?.lng);
+      const coordFields = lat !== null && lng !== null ? { lat, lng } : {};
+
+      const sellerAreaFields = {
+        sellerCollege,
+        sellerCollegeState,
+        sellerCollegeCity,
+        areaKey,
+      };
+
       const rentFields =
         listingType === 'rent'
           ? {
@@ -133,6 +164,8 @@ export function usePostAdForm() {
 
       const extraFields = {
         ...rentFields,
+        ...sellerAreaFields,
+        ...coordFields,
         ...(category === 'Textbooks' && branch ? { branch } : {}),
         ...(category === 'Textbooks' && semester ? { semester } : {}),
       };
@@ -153,11 +186,10 @@ export function usePostAdForm() {
         const newId = await addListing({
           sellerId: user.id,
           sellerName: user.name,
-          sellerAvatar: user.avatarUrl,
-          sellerVerified: user.verified,
+          sellerAvatar: user.avatarUrl || '',
+          sellerVerified: user.verified === true,
           sellerRating: user.rating,
           sellerRatingCount: user.ratingCount ?? 0,
-          sellerCollege: user.college || '',
           title: title.trim(),
           description: description.trim(),
           price: Number(price),
@@ -203,6 +235,9 @@ export function usePostAdForm() {
     setBranch,
     semester,
     setSemester,
+    sellerCollege,
+    sellerCollegeCity,
+    missingCollegeArea,
     submitting,
     error,
     handleSubmit,

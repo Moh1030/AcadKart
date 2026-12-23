@@ -1,4 +1,5 @@
-import { ChevronDown, AlertTriangle, BookOpen } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronDown, AlertTriangle, BookOpen, GraduationCap } from 'lucide-react';
 import ImageUpload from '@/features/listings/components/ImageUpload';
 import { CATEGORIES } from '@/utils/types';
 import { TEXTBOOK_BRANCHES, TEXTBOOK_SEMESTERS } from '@/features/listings/constants/campusOptions';
@@ -32,6 +33,9 @@ export default function PostAd() {
     setBranch,
     semester,
     setSemester,
+    sellerCollege,
+    sellerCollegeCity,
+    missingCollegeArea,
     submitting,
     error,
     handleSubmit,
@@ -46,6 +50,42 @@ export default function PostAd() {
       />
 
       <form onSubmit={handleSubmit} className="space-y-6 text-left">
+        {missingCollegeArea ? (
+          <div className="card p-5 bg-mint/30 border border-plum/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <GraduationCap className="w-5 h-5 text-plum shrink-0 mt-0.5" strokeWidth={1.75} />
+              <div>
+                <p className="text-body-sm font-semibold text-plum">
+                  Set your college and city before posting
+                </p>
+                <p className="text-body-xs text-plum/80 mt-0.5">
+                  Listings automatically inherit your college area so nearby students can find them.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('ak-open-area-prompt'))}
+                className="btn-primary btn-sm"
+              >
+                Set college
+              </button>
+              <Link to="/profile?edit=college" className="btn-link text-xs">
+                Profile
+              </Link>
+            </div>
+          </div>
+        ) : sellerCollege ? (
+          <div className="flex items-center gap-2 text-body-xs font-mono text-plum/80">
+            <GraduationCap className="w-4 h-4 text-plum shrink-0" strokeWidth={1.75} />
+            <span>
+              Posting under <strong>{sellerCollege}</strong>
+              {sellerCollegeCity ? `, ${sellerCollegeCity}` : ''}
+            </span>
+          </div>
+        ) : null}
+
         {/* Listing type segmented control: Sell | Rent out */}
         <div className="card p-5 sm:p-6">
           <span className="text-body-sm font-semibold text-plum mb-3 block">
@@ -302,7 +342,7 @@ export default function PostAd() {
         <div className="flex gap-4 pt-2">
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || missingCollegeArea}
             className="btn-primary flex-1 py-3"
           >
             {submitting
