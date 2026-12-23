@@ -3,15 +3,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useListings } from '@/features/listings/hooks/useListings';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
-import { getStructuredAddress, detectUserLocation } from '@/utils/geo';
-
-const EMPTY_LOCATION = { area: '', city: '', state: '', lat: null, lng: null };
-
-function roundCoord(value) {
-  return typeof value === 'number' && Number.isFinite(value)
-    ? Math.round(value * 1000) / 1000
-    : null;
-}
 
 export function usePostAdForm() {
   const navigate = useNavigate();
@@ -85,76 +76,29 @@ export function usePostAdForm() {
   const [price, setPrice] = useState('');
   const [condition, setCondition] = useState('Good');
   const [description, setDescription] = useState('');
-  const [location, setLocation] = useState(EMPTY_LOCATION);
-  const [meetupSpot, setMeetupSpot] = useState('');
-  const [customMeetupSpot, setCustomMeetupSpot] = useState('');
   const [branch, setBranch] = useState('');
   const [semester, setSemester] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [detecting, setDetecting] = useState(false);
   const [prefilled, setPrefilled] = useState(false);
 
-  // Pre-fill the form once when editing an existing listing
+  // Pre-fill the form once when editing an existing listing (tolerates legacy area/city/state/meetupSpot)
   useEffect(() => {
     if (isEditMode && existingListing && !prefilled) {
       setImages(existingListing.images || []);
-      setTitle(existingListing.title);
-      setCategory(existingListing.category);
+      setTitle(existingListing.title || '');
+      setCategory(existingListing.category || '');
       setListingType(existingListing.listingType === 'rent' ? 'rent' : 'sale');
       if (existingListing.rentPeriod) setRentPeriod(existingListing.rentPeriod);
       if (typeof existingListing.deposit === 'number') setDeposit(String(existingListing.deposit));
-      setPrice(String(existingListing.price));
-      setCondition(existingListing.condition);
-      setDescription(existingListing.description);
-      if (existingListing.location) {
-        setLocation({
-          area: existingListing.location.area || '',
-          city: existingListing.location.city || '',
-          state: existingListing.location.state || '',
-          lat: existingListing.location.lat ?? null,
-          lng: existingListing.location.lng ?? null,
-        });
-      }
-      if (existingListing.meetupSpot) {
-        const presets = ['Library entrance', 'Main gate', 'Canteen', 'Admin block'];
-        if (presets.includes(existingListing.meetupSpot)) {
-          setMeetupSpot(existingListing.meetupSpot);
-        } else {
-          setMeetupSpot('Other');
-          setCustomMeetupSpot(existingListing.meetupSpot);
-        }
-      }
+      setPrice(existingListing.price !== undefined ? String(existingListing.price) : '');
+      setCondition(existingListing.condition || 'Good');
+      setDescription(existingListing.description || '');
       if (existingListing.branch) setBranch(existingListing.branch);
       if (existingListing.semester) setSemester(existingListing.semester);
       setPrefilled(true);
     }
   }, [isEditMode, existingListing, prefilled]);
-
-  const handleDetectLocation = async () => {
-    setDetecting(true);
-    showToast('Detecting your live location...', 'info');
-    try {
-      const res = await detectUserLocation();
-      setLocation({
-        area: res.area,
-        city: res.city,
-        state: res.state,
-        lat: res.lat,
-        lng: res.lng,
-      });
-      if (res.area || res.city) {
-        showToast('Location detected — please check the fields below', 'success');
-      } else {
-        showToast('Location coordinates detected, please fill in your area/city.', 'info');
-      }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to detect location.';
-      showToast(msg, 'error');
-    } finally {
-      setDetecting(false);
-    }
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -170,11 +114,6 @@ export function usePostAdForm() {
       showToast('Please fill in all required fields', 'error');
       return;
     }
-    if (!location.area.trim() || !location.city.trim() || !location.state.trim()) {
-      setError('Please fill in the pickup location (area, city, state)');
-      showToast('Please fill in the pickup location', 'error');
-      return;
-    }
     if (!user) {
       setError('You must be signed in to post an ad');
       showToast('You must be signed in to post an ad', 'error');
@@ -183,20 +122,6 @@ export function usePostAdForm() {
 
     setSubmitting(true);
     try {
-      const locationPayload = {
-        label: `${location.area.trim()}, ${location.city.trim()}, ${location.state.trim()}`,
-        area: location.area.trim(),
-        city: location.city.trim(),
-        state: location.state.trim(),
-        lat: roundCoord(location.lat),
-        lng: roundCoord(location.lng),
-      };
-
-      const finalMeetupSpot =
-        meetupSpot === 'Other'
-          ? customMeetupSpot.trim().slice(0, 40)
-          : meetupSpot;
-
       const rentFields =
         listingType === 'rent'
           ? {
@@ -208,7 +133,6 @@ export function usePostAdForm() {
 
       const extraFields = {
         ...rentFields,
-        ...(finalMeetupSpot ? { meetupSpot: finalMeetupSpot } : {}),
         ...(category === 'Textbooks' && branch ? { branch } : {}),
         ...(category === 'Textbooks' && semester ? { semester } : {}),
       };
@@ -221,7 +145,6 @@ export function usePostAdForm() {
           category,
           condition,
           images,
-          location: locationPayload,
           ...extraFields,
         });
         showToast('Ad updated successfully!', 'success');
@@ -242,7 +165,6 @@ export function usePostAdForm() {
           condition,
           images,
           status: 'active',
-          location: locationPayload,
           ...extraFields,
         });
         showToast('Ad posted successfully!', 'success');
@@ -277,20 +199,12 @@ export function usePostAdForm() {
     setCondition,
     description,
     setDescription,
-    location,
-    setLocation,
-    meetupSpot,
-    setMeetupSpot,
-    customMeetupSpot,
-    setCustomMeetupSpot,
     branch,
     setBranch,
     semester,
     setSemester,
     submitting,
     error,
-    detecting,
-    handleDetectLocation,
     handleSubmit,
     navigate,
   };

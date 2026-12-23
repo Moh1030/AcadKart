@@ -1,7 +1,7 @@
-import { ChevronDown, MapPin, LocateFixed, AlertTriangle, BookOpen, ShieldCheck } from 'lucide-react';
+import { ChevronDown, AlertTriangle, BookOpen } from 'lucide-react';
 import ImageUpload from '@/features/listings/components/ImageUpload';
 import { CATEGORIES } from '@/utils/types';
-import { MEETUP_SPOTS, TEXTBOOK_BRANCHES, TEXTBOOK_SEMESTERS } from '@/features/listings/constants/campusOptions';
+import { TEXTBOOK_BRANCHES, TEXTBOOK_SEMESTERS } from '@/features/listings/constants/campusOptions';
 import { PageHeader } from '@/components/layout/Breadcrumbs';
 import { usePostAdForm } from '@/features/listings/hooks/usePostAdForm';
 
@@ -28,20 +28,12 @@ export default function PostAd() {
     setCondition,
     description,
     setDescription,
-    location,
-    setLocation,
-    meetupSpot,
-    setMeetupSpot,
-    customMeetupSpot,
-    setCustomMeetupSpot,
     branch,
     setBranch,
     semester,
     setSemester,
     submitting,
     error,
-    detecting,
-    handleDetectLocation,
     handleSubmit,
     navigate,
   } = usePostAdForm();
@@ -297,105 +289,6 @@ export default function PostAd() {
           <span className="text-body-xs text-plum/50 block text-right mt-1.5 font-medium">
             {description.length}/1000
           </span>
-        </div>
-
-        {/* Pickup Location */}
-        <div className="card p-5 sm:p-6 border border-plum/20 rounded-2xl shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
-            <label className="text-body-sm font-semibold text-plum flex items-center gap-2">
-              <MapPin className="w-4.5 h-4.5 text-plum" />
-              Pickup Location <span className="text-plum">*</span>
-            </label>
-            <button
-              type="button"
-              onClick={handleDetectLocation}
-              disabled={detecting}
-              className="text-body-xs text-plum font-semibold hover:underline flex items-center gap-1.5 disabled:opacity-50"
-            >
-              <LocateFixed className="w-3.5 h-3.5" />
-              {detecting ? 'Detecting...' : 'Use my current location'}
-            </button>
-          </div>
-
-          <p className="text-body-xs text-plum/70">
-            Specify the campus or neighborhood area so nearby buyers can estimate distance.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div>
-              <label htmlFor="loc-area" className="text-label-bold text-plum mb-1 block">
-                Area / Campus Hostel <span className="text-plum">*</span>
-              </label>
-              <input
-                id="loc-area"
-                type="text"
-                value={location.area}
-                onChange={(e) => setLocation((prev) => ({ ...prev, area: e.target.value }))}
-                placeholder="e.g. North Campus, Block C"
-                className="input-base !text-body-sm"
-              />
-            </div>
-            <div>
-              <label htmlFor="loc-city" className="text-label-bold text-plum mb-1 block">
-                City <span className="text-plum">*</span>
-              </label>
-              <input
-                id="loc-city"
-                type="text"
-                value={location.city}
-                onChange={(e) => setLocation((prev) => ({ ...prev, city: e.target.value }))}
-                placeholder="e.g. New Delhi"
-                className="input-base !text-body-sm"
-              />
-            </div>
-            <div>
-              <label htmlFor="loc-state" className="text-label-bold text-plum mb-1 block">
-                State <span className="text-plum">*</span>
-              </label>
-              <input
-                id="loc-state"
-                type="text"
-                value={location.state}
-                onChange={(e) => setLocation((prev) => ({ ...prev, state: e.target.value }))}
-                placeholder="e.g. Delhi"
-                className="input-base !text-body-sm"
-              />
-            </div>
-          </div>
-          {/* Optional Safe Meetup Spot */}
-          <div className="pt-4 border-t-[1.5px] border-dashed border-plum/25 space-y-3">
-            <label htmlFor="ad-meetup" className="text-body-sm font-semibold text-plum flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-plum" strokeWidth={1.75} />
-              Preferred Campus Meetup Spot (Optional)
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div className="relative">
-                <select
-                  id="ad-meetup"
-                  value={meetupSpot}
-                  onChange={(e) => setMeetupSpot(e.target.value)}
-                  className="input-base appearance-none pr-10 cursor-pointer"
-                >
-                  <option value="">No preference</option>
-                  {MEETUP_SPOTS.map((spot) => (
-                    <option key={spot} value={spot}>{spot}</option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-plum/55 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-              {meetupSpot === 'Other' && (
-                <input
-                  type="text"
-                  value={customMeetupSpot}
-                  onChange={(e) => setCustomMeetupSpot(e.target.value)}
-                  maxLength={40}
-                  placeholder="Specify spot (max 40 chars)"
-                  aria-label="Custom meetup spot"
-                  className="input-base"
-                />
-              )}
-            </div>
-          </div>
         </div>
 
         {error && (

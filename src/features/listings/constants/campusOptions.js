@@ -1,11 +1,3 @@
-export const MEETUP_SPOTS = [
-  'Library entrance',
-  'Main gate',
-  'Canteen',
-  'Admin block',
-  'Other',
-];
-
 export const TEXTBOOK_BRANCHES = [
   'CSE / IT',
   'ECE',
