@@ -39,26 +39,24 @@ export default function BuySellRentExplainer() {
   return (
     <section className="bg-cream border-t border-plum/15 section-pad">
       <div className="page-container text-left">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
-          <div>
-            <p className="eyebrow mb-3">How it works</p>
-            <h2
-              className="font-display font-semibold text-plum"
-              style={{
-                fontSize: 'clamp(1.75rem, 3.2vw, 3rem)',
-                lineHeight: 1.1,
-                letterSpacing: '-0.03em',
-              }}
-            >
-              Buy, sell or rent
-            </h2>
-          </div>
+        <div className="mb-10">
+          <p className="eyebrow mb-3">How it works</p>
+          <h2
+            className="font-display font-semibold text-plum mb-5"
+            style={{
+              fontSize: 'clamp(1.75rem, 3.2vw, 3rem)',
+              lineHeight: 1.1,
+              letterSpacing: '-0.03em',
+            }}
+          >
+            Buy, sell or rent
+          </h2>
 
-          {/* Segmented control with sliding plum indicator */}
+          {/* Simple underlined text tabs directly below heading */}
           <div
             role="tablist"
             aria-label="Choose mode"
-            className="inline-flex items-center p-1 rounded-full border border-plum/25 bg-mint/20 self-start"
+            className="flex items-center gap-6"
           >
             {MODES.map((m) => {
               const selected = active === m.key;
@@ -69,18 +67,13 @@ export default function BuySellRentExplainer() {
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setActive(m.key)}
-                  className={`relative px-5 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                    selected ? 'text-cream' : 'text-plum hover:text-plum'
+                  className={`bg-transparent pb-1.5 text-[15px] font-medium transition-colors border-b-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plum cursor-pointer ${
+                    selected
+                      ? 'text-plum border-plum'
+                      : 'text-plum/60 border-transparent hover:text-plum'
                   }`}
                 >
-                  {selected && (
-                    <motion.span
-                      layoutId="explainer-pill"
-                      transition={prefersReduced ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 bg-plum rounded-full"
-                    />
-                  )}
-                  <span className="relative z-10">{m.label}</span>
+                  {m.label}
                 </button>
               );
             })}

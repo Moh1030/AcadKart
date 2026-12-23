@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useListingFilters } from '@/features/listings/hooks/useListingFilters';
 import ListingToolbar from '@/features/listings/components/Toolbar/ListingToolbar';
 import FilterDrawer from '@/features/listings/components/Toolbar/FilterDrawer';
@@ -19,8 +20,18 @@ export default function SearchResults() {
     loading,
     activeFilterCount,
     canFilterCampus,
+    canFilterNearby,
   } = useListingFilters();
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [drawerOpen, setDrawerOpen] = useState(Boolean(location.state?.openFilters));
+
+  useEffect(() => {
+    if (location.state?.openFilters) {
+      setDrawerOpen(true);
+      navigate(`${location.pathname}${location.search}`, { replace: true, state: {} });
+    }
+  }, [location.state?.openFilters, location.pathname, location.search, navigate]);
 
   return (
     <div className="bg-cream min-h-screen">
@@ -96,6 +107,7 @@ export default function SearchResults() {
         clearFilters={clearFilters}
         resultCount={filtered.length}
         canFilterCampus={canFilterCampus}
+        canFilterNearby={canFilterNearby}
       />
     </div>
   );

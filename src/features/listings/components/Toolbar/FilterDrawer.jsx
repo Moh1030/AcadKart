@@ -19,6 +19,7 @@ export default function FilterDrawer({
   clearFilters,
   resultCount = 0,
   canFilterCampus = false,
+  canFilterNearby = false,
 }) {
   const drawerRef = useRef(null);
 
@@ -243,18 +244,28 @@ export default function FilterDrawer({
             />
           </div>
 
-          {/* Area scope filter (All India lives here on /search) */}
+          {/* Scope filter */}
           <div className="space-y-2.5">
             <span className="eyebrow block">Scope</span>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                aria-pressed={filters.scope === 'nearby'}
-                onClick={() => updateFilters({ scope: 'nearby', college: '' })}
-                className={`chip cursor-pointer ${filters.scope === 'nearby' ? 'chip-active' : 'chip-default'}`}
+                aria-pressed={filters.scope === 'all'}
+                onClick={() => updateFilters({ scope: 'all', college: '' })}
+                className={`chip cursor-pointer ${filters.scope === 'all' ? 'chip-active' : 'chip-default'}`}
               >
-                Nearby colleges
+                All listings
               </button>
+              {canFilterNearby && (
+                <button
+                  type="button"
+                  aria-pressed={filters.scope === 'nearby'}
+                  onClick={() => updateFilters({ scope: 'nearby', college: '' })}
+                  className={`chip cursor-pointer ${filters.scope === 'nearby' ? 'chip-active' : 'chip-default'}`}
+                >
+                  All nearby
+                </button>
+              )}
               {canFilterCampus && (
                 <button
                   type="button"
@@ -265,14 +276,6 @@ export default function FilterDrawer({
                   My college only
                 </button>
               )}
-              <button
-                type="button"
-                aria-pressed={filters.scope === 'all'}
-                onClick={() => updateFilters({ scope: 'all', college: '' })}
-                className={`chip cursor-pointer ${filters.scope === 'all' ? 'chip-active' : 'chip-default'}`}
-              >
-                All India
-              </button>
             </div>
           </div>
         </div>

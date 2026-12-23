@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useListings } from '@/features/listings/hooks/useListings';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useListingFilters } from '@/features/listings/hooks/useListingFilters';
-import { getNearbyCollegesList } from '@/utils/colleges';
+import { buildAreaKey } from '@/utils/colleges';
 import HomeHero from '@/features/listings/components/Home/HomeHero';
 import BuySellRentExplainer from '@/features/listings/components/Home/BuySellRentExplainer';
 import ListingToolbar from '@/features/listings/components/Toolbar/ListingToolbar';
@@ -21,8 +20,12 @@ const EMPTY_FILTERS = { type: 'all', categories: [], sort: 'newest' };
 export default function Home() {
   const { listings, loading } = useListings();
   const { user } = useAuth();
-  const { filters, updateFilters, userAreaKey } = useListingFilters();
   const navigate = useNavigate();
+
+  const userAreaKey = useMemo(
+    () => buildAreaKey(user?.collegeState, user?.collegeCity),
+    [user?.collegeState, user?.collegeCity]
+  );
 
   const activeListings = useMemo(
     () =>
@@ -32,42 +35,12 @@ export default function Home() {
     [listings]
   );
 
-  const areaListings = useMemo(() => {
-    if (!userAreaKey) return activeListings;
-    return activeListings.filter((l) => l.areaKey === userAreaKey);
-  }, [activeListings, userAreaKey]);
-
-  const nearbyColleges = useMemo(
-    () => getNearbyCollegesList(activeListings, userAreaKey, 8),
-    [activeListings, userAreaKey]
-  );
-
-  const displayedListings = useMemo(() => {
-    if (filters.scope === 'college' && user?.college) {
-      return activeListings.filter((l) => l.sellerCollege === user.college);
-    }
-    if (filters.scope === 'nearby' && userAreaKey) {
-      return filters.college
-        ? areaListings.filter((l) => l.sellerCollege === filters.college)
-        : areaListings;
-    }
-    return activeListings;
-  }, [userAreaKey, activeListings, areaListings, filters.scope, filters.college, user?.college]);
-
   const rentListingsCount = useMemo(
     () => activeListings.filter((l) => l.listingType === 'rent').length,
     [activeListings]
   );
 
-  const latest = displayedListings.slice(0, 8);
-
-  const handleSetCollegeClick = () => {
-    if (user && !user.profileIncomplete) {
-      window.dispatchEvent(new CustomEvent('ak-open-area-prompt'));
-    } else {
-      window.dispatchEvent(new CustomEvent('ak-open-location-picker'));
-    }
-  };
+  const latest = activeListings.slice(0, 8);
 
   return (
     <div className="bg-cream min-h-screen">
@@ -79,78 +52,6 @@ export default function Home() {
         userAreaKey={userAreaKey}
         loading={loading}
       />
-
-      {/* College chips directly below the hero */}
-      <div className="bg-cream border-t border-plum/15 py-3">
-        <div className="page-container">
-          {userAreaKey ? (
-            <div
-              role="group"
-              aria-label="Filter by college"
-              className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"
-            >
-              <button
-                type="button"
-                aria-pressed={filters.scope === 'all' && !filters.college}
-                onClick={() => updateFilters({ scope: 'all', college: '' })}
-                className={`chip shrink-0 cursor-pointer ${
-                  filters.scope === 'all' && !filters.college ? 'chip-active' : 'chip-default'
-                }`}
-              >
-                All listings
-              </button>
-              <button
-                type="button"
-                aria-pressed={filters.scope === 'nearby' && !filters.college}
-                onClick={() => updateFilters({ scope: 'nearby', college: '' })}
-                className={`chip shrink-0 cursor-pointer ${
-                  filters.scope === 'nearby' && !filters.college ? 'chip-active' : 'chip-default'
-                }`}
-              >
-                All nearby
-              </button>
-              {user?.college && (
-                <button
-                  type="button"
-                  aria-pressed={filters.scope === 'college'}
-                  onClick={() => updateFilters({ scope: 'college', college: '' })}
-                  className={`chip shrink-0 cursor-pointer ${
-                    filters.scope === 'college' ? 'chip-active' : 'chip-default'
-                  }`}
-                >
-                  My college only
-                </button>
-              )}
-              {nearbyColleges.map((col) => {
-                const active = filters.scope === 'nearby' && filters.college === col.rawName;
-                return (
-                  <button
-                    key={col.rawName}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => updateFilters({ scope: 'nearby', college: col.rawName })}
-                    className={`chip shrink-0 cursor-pointer ${active ? 'chip-active' : 'chip-default'}`}
-                  >
-                    <span>{col.label}</span>
-                    <span className="font-mono text-[11px] opacity-80 tabular-nums">{col.count}</span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="flex items-center text-left">
-              <button
-                type="button"
-                onClick={handleSetCollegeClick}
-                className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-plum/80 hover:text-plum hover:underline underline-offset-4 transition-colors cursor-pointer"
-              >
-                <MapPin className="w-3.5 h-3.5 text-plum shrink-0" strokeWidth={1.75} />
-                <span>Set your college to see students near you</span>
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
 
       {/* 2. Buy, sell or rent explainer */}
       <BuySellRentExplainer />
@@ -191,7 +92,7 @@ export default function Home() {
             onSortChange={(sort) =>
               navigate(sort === 'relevance' ? '/search' : `/search?sort=${sort}`)
             }
-            onOpenDrawer={() => navigate('/search')}
+            onOpenDrawer={() => navigate('/search', { state: { openFilters: true } })}
           />
         </div>
 
