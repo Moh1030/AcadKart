@@ -30,7 +30,7 @@ export function parseErrorMessage(error) {
 }
 
 export function logError(context, error) {
-  if (process.env.NODE_ENV !== 'production') {
+  if (import.meta.env.DEV) {
     console.error(`[Acadkart Error - ${context}]:`, error);
   }
 }

@@ -10,6 +10,7 @@ import {
   Dumbbell,
   Package,
 } from 'lucide-react';
+import { getOptimizedImageUrl } from '@/config/cloudinary';
 
 const ICON_FOR_CATEGORY = {
   Textbooks: BookOpen,
@@ -33,6 +34,8 @@ export default function ListingImage({
   category = '',
   title = '',
   eager = false,
+  width = 320,
+  height = 320,
   className = '',
   imgClassName = '',
 }) {
@@ -43,15 +46,19 @@ export default function ListingImage({
   }, [src]);
 
   const validSrc = typeof src === 'string' && /^https?:\/\//.test(src) && !failed;
+  const optimizedSrc = validSrc ? getOptimizedImageUrl(src, { width }) : '';
   const Icon = ICON_FOR_CATEGORY[category] || Package;
 
   return (
     <div className={`relative w-full h-full bg-mint overflow-hidden ${className}`}>
       {validSrc ? (
         <img
-          src={src}
+          src={optimizedSrc}
           alt={alt}
+          width={width}
+          height={height}
           loading={eager ? 'eager' : 'lazy'}
+          decoding={eager ? 'sync' : 'async'}
           fetchPriority={eager ? 'high' : undefined}
           onError={() => setFailed(true)}
           className={`w-full h-full object-cover block ${imgClassName}`}

@@ -57,6 +57,14 @@ export async function sendOtpEmail({ to, code, brandName = 'Acadkart' }) {
   });
 
   if (!res.ok) {
+    let reason = '';
+    try {
+      const errBody = await res.json();
+      reason = errBody?.code || errBody?.message || '';
+    } catch {
+      reason = '';
+    }
+    console.error('[mailer] Brevo rejected request:', { status: res.status, reason });
     throw new Error(`Brevo send failed with status ${res.status}`);
   }
 }

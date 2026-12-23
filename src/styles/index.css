@@ -144,7 +144,7 @@
   /* Eyebrow label — Geist Mono uppercase */
   .eyebrow {
     font-family: 'Geist Mono', ui-monospace, monospace;
-    @apply text-[12px] font-medium uppercase tracking-[0.12em] text-plum/70;
+    @apply text-[12px] font-medium uppercase tracking-[0.12em] text-plum/85;
   }
 
   /* Flat mint highlight bar behind a single hero keyword (NO italic, NO skew) */

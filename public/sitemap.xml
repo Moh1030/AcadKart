@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Replace YOUR-DOMAIN.example with your production domain after deployment -->
+  <url><loc>https://YOUR-DOMAIN.example/</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/search</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/events</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/requirements</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/about</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/safety</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/help</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/community-rules</loc></url>
+</urlset>

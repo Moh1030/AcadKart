@@ -58,7 +58,7 @@ export default function HomeHero({ activeListingsCount = 0, rentListingsCount = 
               <span className="font-mono text-2xl font-semibold text-plum leading-none tabular-nums block">
                 <CountUp to={activeListingsCount} />
               </span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-plum/70 mt-1 block">
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-plum/80 mt-1 block">
                 active listings
               </span>
             </div>
@@ -69,7 +69,7 @@ export default function HomeHero({ activeListingsCount = 0, rentListingsCount = 
                   <span className="font-mono text-2xl font-semibold text-plum leading-none tabular-nums block">
                     <CountUp to={rentListingsCount} />
                   </span>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-plum/70 mt-1 block">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-plum/80 mt-1 block">
                     for rent
                   </span>
                 </div>

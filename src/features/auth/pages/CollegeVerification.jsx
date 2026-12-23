@@ -97,7 +97,10 @@ export default function CollegeVerification() {
 
   // Email verification state (OTP default + link fallback)
   const [useLinkFallback, setUseLinkFallback] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
+  const [sendingLink, setSendingLink] = useState(false);
   const [maskedEmail, setMaskedEmail] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
   const [otpSendError, setOtpSendError] = useState('');
   const [sendingOtp, setSendingOtp] = useState(false);
   const otpAutoSentRef = useRef(false);
@@ -152,6 +155,7 @@ export default function CollegeVerification() {
     const matchesUser = saved && (saved.uid === user.id || saved.email === user.email);
     if (matchesUser && saved.maskedEmail) {
       setMaskedEmail(saved.maskedEmail);
+      setOtpSent(true);
       const remaining = Math.max(0, Math.ceil(((saved.cooldownUntil || 0) - Date.now()) / 1000));
       if (remaining > 0) setResendCooldown(remaining);
       return;
@@ -181,6 +185,7 @@ export default function CollegeVerification() {
       const nextMasked = res?.maskedEmail || maskLocalEmail(user.email);
       const nextCooldown = res?.cooldownSec || 60;
       setMaskedEmail(nextMasked);
+      setOtpSent(true);
       setResendCooldown(nextCooldown);
       writeOtpSession({
         uid: user.id,
@@ -190,6 +195,15 @@ export default function CollegeVerification() {
       });
       if (!silent) showToast('New 6-digit code sent to your email.', 'success');
     } catch (err) {
+      setOtpSent(false);
+      if (err?.code === 'otp/api-unavailable' || err?.code === 'otp/invalid-response') {
+        clearOtpSession();
+        if (import.meta.env.DEV) {
+          console.warn(
+            '[otp] /api/otp/send is not served by Vite dev server. Run `npx vercel dev` with Brevo/Firebase Admin env vars, or set VITE_API_BASE in .env.'
+          );
+        }
+      }
       if (err?.status === 429 && typeof err.retryAfterSec === 'number') {
         setResendCooldown(err.retryAfterSec);
         writeOtpSession({
@@ -232,14 +246,32 @@ export default function CollegeVerification() {
   };
 
   const handleResendLink = async () => {
+    setSendingLink(true);
+    setEmailMsg('');
     try {
       await sendVerificationEmail();
+      setLinkSent(true);
       setResendCooldown(60);
-      setEmailMsg('');
-      showToast('Verification link sent!', 'success');
+      showToast('Verification link sent to your email!', 'success');
     } catch (e) {
-      console.error(e);
-      showToast('Failed to resend link. Please try again.', 'error');
+      console.error('[verification] sendVerificationEmail failed:', { code: e?.code, message: e?.message });
+      setLinkSent(false);
+      setEmailMsg(
+        e?.code === 'auth/too-many-requests'
+          ? 'Too many emails sent. Please wait a few minutes and try again.'
+          : 'Failed to send verification link. Please try again.'
+      );
+      showToast('Failed to send link. Please try again.', 'error');
+    } finally {
+      setSendingLink(false);
+    }
+  };
+
+  const handleSwitchToLink = async () => {
+    setUseLinkFallback(true);
+    setEmailMsg('');
+    if (!linkSent && resendCooldown === 0) {
+      await handleResendLink();
     }
   };
 
@@ -387,10 +419,18 @@ export default function CollegeVerification() {
                 <Mail className="w-7 h-7 text-plum" strokeWidth={1.75} />
               </div>
               <h1 className="font-display text-3xl font-bold text-plum mb-1.5">Verify your email</h1>
-              <p className="text-body-sm text-plum/70">
+              <p className="text-body-sm text-plum/80">
                 {useLinkFallback
-                  ? `We sent a verification link to ${user.email}. Click it, then press the button below.`
-                  : `We sent a 6-digit code to ${maskedEmail || maskLocalEmail(user.email)}`}
+                  ? linkSent
+                    ? `We sent a verification link to ${user.email}. Click it, then press the button below.`
+                    : sendingLink
+                      ? `Sending a verification link to ${user.email}...`
+                      : `Send a verification link to ${user.email}, click it, then press the button below.`
+                  : otpSent
+                    ? `We sent a 6-digit code to ${maskedEmail || maskLocalEmail(user.email)}`
+                    : sendingOtp
+                      ? `Sending a 6-digit code to ${maskedEmail || maskLocalEmail(user.email)}...`
+                      : `Enter the 6-digit code for ${maskedEmail || maskLocalEmail(user.email)}`}
               </p>
             </div>
 
@@ -439,7 +479,7 @@ export default function CollegeVerification() {
                     <div>
                       <button
                         type="button"
-                        onClick={() => setUseLinkFallback(true)}
+                        onClick={handleSwitchToLink}
                         className="btn-link text-xs"
                       >
                         Use a verification link instead
@@ -474,10 +514,11 @@ export default function CollegeVerification() {
                       ) : (
                         <button
                           type="button"
+                          disabled={sendingLink}
                           onClick={handleResendLink}
-                          className="text-body-sm text-plum font-semibold hover:underline"
+                          className="text-body-sm text-plum font-semibold hover:underline disabled:opacity-50"
                         >
-                          Resend link
+                          {sendingLink ? 'Sending...' : linkSent ? 'Resend link' : 'Send verification link'}
                         </button>
                       )}
                     </div>

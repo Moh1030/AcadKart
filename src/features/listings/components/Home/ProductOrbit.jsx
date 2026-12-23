@@ -18,6 +18,15 @@ function getCoverUrl(item) {
   return '';
 }
 
+function positionNode(el, angleDeg, idx, count, radiusPx) {
+  if (!el || count === 0) return;
+  const rad = (angleDeg + (idx * 360) / count - 90) * (Math.PI / 180);
+  const dx = radiusPx * Math.cos(rad);
+  const dy = radiusPx * Math.sin(rad);
+  const tilt = FIXED_TILTS[idx % FIXED_TILTS.length];
+  el.style.transform = `translate(-50%, -50%) translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) rotate(${tilt}deg)`;
+}
+
 export default function ProductOrbit() {
   const { listings, loading } = useListings();
   const prefersReduced = useReducedMotion();
@@ -33,10 +42,11 @@ export default function ProductOrbit() {
   );
 
   const [activeId, setActiveId] = useState(null);
-  const [angle, setAngle] = useState(0);
 
   const rootRef = useRef(null);
+  const nodeRefs = useRef([]);
   const angleRef = useRef(0);
+  const radiusPxRef = useRef(0);
   const speedRef = useRef(prefersReduced ? 0 : DEG_PER_SEC);
   const lastTsRef = useRef(0);
   const stoppedRef = useRef(false);
@@ -49,13 +59,47 @@ export default function ProductOrbit() {
 
   stoppedRef.current = Boolean(prefersReduced || activeId);
 
+  // Cache stage radius via ResizeObserver and position nodes without React re-renders
   useEffect(() => {
-    if (prefersReduced || items.length === 0) return undefined;
+    const root = rootRef.current;
+    if (!root || items.length === 0) return undefined;
 
-    let rafId;
+    const applyPositions = () => {
+      const r = radiusPxRef.current;
+      for (let i = 0; i < items.length; i += 1) {
+        positionNode(nodeRefs.current[i], angleRef.current, i, items.length, r);
+      }
+    };
+
+    const updateRadius = (width) => {
+      radiusPxRef.current = (width * RADIUS_PCT) / 100;
+      applyPositions();
+    };
+
+    updateRadius(root.clientWidth || 0);
+
+    let observer;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver((entries) => {
+        const w = entries[0]?.contentRect?.width;
+        if (typeof w === 'number') updateRadius(w);
+      });
+      observer.observe(root);
+    }
+
+    if (prefersReduced) {
+      return () => observer?.disconnect();
+    }
+
+    let rafId = null;
+    let hidden = typeof document !== 'undefined' ? document.hidden : false;
     lastTsRef.current = 0;
 
     const tick = (ts) => {
+      if (hidden) {
+        rafId = null;
+        return;
+      }
       if (lastTsRef.current === 0) lastTsRef.current = ts;
       const dt = Math.min(0.05, (ts - lastTsRef.current) / 1000);
       lastTsRef.current = ts;
@@ -66,7 +110,7 @@ export default function ProductOrbit() {
 
       if (Math.abs(speedRef.current) > 0.02) {
         angleRef.current = (angleRef.current + speedRef.current * dt) % 360;
-        setAngle(angleRef.current);
+        applyPositions();
       } else if (targetSpeed === 0) {
         speedRef.current = 0;
       }
@@ -74,8 +118,22 @@ export default function ProductOrbit() {
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const onVisibilityChange = () => {
+      hidden = document.hidden;
+      if (!hidden && rafId === null) {
+        lastTsRef.current = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    if (!hidden) rafId = requestAnimationFrame(tick);
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, [prefersReduced, items.length]);
 
   useEffect(() => {
@@ -181,15 +239,14 @@ export default function ProductOrbit() {
 
       {!loading &&
         items.map((item, idx) => {
-          const rad = (angle + (idx * 360) / items.length - 90) * (Math.PI / 180);
-          const x = 50 + RADIUS_PCT * Math.cos(rad);
-          const y = 50 + RADIUS_PCT * Math.sin(rad);
-          const tilt = FIXED_TILTS[idx % FIXED_TILTS.length];
           const isActive = item.id === activeId;
 
           return (
             <Link
               key={item.id}
+              ref={(el) => {
+                nodeRefs.current[idx] = el;
+              }}
               to={`/listing/${item.id}`}
               aria-label={`${item.title}, ${formatListingPrice(item)}`}
               onClick={(e) => handleItemClick(e, item)}
@@ -199,24 +256,28 @@ export default function ProductOrbit() {
               }}
               onFocus={() => setActiveId(item.id)}
               onBlur={() => setActiveId(null)}
-              className={`absolute rounded-full overflow-hidden bg-mint border-[1.5px] transition-[transform,border-color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum ${
-                isActive ? 'border-plum z-20' : 'border-plum/35 z-10'
+              className={`absolute left-1/2 top-1/2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum rounded-full will-change-transform ${
+                isActive ? 'z-20' : 'z-10'
               }`}
               style={{
                 width: `${PHOTO_PCT}%`,
                 height: `${PHOTO_PCT}%`,
-                left: `${x}%`,
-                top: `${y}%`,
-                transform: `translate(-50%, -50%) rotate(${tilt}deg) scale(${isActive ? 1.12 : 1})`,
+                transform: 'translate(-50%, -50%)',
               }}
             >
-              <ListingImage
-                src={getCoverUrl(item)}
-                alt={item.title}
-                category={item.category}
-                title={item.title}
-                eager={idx < 4}
-              />
+              <span
+                className={`block w-full h-full rounded-full overflow-hidden bg-mint border-[1.5px] transition-[transform,border-color] duration-200 ${
+                  isActive ? 'border-plum scale-[1.12]' : 'border-plum/35 scale-100'
+                }`}
+              >
+                <ListingImage
+                  src={getCoverUrl(item)}
+                  alt={item.title}
+                  category={item.category}
+                  title={item.title}
+                  eager={idx < 4}
+                />
+              </span>
             </Link>
           );
         })}

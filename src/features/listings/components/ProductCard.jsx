@@ -22,6 +22,7 @@ import { useWishlist } from '@/features/listings/hooks/useWishlist';
 import { formatListingPrice, formatPrice, formatTimeAgo } from '@/utils/format';
 import { haversineKm, formatDistance } from '@/utils/geo';
 import { useGeolocation } from '@/hooks/useGeolocation';
+import { getOptimizedImageUrl } from '@/config/cloudinary';
 import ClickSpark from '@/components/reactbits/ClickSpark/ClickSpark';
 
 const ICON_FOR_CATEGORY = {
@@ -38,51 +39,18 @@ const ICON_FOR_CATEGORY = {
 
 function SlideImage({ src, alt, category, title, isSold }) {
   const [failed, setFailed] = useState(false);
-  const [isCutout, setIsCutout] = useState(false);
 
   useEffect(() => {
     setFailed(false);
-    setIsCutout(false);
-    if (typeof src !== 'string' || !/^https?:\/\//.test(src)) return undefined;
-
-    let cancelled = false;
-    const probe = new Image();
-    probe.crossOrigin = 'anonymous';
-    probe.onload = () => {
-      if (cancelled) return;
-      try {
-        const size = 24;
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        if (!ctx) return;
-        ctx.drawImage(probe, 0, 0, size, size);
-        const corners = [
-          ctx.getImageData(0, 0, 1, 1).data[3],
-          ctx.getImageData(size - 1, 0, 1, 1).data[3],
-          ctx.getImageData(0, size - 1, 1, 1).data[3],
-          ctx.getImageData(size - 1, size - 1, 1, 1).data[3],
-        ];
-        if (corners.some((alpha) => alpha < 245)) {
-          setIsCutout(true);
-        }
-      } catch {
-        // Ignore CORS-tainted canvas; render as normal photo
-      }
-    };
-    probe.src = src;
-    return () => {
-      cancelled = true;
-    };
   }, [src]);
 
   const validSrc = typeof src === 'string' && /^https?:\/\//.test(src) && !failed;
+  const optimizedSrc = validSrc ? getOptimizedImageUrl(src, { width: 480 }) : '';
   const Icon = ICON_FOR_CATEGORY[category] || Package;
 
   if (!validSrc) {
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center text-plum/75">
+      <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center text-plum/80">
         <Icon className="w-7 h-7 shrink-0" strokeWidth={1.75} />
         {title && (
           <span className="font-mono text-[11px] font-medium leading-snug text-plum line-clamp-2 max-w-[18ch]">
@@ -95,18 +63,17 @@ function SlideImage({ src, alt, category, title, isSold }) {
 
   return (
     <img
-      src={src}
+      src={optimizedSrc}
       alt={alt}
+      width={480}
+      height={360}
       loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
-      className={`max-w-full max-h-full w-auto h-auto object-contain block transition-transform duration-300 group-hover:scale-[1.03] ${
+      className={`max-w-full max-h-full w-auto h-auto object-contain block rounded-[6px] transition-transform duration-300 group-hover:scale-[1.03] ${
         isSold ? 'opacity-45' : ''
-      } ${isCutout ? '' : 'rounded-[6px]'}`}
-      style={
-        isCutout
-          ? { filter: 'drop-shadow(0 6px 10px rgb(var(--plum) / 0.2))' }
-          : { boxShadow: '0 3px 10px -2px rgb(var(--plum) / 0.14)' }
-      }
+      }`}
+      style={{ boxShadow: '0 3px 10px -2px rgb(var(--plum) / 0.14)' }}
     />
   );
 }
@@ -115,7 +82,12 @@ export default function ProductCard({ listing }) {
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { location } = useGeolocation();
   const wished = isInWishlist(listing.id);
-  const distance = haversineKm(location, listing.location);
+  const hasCoords =
+    location &&
+    listing?.location &&
+    Number.isFinite(location.lat) &&
+    Number.isFinite(listing.location.lat);
+  const distance = hasCoords ? haversineKm(location, listing.location) : null;
   const isSold = listing.status === 'sold';
   const isRent = listing.listingType === 'rent';
 
@@ -151,7 +123,7 @@ export default function ProductCard({ listing }) {
   return (
     <article className="card card-hover flex flex-col h-full p-4 gap-2 text-left group">
       {/* 1. Category eyebrow */}
-      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-plum/70 truncate leading-none">
+      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-plum/80 truncate leading-none">
         {listing.category || 'Campus'}
       </p>
 
@@ -256,7 +228,7 @@ export default function ProductCard({ listing }) {
       </Link>
 
       {/* 5. Quiet meta line: verified, distance, time */}
-      <div className="flex items-center gap-2 font-mono text-[11px] text-plum/70 pt-2">
+      <div className="flex items-center gap-2 font-mono text-[11px] text-plum/80 pt-2">
         {listing.sellerVerified && (
           <BadgeCheck
             className="w-3.5 h-3.5 text-plum shrink-0"
@@ -265,10 +237,12 @@ export default function ProductCard({ listing }) {
             title="Verified student"
           />
         )}
-        <span className="inline-flex items-center gap-1 truncate min-w-0">
-          <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-          <span className="truncate">{formatDistance(distance)}</span>
-        </span>
+        {distance !== null && (
+          <span className="inline-flex items-center gap-1 truncate min-w-0">
+            <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+            <span className="truncate">{formatDistance(distance)}</span>
+          </span>
+        )}
         <span className="inline-flex items-center gap-1 ml-auto shrink-0">
           <Clock className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
           <span>{formatTimeAgo(listing.createdAt)}</span>

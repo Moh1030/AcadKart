@@ -90,6 +90,7 @@ export default function ListingToolbar({
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
+            aria-label="Filters"
             onClick={onOpenDrawer}
             className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-plum/25 text-xs font-medium text-plum hover:bg-mint/40 transition-colors whitespace-nowrap"
           >

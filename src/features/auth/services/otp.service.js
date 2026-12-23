@@ -2,11 +2,14 @@ import { auth } from '@/config/firebase';
 
 const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '');
 
-function makeApiError(message, status, retryAfterSec) {
+function makeApiError(message, status, retryAfterSec, code) {
   const err = new Error(message);
   err.status = status;
   if (typeof retryAfterSec === 'number') {
     err.retryAfterSec = retryAfterSec;
+  }
+  if (code) {
+    err.code = code;
   }
   return err;
 }
@@ -14,7 +17,7 @@ function makeApiError(message, status, retryAfterSec) {
 async function getBearerHeader() {
   const user = auth.currentUser;
   if (!user) {
-    throw makeApiError('Please sign in again', 401);
+    throw makeApiError('Please sign in again', 401, undefined, 'otp/unauthorized');
   }
   const token = await user.getIdToken();
   return `Bearer ${token}`;
@@ -33,19 +36,38 @@ async function postJson(path, body) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw makeApiError("Couldn't reach the server. Try again.", 0);
+    throw makeApiError(
+      "Couldn't reach the OTP server. Use a verification link instead.",
+      0,
+      undefined,
+      'otp/api-unavailable'
+    );
   }
 
+  const contentType = res.headers?.get('content-type') || '';
+  const isJson = contentType.includes('application/json');
   let data = null;
-  try {
-    data = await res.json();
-  } catch {
-    data = null;
+  if (isJson) {
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+  }
+
+  // Vite dev/preview returns 200 HTML (index.html) or 404/405 when /api is not mounted
+  if (!isJson || res.status === 404 || res.status === 405) {
+    throw makeApiError(
+      'Email OTP service is not configured on this server. Use a verification link instead.',
+      res.status,
+      undefined,
+      'otp/api-unavailable'
+    );
   }
 
   if (!res.ok) {
     if (res.status === 401) {
-      throw makeApiError('Please sign in again', 401);
+      throw makeApiError('Please sign in again', 401, undefined, 'otp/unauthorized');
     }
     const retryAfterSec =
       typeof data?.retryAfterSec === 'number' ? data.retryAfterSec : undefined;
@@ -57,7 +79,16 @@ async function postJson(path, body) {
     throw makeApiError(message, res.status, retryAfterSec);
   }
 
-  return data || {};
+  if (!data || (!data.ok && !data.alreadyVerified)) {
+    throw makeApiError(
+      'Email OTP service returned an invalid response. Use a verification link instead.',
+      res.status,
+      undefined,
+      'otp/invalid-response'
+    );
+  }
+
+  return data;
 }
 
 /**

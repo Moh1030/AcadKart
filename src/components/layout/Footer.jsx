@@ -45,9 +45,9 @@ export default function Footer() {
 
           {sections.map((section) => (
             <div key={section.title}>
-              <h4 className="font-sans text-[12px] font-bold text-cream/70 uppercase tracking-[0.14em] mb-4">
+              <h2 className="font-sans text-[12px] font-bold text-cream/80 uppercase tracking-[0.14em] mb-4">
                 {section.title}
-              </h4>
+              </h2>
               <ul className="space-y-3">
                 {section.links.map(({ label, to, icon: Icon }) => (
                   <li key={label}>

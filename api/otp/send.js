@@ -24,8 +24,8 @@ export default async function handler(req, res) {
 
   const uid = decoded.uid;
   const pepper = process.env.OTP_PEPPER;
-  if (!pepper) {
-    return res.status(500).json({ error: 'Server verification is not configured' });
+  if (!pepper || !process.env.BREVO_API_KEY || !process.env.MAIL_FROM_EMAIL) {
+    return res.status(500).json({ error: 'Email OTP service is not configured on the server' });
   }
 
   let authUser;
@@ -44,7 +44,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'No email address found on this account' });
   }
 
-  const db = getAdminDb();
+  let db;
+  try {
+    db = getAdminDb();
+  } catch (err) {
+    console.error('[otp/send] admin init failed:', err?.message || err);
+    return res.status(500).json({ error: 'Server verification is not configured' });
+  }
   const otpRef = db.collection('emailOtps').doc(uid);
   const now = Date.now();
   const code = generateOtpCode();

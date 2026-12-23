@@ -103,13 +103,13 @@ export default function BuySellRentExplainer() {
                   i > 0 ? 'border-t md:border-t-0 md:border-l border-plum/20 md:pl-8' : ''
                 } ${i < current.steps.length - 1 ? 'md:pr-8' : ''}`}
               >
-                <span className="font-mono text-xs font-medium text-plum/65 block mb-4">
+                <span className="font-mono text-xs font-medium text-plum/80 block mb-4">
                   {step.num}
                 </span>
                 <h3 className="font-sans text-lg font-semibold text-plum mb-1.5">
                   {step.title}
                 </h3>
-                <p className="text-[15px] text-plum/75 leading-relaxed max-w-[30ch]">
+                <p className="text-[15px] text-plum/85 leading-relaxed max-w-[30ch]">
                   {step.desc}
                 </p>
               </div>

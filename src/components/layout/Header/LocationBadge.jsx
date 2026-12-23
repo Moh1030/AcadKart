@@ -278,7 +278,7 @@ export default function LocationBadge() {
         aria-haspopup="dialog"
         aria-expanded={open}
         title={fullTitle}
-        className="flex items-center gap-1 min-w-0 max-w-[clamp(9rem,20vw,16rem)] text-left text-plum/70 hover:text-plum transition-colors rounded-[4px]"
+        className="flex items-center gap-1 min-w-0 min-h-[24px] py-1 max-w-[clamp(9rem,20vw,16rem)] text-left text-plum/85 hover:text-plum transition-colors rounded-[4px]"
       >
         <MapPin className="w-[14px] h-[14px] text-plum shrink-0" strokeWidth={1.75} />
         <span className="font-sans font-medium text-[0.75rem] leading-tight truncate">
