@@ -1,6 +1,6 @@
 # Acadkart
 
-> Buy, sell & rent with students on your campus.
+> Buy, sell & rent with students at colleges near you.
 
 **Acadkart** is a verified, peer-to-peer campus marketplace built on the **Firebase free Spark plan**. Instead of noisy group chats and anonymous posts, students get a calm, fast marketplace to pass along textbooks, electronics, cycles, lab gear, and hostel essentials within their college community—with in-app chat, price offers, rent support, distance awareness, and safe campus meetup spots.
 

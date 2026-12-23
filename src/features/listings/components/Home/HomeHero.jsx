@@ -3,8 +3,18 @@ import CountUp from '@/components/reactbits/CountUp/CountUp';
 import Magnet from '@/components/reactbits/Magnet/Magnet';
 import PremiumButton from '@/components/ui/PremiumButton';
 import ProductOrbit from '@/features/listings/components/Home/ProductOrbit';
+import { getNearbyCollegesSummary } from '@/utils/colleges';
 
-export default function HomeHero({ activeListingsCount = 0, rentListingsCount = 0 }) {
+export default function HomeHero({
+  activeListingsCount = 0,
+  rentListingsCount = 0,
+  listings = [],
+  userAreaKey = '',
+  loading = false,
+}) {
+  const summary = getNearbyCollegesSummary(listings, userAreaKey, { loading });
+  const hasArea = Boolean(userAreaKey);
+
   return (
     <section
       className="bg-cream grid items-center lg:min-h-[calc(100svh-var(--header-h))]"
@@ -29,15 +39,40 @@ export default function HomeHero({ activeListingsCount = 0, rentListingsCount = 
               letterSpacing: '-0.04em',
             }}
           >
-            <BlurText text="Buy, sell & rent with students on your" />{' '}
-            <span className="highlight-bar">campus</span>
+            <BlurText text="Someone" />{' '}
+            <span className="highlight-bar">nearby</span>{' '}
+            <BlurText text="already has it." />
           </h1>
 
           <p
             className="text-plum/80 leading-[1.55] max-w-[38ch]"
             style={{ fontSize: 'clamp(1rem, min(1.4vw, 2.4svh), 1.25rem)' }}
           >
-            Textbooks, lab gear, cycles and hostel essentials — passed from seniors to juniors.
+            {summary.colleges.length === 1 ? (
+              <>
+                {summary.prefix}
+                <strong className="font-semibold text-plum">{summary.colleges[0]}</strong>
+                {summary.suffix}
+              </>
+            ) : summary.colleges.length === 2 && summary.count === 2 ? (
+              <>
+                {summary.prefix}
+                <strong className="font-semibold text-plum">{summary.colleges[0]}</strong>
+                {' and '}
+                <strong className="font-semibold text-plum">{summary.colleges[1]}</strong>
+                {summary.suffix}
+              </>
+            ) : summary.colleges.length === 2 ? (
+              <>
+                {summary.prefix}
+                <strong className="font-semibold text-plum">{summary.colleges[0]}</strong>
+                {', '}
+                <strong className="font-semibold text-plum">{summary.colleges[1]}</strong>
+                {summary.suffix}
+              </>
+            ) : (
+              summary.text
+            )}
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -59,7 +94,7 @@ export default function HomeHero({ activeListingsCount = 0, rentListingsCount = 
                 <CountUp to={activeListingsCount} />
               </span>
               <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-plum/80 mt-1 block">
-                active listings
+                {hasArea ? 'listings from students near you' : 'active listings'}
               </span>
             </div>
             {rentListingsCount > 0 && (

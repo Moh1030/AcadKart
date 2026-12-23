@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { BRAND } from '@/config/brand';
 
 const ROUTE_META = [
-  { match: (p) => p === '/', title: `${BRAND.name} — ${BRAND.tagline}`, desc: 'Textbooks, lab gear, cycles and hostel essentials — passed from seniors to juniors.' },
+  { match: (p) => p === '/', title: `${BRAND.name} | Someone nearby already has it`, desc: 'Buy, sell and rent textbooks, lab gear, cycles and hostel essentials with verified students at colleges near you.' },
   { match: (p) => p.startsWith('/search'), title: `Browse Listings — ${BRAND.name}`, desc: 'Search, filter and sort verified student listings to buy or rent.' },
   { match: (p) => p.startsWith('/listing/'), title: `Listing Details — ${BRAND.name}`, desc: 'View item details, safe meetup spot, and make an offer in-app.' },
   { match: (p) => p.startsWith('/chat'), title: `Messages — ${BRAND.name}`, desc: 'Chat with verified buyers and sellers and negotiate offers securely.' },

@@ -1,4 +1,4 @@
 export const BRAND = {
   name: 'Acadkart',
-  tagline: 'Buy, sell & rent with students on your campus',
+  tagline: 'Buy, sell & rent with students at colleges near you',
 };

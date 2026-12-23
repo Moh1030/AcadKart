@@ -243,18 +243,38 @@ export default function FilterDrawer({
             />
           </div>
 
-          {/* My campus only toggle */}
-          {canFilterCampus && (
-            <label className="flex items-center justify-between p-3.5 rounded-[12px] border border-plum/20 bg-mint/20 cursor-pointer">
-              <span className="text-sm font-medium text-plum">My campus only</span>
-              <input
-                type="checkbox"
-                checked={filters.campus}
-                onChange={(e) => updateFilters({ campus: e.target.checked })}
-                className="w-4 h-4 accent-plum"
-              />
-            </label>
-          )}
+          {/* Area scope filter (All India lives here on /search) */}
+          <div className="space-y-2.5">
+            <span className="eyebrow block">Scope</span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                aria-pressed={filters.scope === 'nearby'}
+                onClick={() => updateFilters({ scope: 'nearby', college: '' })}
+                className={`chip cursor-pointer ${filters.scope === 'nearby' ? 'chip-active' : 'chip-default'}`}
+              >
+                Nearby colleges
+              </button>
+              {canFilterCampus && (
+                <button
+                  type="button"
+                  aria-pressed={filters.scope === 'college'}
+                  onClick={() => updateFilters({ scope: 'college', college: '' })}
+                  className={`chip cursor-pointer ${filters.scope === 'college' ? 'chip-active' : 'chip-default'}`}
+                >
+                  My college only
+                </button>
+              )}
+              <button
+                type="button"
+                aria-pressed={filters.scope === 'all'}
+                onClick={() => updateFilters({ scope: 'all', college: '' })}
+                className={`chip cursor-pointer ${filters.scope === 'all' ? 'chip-active' : 'chip-default'}`}
+              >
+                All India
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Footer */}

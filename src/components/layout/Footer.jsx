@@ -39,7 +39,7 @@ export default function Footer() {
               <BrandWordmark onPlum className="text-2xl" />
             </Link>
             <p className="text-body-sm text-cream/80 max-w-xs leading-relaxed">
-              The peer-to-peer notice board for verified college students. Buy, sell, and swap safely on your campus.
+              The peer-to-peer notice board for verified college students. Buy, sell, and rent safely with students at colleges near you.
             </p>
           </div>
 

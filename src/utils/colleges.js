@@ -1,3 +1,5 @@
+import { shortenCollegeLabel } from './landmark.js';
+
 // Static college data loader — data loads once from /data/*.json (browser-cached),
 // then all search/ranking runs instantaneously and client-side.
 
@@ -139,6 +141,102 @@ export function buildAreaKey(state, city) {
   const c = slug(city);
   if (!s || !c) return '';
   return `${s}__${c}`;
+}
+
+/**
+ * Compute distinct colleges (sorted by listing count desc) within an areaKey.
+ * Uses only active listings (!status || status === 'active').
+ */
+export function getNearbyCollegesList(listings, areaKey, limit = 8) {
+  if (!areaKey || !Array.isArray(listings)) return [];
+  const counts = new Map();
+  for (const l of listings) {
+    if (!l || (l.status && l.status !== 'active')) continue;
+    if (l.areaKey !== areaKey) continue;
+    const raw = typeof l.sellerCollege === 'string' ? l.sellerCollege.trim() : '';
+    if (!raw) continue;
+    const entry = counts.get(raw);
+    if (entry) {
+      entry.count += 1;
+    } else {
+      counts.set(raw, {
+        rawName: raw,
+        label: shortenCollegeLabel(raw, l.sellerCollegeCity || ''),
+        count: 1,
+      });
+    }
+  }
+  return Array.from(counts.values())
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+    .slice(0, limit);
+}
+
+/**
+ * Build dynamic hero subline copy strictly from real listing data.
+ * Cases:
+ *  - signed out / no area / loading -> generic nearby line
+ *  - area known, 3+ colleges -> "...at C1, C2 and N more college(s) near you."
+ *  - area known, 2 colleges  -> "...at C1 and C2."
+ *  - area known, 1 college   -> "...at C1."
+ *  - area known, 0 colleges  -> "...Be the first at your college, list something today."
+ */
+export function getNearbyCollegesSummary(listings, areaKey, options = {}) {
+  const { loading = false } = options;
+  if (!areaKey || loading) {
+    return {
+      prefix: 'Whatever your college life needs, buy or rent it from a verified student at a college near you.',
+      colleges: [],
+      suffix: '',
+      count: 0,
+      text: 'Whatever your college life needs, buy or rent it from a verified student at a college near you.',
+    };
+  }
+
+  const allColleges = getNearbyCollegesList(listings, areaKey, Infinity);
+  const count = allColleges.length;
+
+  if (count === 0) {
+    const text =
+      'Whatever your college life needs, buy or rent it from verified students. Be the first at your college, list something today.';
+    return { prefix: text, colleges: [], suffix: '', count: 0, text };
+  }
+
+  const prefix = 'Whatever your college life needs, buy or rent it from verified students at ';
+  if (count === 1) {
+    const c1 = allColleges[0].label;
+    return {
+      prefix,
+      colleges: [c1],
+      suffix: '.',
+      count: 1,
+      text: `${prefix}${c1}.`,
+    };
+  }
+
+  if (count === 2) {
+    const c1 = allColleges[0].label;
+    const c2 = allColleges[1].label;
+    return {
+      prefix,
+      colleges: [c1, c2],
+      suffix: '.',
+      count: 2,
+      text: `${prefix}${c1} and ${c2}.`,
+    };
+  }
+
+  const c1 = allColleges[0].label;
+  const c2 = allColleges[1].label;
+  const rest = count - 2;
+  const noun = rest === 1 ? 'college' : 'colleges';
+  const suffix = ` and ${rest} more ${noun} near you.`;
+  return {
+    prefix,
+    colleges: [c1, c2],
+    suffix,
+    count,
+    text: `${prefix}${c1}, ${c2}${suffix}`,
+  };
 }
 
 /** Preload data ahead of time (e.g. call on app mount / signup page mount). */

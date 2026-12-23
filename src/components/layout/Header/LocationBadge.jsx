@@ -37,11 +37,17 @@ export default function LocationBadge() {
   // Keep synced with ak_location changes across components/tabs
   useEffect(() => {
     const sync = () => setSavedLoc(loadAkLocation());
+    const openPicker = () => {
+      setMode('college');
+      setOpen(true);
+    };
     window.addEventListener('ak-location-change', sync);
     window.addEventListener('storage', sync);
+    window.addEventListener('ak-open-location-picker', openPicker);
     return () => {
       window.removeEventListener('ak-location-change', sync);
       window.removeEventListener('storage', sync);
+      window.removeEventListener('ak-open-location-picker', openPicker);
     };
   }, []);
 
