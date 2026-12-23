@@ -1,26 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, User, School, ArrowRight, Phone, CreditCard, Ticket } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, Phone, CreditCard, Ticket } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { BrandTile, BrandWordmark } from '@/components/layout/Header/Logo';
 import { BRAND } from '@/config/brand';
 import { requestEmailOtp } from '@/features/auth/services/otp.service';
-import { getStates, getCities, searchColleges, cleanCollegeName } from '@/utils/colleges';
-
-function highlightMatch(text, query) {
-  const q = (query || '').trim();
-  if (!q) return text;
-  const idx = text.toLowerCase().indexOf(q.toLowerCase());
-  if (idx === -1) return text;
-  return (
-    <>
-      {text.slice(0, idx)}
-      <mark className="bg-mint text-plum rounded-sm px-0.5">{text.slice(idx, idx + q.length)}</mark>
-      {text.slice(idx + q.length)}
-    </>
-  );
-}
+import { cleanCollegeName } from '@/utils/colleges';
+import CollegePicker from '@/components/ui/CollegePicker';
 
 
 export default function SignUp() {
@@ -30,6 +17,8 @@ export default function SignUp() {
 
   const [name, setName] = useState('');
   const [college, setCollege] = useState('');
+  const [stateName, setStateName] = useState('');
+  const [cityName, setCityName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -37,104 +26,10 @@ export default function SignUp() {
   const [phone, setPhone] = useState('');
   const [collegeIdNo, setCollegeIdNo] = useState('');
   const [referralCode, setReferralCode] = useState('');
-
-  // State/City + college search (static data, debounced & race-safe)
-  const [states, setStates] = useState([]);
-  const [cities, setCities] = useState([]);
-  const [stateName, setStateName] = useState('');
-  const [cityName, setCityName] = useState('');
-  const [collegesList, setCollegesList] = useState([]);
-  const [showDropdown, setShowDropdown] = useState(false);
-  const [activeOption, setActiveOption] = useState(-1);
-  const collegeSearchReqRef = useRef(0);
-  const collegeDebounceRef = useRef(null);
   const collegeIdInputRef = useRef(null);
 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
-  // Load state list once on mount (colleges.json + state-city-index.json fetch
-  // in the background; browser caches these as static files after first load).
-  useEffect(() => {
-    getStates().then(setStates).catch(() => {
-      showToast('Could not load college list. Please refresh the page.', 'error');
-    });
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (collegeDebounceRef.current) clearTimeout(collegeDebounceRef.current);
-    };
-  }, []);
-
-  const handleStateChange = async (value) => {
-    setStateName(value);
-    setCityName('');
-    setCollege('');
-    setCollegesList([]);
-    setActiveOption(-1);
-    setCities(value ? await getCities(value) : []);
-  };
-
-  const handleCityChange = (value) => {
-    setCityName(value);
-    setCollege('');
-    setCollegesList([]);
-    setActiveOption(-1);
-  };
-
-  const selectCollege = (selectedName) => {
-    setCollege(cleanCollegeName(selectedName));
-    setShowDropdown(false);
-    setActiveOption(-1);
-    requestAnimationFrame(() => collegeIdInputRef.current?.focus());
-  };
-
-  const handleCollegeSearch = (term) => {
-    setCollege(term);
-    setActiveOption(-1);
-    if (collegeDebounceRef.current) clearTimeout(collegeDebounceRef.current);
-
-    if (!stateName || !cityName || !term.trim()) {
-      collegeSearchReqRef.current += 1;
-      setCollegesList([]);
-      return;
-    }
-
-    setShowDropdown(true);
-    const reqId = ++collegeSearchReqRef.current;
-    collegeDebounceRef.current = setTimeout(async () => {
-      const results = await searchColleges(stateName, cityName, term, 8);
-      if (collegeSearchReqRef.current === reqId) {
-        setCollegesList(results);
-      }
-    }, 120);
-  };
-
-  const handleCollegeKeyDown = (e) => {
-    if (!showDropdown && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      setShowDropdown(true);
-      return;
-    }
-    const totalOptions = collegesList.length + (college.trim() ? 1 : 0);
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (totalOptions > 0) setActiveOption((prev) => (prev + 1) % totalOptions);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (totalOptions > 0) setActiveOption((prev) => (prev <= 0 ? totalOptions - 1 : prev - 1));
-    } else if (e.key === 'Enter' && showDropdown && activeOption >= 0) {
-      e.preventDefault();
-      if (activeOption < collegesList.length) {
-        selectCollege(collegesList[activeOption]);
-      } else {
-        selectCollege(college);
-      }
-    } else if (e.key === 'Escape' || e.key === 'Tab') {
-      setShowDropdown(false);
-      setActiveOption(-1);
-    }
-  };
 
   const handleGoogleSignUp = async () => {
     setLoading(true);
@@ -301,106 +196,16 @@ export default function SignUp() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-body-sm font-medium text-on-surface mb-1.5 block">State <span className="text-secondary">*</span></label>
-                <select
-                  value={stateName}
-                  onChange={(e) => handleStateChange(e.target.value)}
-                  className="input-base"
-                  required
-                >
-                  <option value="" disabled>Select state</option>
-                  {states.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="text-body-sm font-medium text-on-surface mb-1.5 block">City <span className="text-secondary">*</span></label>
-                <select
-                  value={cityName}
-                  onChange={(e) => handleCityChange(e.target.value)}
-                  className="input-base"
-                  disabled={!stateName}
-                  required
-                >
-                  <option value="" disabled>Select city</option>
-                  {cities.map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="relative z-20">
-              <label htmlFor="signup-college" className="text-body-sm font-medium text-on-surface mb-1.5 block">College / University <span className="text-secondary">*</span></label>
-              <div className="relative">
-                <School className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-outline pointer-events-none" />
-                <input
-                  id="signup-college"
-                  role="combobox"
-                  aria-expanded={showDropdown && Boolean(college.trim())}
-                  aria-controls="signup-college-listbox"
-                  aria-activedescendant={activeOption >= 0 ? `college-opt-${activeOption}` : undefined}
-                  aria-autocomplete="list"
-                  autoComplete="off"
-                  value={college}
-                  onChange={(e) => handleCollegeSearch(e.target.value)}
-                  onFocus={() => {
-                    if (college.trim()) setShowDropdown(true);
-                  }}
-                  onBlur={() => {
-                    setShowDropdown(false);
-                    setActiveOption(-1);
-                  }}
-                  onKeyDown={handleCollegeKeyDown}
-                  placeholder={stateName && cityName ? 'e.g., IEM or MNIT Jaipur' : 'Select state & city first'}
-                  className="input-base !pl-10"
-                  disabled={!stateName || !cityName}
-                  required
-                />
-              </div>
-              {showDropdown && stateName && cityName && college.trim() && (
-                <ul
-                  id="signup-college-listbox"
-                  role="listbox"
-                  className="absolute left-0 right-0 mt-1.5 max-h-60 overflow-y-auto surface-floating z-[var(--z-dropdown)] text-left p-1 list-none m-0"
-                >
-                  {collegesList.map((col, idx) => (
-                    <li
-                      key={col}
-                      id={`college-opt-${idx}`}
-                      role="option"
-                      aria-selected={activeOption === idx}
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        selectCollege(col);
-                      }}
-                      className={`min-h-[44px] px-3 py-2 flex items-center text-body-sm text-plum rounded-[10px] cursor-pointer transition-colors ${
-                        activeOption === idx ? 'bg-mint/40' : 'hover:bg-mint/25'
-                      }`}
-                    >
-                      <span className="leading-snug">{highlightMatch(col, college)}</span>
-                    </li>
-                  ))}
-                  <li
-                    id={`college-opt-${collegesList.length}`}
-                    role="option"
-                    aria-selected={activeOption === collegesList.length}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      selectCollege(college);
-                    }}
-                    className={`min-h-[44px] px-3 py-2 flex items-center text-body-xs font-semibold text-plum rounded-[10px] cursor-pointer border-t border-plum/15 mt-1 pt-2 transition-colors ${
-                      activeOption === collegesList.length ? 'bg-mint/40' : 'hover:bg-mint/25'
-                    }`}
-                  >
-                    I can&apos;t find my college — use what I typed
-                  </li>
-                </ul>
-              )}
-            </div>
+            <CollegePicker
+              value={{ state: stateName, city: cityName, college }}
+              onChange={(next) => {
+                setStateName(next.state);
+                setCityName(next.city);
+                setCollege(next.college);
+              }}
+              onSelectCollege={() => requestAnimationFrame(() => collegeIdInputRef.current?.focus())}
+              required
+            />
 
             <div>
               <label className="text-body-sm font-medium text-on-surface mb-1.5 block">College ID No (optional)</label>

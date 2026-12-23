@@ -33,7 +33,7 @@ import { reportUser } from '@/features/chat/services/chat.service';
 import ProfileSkeleton from '@/features/profile/components/ProfileSkeleton';
 import ReportUserModal from '@/features/reports/components/ReportUserModal';
 import MyTestimonialCard from '@/features/testimonials/components/MyTestimonialCard';
-import CollegeAreaPicker from '@/features/auth/components/CollegeAreaPicker';
+import CollegePicker from '@/components/ui/CollegePicker';
 import { cleanCollegeName } from '@/utils/colleges';
 
 function PrivateTag() {
@@ -336,13 +336,11 @@ export default function Profile() {
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <CollegeAreaPicker
-                      stateValue={collegeState}
-                      cityValue={collegeCity}
-                      collegeValue={college}
+                    <CollegePicker
+                      value={{ state: collegeState, city: collegeCity, college }}
                       onChange={(next) => {
-                        setCollegeState(next.collegeState);
-                        setCollegeCity(next.collegeCity);
+                        setCollegeState(next.state);
+                        setCollegeCity(next.city);
                         setCollege(next.college);
                       }}
                     />

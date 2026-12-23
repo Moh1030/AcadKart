@@ -1,34 +1,34 @@
 import { useEffect, useState } from 'react';
-import { GraduationCap, X } from 'lucide-react';
+import { GraduationCap, X, AlertTriangle } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { cleanCollegeName } from '@/utils/colleges';
-import CollegeAreaPicker from '@/features/auth/components/CollegeAreaPicker';
+import CollegePicker from '@/components/ui/CollegePicker';
 import PremiumButton from '@/components/ui/PremiumButton';
 
-const DISMISS_PREFIX = 'ak_area_prompt_dismissed_';
+const SKIP_PREFIX = 'ak_area_prompt_skipped_';
 
-function isDismissed(uid) {
+function isSkipped(uid) {
   if (!uid) return true;
   try {
-    return sessionStorage.getItem(`${DISMISS_PREFIX}${uid}`) === '1';
+    return localStorage.getItem(`${SKIP_PREFIX}${uid}`) === '1';
   } catch {
     return false;
   }
 }
 
-function setDismissed(uid) {
+function setSkipped(uid) {
   if (!uid) return;
   try {
-    sessionStorage.setItem(`${DISMISS_PREFIX}${uid}`, '1');
+    localStorage.setItem(`${SKIP_PREFIX}${uid}`, '1');
   } catch {
     // ignore storage errors
   }
 }
 
 /**
- * One-time, skippable prompt for Google sign-up users and existing users
- * who don't yet have collegeState + collegeCity on their public profile.
+ * One-time, skippable "Confirm your college" modal for Google sign-up users and
+ * existing users who don't yet have collegeState + collegeCity on their public profile.
  * Can also be opened explicitly via: window.dispatchEvent(new CustomEvent('ak-open-area-prompt'))
  */
 export default function CollegeAreaPrompt() {
@@ -37,9 +37,10 @@ export default function CollegeAreaPrompt() {
 
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
   const [form, setForm] = useState({
-    collegeState: '',
-    collegeCity: '',
+    state: '',
+    city: '',
     college: '',
   });
 
@@ -49,26 +50,28 @@ export default function CollegeAreaPrompt() {
     !user.profileIncomplete &&
     (!user.college || !user.collegeState || !user.collegeCity);
 
-  // Auto-open once per session when signed-in user lacks college area
+  // Auto-open once per user (remembers skip in localStorage) when profile lacks college area
   useEffect(() => {
-    if (!needsArea || isDismissed(user?.id)) return;
+    if (!needsArea || isSkipped(user?.id)) return;
     setForm({
-      collegeState: user.collegeState || '',
-      collegeCity: user.collegeCity || '',
+      state: user.collegeState || '',
+      city: user.collegeCity || '',
       college: user.college || '',
     });
+    setError('');
     setOpen(true);
   }, [needsArea, user?.id, user?.college, user?.collegeState, user?.collegeCity]);
 
-  // Allow any screen (e.g. PostAd inline link) to re-open the prompt
+  // Allow any screen (e.g. PostAd inline link, Home chip prompt) to re-open the modal
   useEffect(() => {
     const onOpen = () => {
       if (!user) return;
       setForm({
-        collegeState: user.collegeState || '',
-        collegeCity: user.collegeCity || '',
+        state: user.collegeState || '',
+        city: user.collegeCity || '',
         college: user.college || '',
       });
+      setError('');
       setOpen(true);
     };
     window.addEventListener('ak-open-area-prompt', onOpen);
@@ -77,12 +80,11 @@ export default function CollegeAreaPrompt() {
 
   if (!open || !user) return null;
 
-  const canSave = Boolean(
-    form.collegeState.trim() && form.collegeCity.trim() && form.college.trim()
-  );
+  const canSave = Boolean(form.state.trim() && form.city.trim() && form.college.trim());
 
   const handleSkip = () => {
-    setDismissed(user.id);
+    setSkipped(user.id);
+    setError('');
     setOpen(false);
   };
 
@@ -90,17 +92,18 @@ export default function CollegeAreaPrompt() {
     e.preventDefault();
     if (!canSave) return;
     setSaving(true);
+    setError('');
     try {
       await updateProfile({
-        collegeState: form.collegeState.trim(),
-        collegeCity: form.collegeCity.trim(),
         college: cleanCollegeName(form.college),
+        collegeState: form.state.trim(),
+        collegeCity: form.city.trim(),
       });
-      setDismissed(user.id);
+      setSkipped(user.id);
       setOpen(false);
       showToast('College and area saved!', 'success');
     } catch {
-      showToast("Couldn't save your college right now. Please try again.", 'error');
+      setError("Couldn't save your college right now. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -116,7 +119,7 @@ export default function CollegeAreaPrompt() {
       <div className="absolute inset-0 bg-plum/40" onClick={handleSkip} />
       <form
         onSubmit={handleSave}
-        className="relative z-10 w-full max-w-md surface-floating p-6 space-y-5 text-left"
+        className="relative z-10 w-full max-w-md surface-floating overflow-visible p-6 space-y-5 text-left"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -145,12 +148,18 @@ export default function CollegeAreaPrompt() {
           </button>
         </div>
 
-        <CollegeAreaPicker
-          stateValue={form.collegeState}
-          cityValue={form.collegeCity}
-          collegeValue={form.college}
+        <CollegePicker
+          value={form}
           onChange={setForm}
+          disabled={saving}
         />
+
+        {error && (
+          <div className="banner-error" role="alert">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} />
+            <span>{error}</span>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
           <button
