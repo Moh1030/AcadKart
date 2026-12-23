@@ -41,22 +41,12 @@ export default function BuySellRentExplainer() {
       <div className="page-container text-left">
         <div className="mb-10">
           <p className="eyebrow mb-3">How it works</p>
-          <h2
-            className="font-display font-semibold text-plum mb-5"
-            style={{
-              fontSize: 'clamp(1.75rem, 3.2vw, 3rem)',
-              lineHeight: 1.1,
-              letterSpacing: '-0.03em',
-            }}
-          >
-            Buy, sell or rent
-          </h2>
-
-          {/* Simple underlined text tabs directly below heading */}
+          {/* Simple underlined text tabs directly below eyebrow */}
           <div
             role="tablist"
             aria-label="Choose mode"
-            className="flex items-center gap-6"
+            className="flex items-center overflow-x-auto no-scrollbar py-1.5 px-1 -mx-1"
+            style={{ gap: 'clamp(1.25rem, 3.5vw, 2.75rem)' }}
           >
             {MODES.map((m) => {
               const selected = active === m.key;
@@ -67,11 +57,16 @@ export default function BuySellRentExplainer() {
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setActive(m.key)}
-                  className={`bg-transparent pb-1.5 text-[15px] font-medium transition-colors border-b-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plum cursor-pointer ${
+                  className={`bg-transparent font-display font-semibold whitespace-nowrap shrink-0 pb-[0.14em] border-b-[0.08em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plum cursor-pointer ${
                     selected
                       ? 'text-plum border-plum'
                       : 'text-plum/60 border-transparent hover:text-plum'
                   }`}
+                  style={{
+                    fontSize: 'clamp(1.75rem, 3.2vw, 3rem)',
+                    lineHeight: 1.1,
+                    letterSpacing: '-0.03em',
+                  }}
                 >
                   {m.label}
                 </button>
