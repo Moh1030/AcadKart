@@ -43,17 +43,15 @@ export default function Home() {
   );
 
   const displayedListings = useMemo(() => {
-    if (!userAreaKey) return activeListings;
     if (filters.scope === 'college' && user?.college) {
       return activeListings.filter((l) => l.sellerCollege === user.college);
     }
-    if (filters.scope === 'all') {
-      return activeListings;
+    if (filters.scope === 'nearby' && userAreaKey) {
+      return filters.college
+        ? areaListings.filter((l) => l.sellerCollege === filters.college)
+        : areaListings;
     }
-    if (filters.college) {
-      return areaListings.filter((l) => l.sellerCollege === filters.college);
-    }
-    return areaListings;
+    return activeListings;
   }, [userAreaKey, activeListings, areaListings, filters.scope, filters.college, user?.college]);
 
   const rentListingsCount = useMemo(
@@ -91,6 +89,16 @@ export default function Home() {
               aria-label="Filter by college"
               className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"
             >
+              <button
+                type="button"
+                aria-pressed={filters.scope === 'all' && !filters.college}
+                onClick={() => updateFilters({ scope: 'all', college: '' })}
+                className={`chip shrink-0 cursor-pointer ${
+                  filters.scope === 'all' && !filters.college ? 'chip-active' : 'chip-default'
+                }`}
+              >
+                All listings
+              </button>
               <button
                 type="button"
                 aria-pressed={filters.scope === 'nearby' && !filters.college}

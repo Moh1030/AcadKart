@@ -12,6 +12,7 @@ export default function ActiveFilters({ filters, updateFilters, toggleCategory, 
   if (filters.maxPrice < DEFAULT_MAX_PRICE) chips.push({ key: 'max', label: `Under ₹${filters.maxPrice}`, clear: () => updateFilters({ maxPrice: DEFAULT_MAX_PRICE }) });
   if (filters.maxDistance < DEFAULT_MAX_DISTANCE) chips.push({ key: 'dist', label: `Within ${filters.maxDistance} km`, clear: () => updateFilters({ maxDistance: DEFAULT_MAX_DISTANCE }) });
   if (filters.campus) chips.push({ key: 'campus', label: 'My campus', clear: () => updateFilters({ campus: false }) });
+  if (filters.scope === 'nearby' && !filters.college) chips.push({ key: 'nearby', label: 'Nearby colleges', clear: () => updateFilters({ scope: 'all' }) });
 
   if (chips.length === 0) return null;
 

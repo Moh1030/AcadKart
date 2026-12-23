@@ -13,7 +13,6 @@ export default function HomeHero({
   loading = false,
 }) {
   const summary = getNearbyCollegesSummary(listings, userAreaKey, { loading });
-  const hasArea = Boolean(userAreaKey);
 
   return (
     <section
@@ -94,7 +93,7 @@ export default function HomeHero({
                 <CountUp to={activeListingsCount} />
               </span>
               <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-plum/80 mt-1 block">
-                {hasArea ? 'listings from students near you' : 'active listings'}
+                active listings
               </span>
             </div>
             {rentListingsCount > 0 && (

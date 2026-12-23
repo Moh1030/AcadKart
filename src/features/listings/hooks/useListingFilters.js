@@ -75,7 +75,7 @@ export function useListingFilters() {
       searchParams.get('scope'),
       searchParams.get('campus')
     );
-    const effectiveScope = explicitScope || (canFilterNearby ? 'nearby' : 'all');
+    const effectiveScope = explicitScope || 'all';
 
     return {
       q: searchParams.get('q') || '',
@@ -91,21 +91,21 @@ export function useListingFilters() {
       rentPeriod: searchParams.get('rentPeriod') || '',
       sort: searchParams.get('sort') || 'relevance',
     };
-  }, [searchParams, canFilterNearby]);
+  }, [searchParams]);
 
   const updateFilters = useCallback(
     (patch) => {
       const next = { ...filters, ...patch };
       // Keep legacy `campus` boolean synced with `scope`
       if ('campus' in patch && !('scope' in patch)) {
-        next.scope = patch.campus ? 'college' : canFilterNearby ? 'nearby' : 'all';
+        next.scope = patch.campus ? 'college' : 'all';
       }
       if ('scope' in patch && patch.scope !== 'nearby' && !('college' in patch)) {
         next.college = '';
       }
       setSearchParams(buildFilterParams(next), { replace: true });
     },
-    [filters, canFilterNearby, setSearchParams]
+    [filters, setSearchParams]
   );
 
   const clearFilters = useCallback(() => {
@@ -221,6 +221,7 @@ export function useListingFilters() {
     (filters.maxPrice < DEFAULT_MAX_PRICE ? 1 : 0) +
     (filters.maxDistance < DEFAULT_MAX_DISTANCE ? 1 : 0) +
     (filters.scope === 'college' ? 1 : 0) +
+    (filters.scope === 'nearby' && !filters.college ? 1 : 0) +
     (filters.college ? 1 : 0) +
     (filters.rentPeriod ? 1 : 0);
 
