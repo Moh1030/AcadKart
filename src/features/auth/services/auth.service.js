@@ -11,8 +11,8 @@ import { auth, db } from '@/config/firebase';
 
 // Keys that belong strictly in users/{uid}/private/info — never on the public doc
 const PRIVATE_KEYS = ['email', 'phone', 'collegeIdNo', 'referralCode', 'fullName', 'location'];
-const PUBLIC_CREATE_KEYS = ['id', 'name', 'college', 'avatarUrl', 'joinedAt', 'bio'];
-const PUBLIC_UPDATE_KEYS = ['name', 'college', 'avatarUrl', 'bio'];
+const PUBLIC_CREATE_KEYS = ['id', 'name', 'college', 'collegeState', 'collegeCity', 'avatarUrl', 'joinedAt', 'bio'];
+const PUBLIC_UPDATE_KEYS = ['name', 'college', 'collegeState', 'collegeCity', 'avatarUrl', 'bio'];
 
 /**
  * Service to retrieve a user's PUBLIC document from Firestore.

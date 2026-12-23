@@ -29,6 +29,8 @@ const PUBLIC_ALLOWLIST = new Set([
   'id',
   'name',
   'college',
+  'collegeState',
+  'collegeCity',
   'avatarUrl',
   'joinedAt',
   'bio',

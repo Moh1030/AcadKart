@@ -63,6 +63,8 @@ export function AuthProvider({ children }) {
           name: firebaseUser.displayName || 'Acadkart User',
           email: firebaseUser.email || '',
           college: '',
+          collegeState: '',
+          collegeCity: '',
           avatarUrl: firebaseUser.photoURL || '',
           verified: false,
           rating: 0,
@@ -173,7 +175,17 @@ export function AuthProvider({ children }) {
     await signInWithEmail(email, password);
   };
 
-  const signUp = async (fullName, email, password, college, phone, collegeIdNo, referralCode) => {
+  const signUp = async (
+    fullName,
+    email,
+    password,
+    college,
+    phone,
+    collegeIdNo,
+    referralCode,
+    collegeState = '',
+    collegeCity = ''
+  ) => {
     const cred = await signUpWithEmail(email, password, fullName);
     try {
       await cred.user.getIdToken(true);
@@ -185,6 +197,8 @@ export function AuthProvider({ children }) {
       name: fullName,
       email,
       college,
+      collegeState,
+      collegeCity,
       avatarUrl: '',
       verified: false,
       rating: 5.0,
@@ -222,6 +236,8 @@ export function AuthProvider({ children }) {
           name: cred.user.displayName || 'Acadkart User',
           email: cred.user.email || '',
           college: '',
+          collegeState: '',
+          collegeCity: '',
           avatarUrl: cred.user.photoURL || '',
           verified: false,
           rating: 5.0,

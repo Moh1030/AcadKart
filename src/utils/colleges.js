@@ -124,6 +124,23 @@ export async function searchColleges(state, city, term, limit = 8) {
   return buckets.flat().slice(0, limit);
 }
 
+/**
+ * Build canonical area slug from state and city (e.g. "Bihar", "Patna" -> "bihar__patna").
+ * Returns '' if either state or city is missing/empty.
+ */
+export function buildAreaKey(state, city) {
+  const slug = (val) =>
+    String(val || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  const s = slug(state);
+  const c = slug(city);
+  if (!s || !c) return '';
+  return `${s}__${c}`;
+}
+
 /** Preload data ahead of time (e.g. call on app mount / signup page mount). */
 export function preloadCollegeData() {
   return loadData();

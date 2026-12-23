@@ -179,7 +179,17 @@ export default function SignUp() {
 
     setLoading(true);
     try {
-      await signUp(name, email, password, cleanCollegeName(college), phone, collegeIdNo, referralCode);
+      await signUp(
+        name,
+        email,
+        password,
+        cleanCollegeName(college),
+        phone,
+        collegeIdNo,
+        referralCode,
+        stateName,
+        cityName
+      );
 
       // Fire-and-forget OTP send so signup navigation isn't blocked
       requestEmailOtp()

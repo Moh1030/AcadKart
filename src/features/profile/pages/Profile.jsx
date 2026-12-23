@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useParams, Navigate, useLocation } from 'react-router-dom';
 import {
   BadgeCheck,
@@ -33,6 +33,8 @@ import { reportUser } from '@/features/chat/services/chat.service';
 import ProfileSkeleton from '@/features/profile/components/ProfileSkeleton';
 import ReportUserModal from '@/features/reports/components/ReportUserModal';
 import MyTestimonialCard from '@/features/testimonials/components/MyTestimonialCard';
+import CollegeAreaPicker from '@/features/auth/components/CollegeAreaPicker';
+import { cleanCollegeName } from '@/utils/colleges';
 
 function PrivateTag() {
   return (
@@ -52,6 +54,8 @@ function toSafePublicProfile(doc, uid) {
     avatarUrl: doc.avatarUrl || '',
     verified: doc.verified === true,
     college: doc.college || '',
+    collegeState: doc.collegeState || '',
+    collegeCity: doc.collegeCity || '',
     rating: typeof doc.rating === 'number' ? doc.rating : null,
     ratingCount: typeof doc.ratingCount === 'number' ? doc.ratingCount : 0,
     joinedAt: doc.joinedAt || null,
@@ -60,7 +64,7 @@ function toSafePublicProfile(doc, uid) {
 
 export default function Profile() {
   const { id } = useParams();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { user, loading: authLoading, updateProfile, signOut } = useAuth();
   const { listings } = useListings();
   const { showToast } = useToast();
@@ -72,11 +76,14 @@ export default function Profile() {
   const [name, setName] = useState('');
   const [fullName, setFullName] = useState('');
   const [college, setCollege] = useState('');
+  const [collegeState, setCollegeState] = useState('');
+  const [collegeCity, setCollegeCity] = useState('');
   const [phone, setPhone] = useState('');
 
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState('');
   const [reportSubmitting, setReportSubmitting] = useState(false);
+  const didAutoEditRef = useRef(false);
 
   const isOwnProfile = Boolean(user) && (!id || id === 'me' || id === user.id);
 
@@ -84,6 +91,22 @@ export default function Profile() {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [transactions, setTransactions] = useState([]);
   const [fetchedListings, setFetchedListings] = useState([]);
+
+  // Auto-open edit form once when linked via /profile?edit=college
+  useEffect(() => {
+    if (!isOwnProfile || !profileUser || didAutoEditRef.current) return;
+    const params = new URLSearchParams(search);
+    if (params.get('edit') === 'college') {
+      didAutoEditRef.current = true;
+      setName(profileUser.name || '');
+      setFullName(profileUser.fullName || '');
+      setCollege(profileUser.college || '');
+      setCollegeState(profileUser.collegeState || '');
+      setCollegeCity(profileUser.collegeCity || '');
+      setPhone(profileUser.phone || '');
+      setEditing(true);
+    }
+  }, [isOwnProfile, profileUser, search]);
 
   // Reset transient state when switching profiles so stale data never flashes
   useEffect(() => {
@@ -290,15 +313,6 @@ export default function Profile() {
                     />
                   </div>
                   <div>
-                    <label className="text-body-xs font-semibold text-plum/70 mb-1 block">College / University</label>
-                    <input
-                      value={college}
-                      onChange={(e) => setCollege(e.target.value)}
-                      className="input-base !py-2"
-                      placeholder="Your college"
-                    />
-                  </div>
-                  <div>
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <label className="text-body-xs font-semibold text-plum/70">Phone Number</label>
                       <PrivateTag />
@@ -321,11 +335,30 @@ export default function Profile() {
                       className="input-base !py-2 opacity-60 cursor-not-allowed"
                     />
                   </div>
+                  <div className="sm:col-span-2">
+                    <CollegeAreaPicker
+                      stateValue={collegeState}
+                      cityValue={collegeCity}
+                      collegeValue={college}
+                      onChange={(next) => {
+                        setCollegeState(next.collegeState);
+                        setCollegeCity(next.collegeCity);
+                        setCollege(next.college);
+                      }}
+                    />
+                  </div>
                 </div>
                 <div className="flex gap-2">
                   <button
                     onClick={async () => {
-                      await updateProfile({ name, fullName, college, phone });
+                      await updateProfile({
+                        name,
+                        fullName,
+                        college: cleanCollegeName(college),
+                        collegeState,
+                        collegeCity,
+                        phone,
+                      });
                       setEditing(false);
                       showToast('Profile updated', 'success');
                     }}
@@ -338,6 +371,8 @@ export default function Profile() {
                       setName(profileUser.name || '');
                       setFullName(profileUser.fullName || '');
                       setCollege(profileUser.college || '');
+                      setCollegeState(profileUser.collegeState || '');
+                      setCollegeCity(profileUser.collegeCity || '');
                       setPhone(profileUser.phone || '');
                       setEditing(false);
                     }}
@@ -367,6 +402,8 @@ export default function Profile() {
                         setName(profileUser.name || '');
                         setFullName(profileUser.fullName || '');
                         setCollege(profileUser.college || '');
+                        setCollegeState(profileUser.collegeState || '');
+                        setCollegeCity(profileUser.collegeCity || '');
                         setPhone(profileUser.phone || '');
                         setEditing(true);
                       }}
@@ -381,7 +418,10 @@ export default function Profile() {
                 {profileUser.college && (
                   <p className="flex items-center justify-center sm:justify-start gap-1.5 text-body-sm text-plum/80">
                     <School className="w-4 h-4 text-plum/60 shrink-0" strokeWidth={1.75} />
-                    {profileUser.college}
+                    <span>
+                      {profileUser.college}
+                      {profileUser.collegeCity ? `, ${profileUser.collegeCity}` : ''}
+                    </span>
                   </p>
                 )}
 

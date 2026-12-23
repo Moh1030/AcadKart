@@ -4,6 +4,7 @@ import Header from '@/components/layout/Header/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import Footer from '@/components/layout/Footer';
 import CommandPalette from '@/components/ui/CommandPalette';
+import CollegeAreaPrompt from '@/features/auth/components/CollegeAreaPrompt';
 
 export default function Layout() {
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -30,6 +31,7 @@ export default function Layout() {
       <Footer />
       {!hideBottomNav && <BottomNav />}
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <CollegeAreaPrompt />
     </div>
   );
 }
